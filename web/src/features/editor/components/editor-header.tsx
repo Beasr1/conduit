@@ -5,7 +5,6 @@ import {
   useContext,
   useEffect,
   useEffectEvent,
-  useMemo,
   useState,
 } from "react";
 import { useBlocker } from "react-router";
@@ -32,13 +31,12 @@ import {
   useArchiveWorkflow,
   usePublish,
   useRestoreWorkflow,
-  useSaveDraft,
 } from "@/features/editor/hooks/use-save";
+import { changed, useSaved } from "@/features/editor/hooks/use-saved";
 import { useEditor, useEditorStore } from "@/features/editor/store";
 import type { components } from "@/gen/schema";
 import { ApiError } from "@/lib/api";
 
-type Definition = components["schemas"]["Definition"];
 type Revision = components["schemas"]["Revision"];
 type Workflow = components["schemas"]["Workflow"];
 
@@ -48,11 +46,6 @@ const when = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
 });
-
-// changed says whether a draft differs from the one last saved or opened.
-function changed(draft: Definition, saved: Definition): boolean {
-  return draft !== saved && JSON.stringify(draft) !== JSON.stringify(saved);
-}
 
 // EditorHeader names the workflow, says where the draft and the served
 // revision stand, and saves and publishes. A save builds on the revision the
@@ -69,39 +62,19 @@ export function EditorHeader({
   onReload: () => void;
 }) {
   const editor = useEditorStore();
-  const draft = useEditor((s) => s.draft);
   const openPanel = useEditor((s) => s.openPanel);
   const check = useContext(CheckContext);
   const { failed: unchecked } = useContext(CheckingContext);
   const problems = useProblems(everywhere).length;
   const archived = workflow.archived_at;
-  const save = useSaveDraft(workflow.id);
+  const { base, saved, dirty, newer, save, saveDraft, revision } = useSaved();
   const publish = usePublish(workflow.id);
   const archive = useArchiveWorkflow(workflow.id);
   const restore = useRestoreWorkflow(workflow.id);
-  // The revision the draft builds on, and the draft as it was saved or
-  // opened, which unsaved changes are measured against.
-  const [base, setBase] = useState(opened.revision);
-  const [saved, setSaved] = useState<Definition>(opened.definition);
-  const dirty = useMemo(() => changed(draft, saved), [draft, saved]);
-  // A newer revision exists when a save was refused for one, or when the
-  // workflow, fetched again as the window regains focus, says so. Nothing is
-  // saved over it: the draft stays on screen to copy from until it's loaded.
+  // A newer revision refused the save: the draft stays on screen to copy
+  // from until it's loaded.
   const refused = save.error instanceof ApiError && save.error.status === 412;
-  const newer = refused || workflow.latest_revision > base;
   const [dismissed, setDismissed] = useState(false);
-
-  async function saveDraft(on: number) {
-    const sent = editor.getState().draft;
-    try {
-      const revision = await save.mutateAsync({ draft: sent, base: on });
-      setBase(revision.revision);
-      setSaved(sent);
-      return revision;
-    } catch {
-      return undefined; // save.error says what went wrong
-    }
-  }
 
   // Publish puts what's on screen live, saving unsaved changes first. A
   // draft the last check found problems in isn't sent at all: the list of
@@ -253,9 +226,7 @@ export function EditorHeader({
             <RunButton
               workflow={workflow.id}
               disabled={save.isPending || newer}
-              revision={async () =>
-                dirty ? (await saveDraft(base))?.revision : base
-              }
+              revision={revision}
             />
             <Button
               disabled={live || save.isPending || publish.isPending || newer}
