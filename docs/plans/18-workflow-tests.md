@@ -222,7 +222,7 @@ pass.
   - the API: tests and suite runs in `schema/openapi.yaml`, then
     `just gen`; Publish's gate, read inside its transaction; archived
     workflows refused.
-- [ ] **B. The editor**: the Tests button and panel, a test's form, Run
+- [x] **B. The editor**: the Tests button and panel, a test's form, Run
   suite and Run this test, results with Open run, the latest suite runs,
   Publish's refusal opening the panel, read-only when archived, and hints.
 - [ ] **C. The rest**:
@@ -287,6 +287,32 @@ Step A, as planned, but for these, each found while building it:
   Docker Desktop for macOS, bash's `-x` passed on the bind-mounted 644
   file, so the image ran it rather than sourcing it, and failed: a fresh
   clone's `just db-up` exited 126. Found setting up a new machine.
+
+## Built so far (2026-12-03)
+
+Step B, as planned, but for these:
+
+- **Where the draft stands moved into a context**, `SavedContext`
+  (`web/src/features/editor/hooks/use-saved.ts`), out of the header's own
+  state, unchanged. Run suite and Run this test save unsaved changes first,
+  as Publish does, and the header shows that save as its own.
+- **A check's value is JSON when it reads as JSON, and text otherwise**:
+  `404` is a number, `vip` is text, `"404"` is text too. QA types values
+  without quoting every word; the hint says so.
+- **A test's last result is the newest suite run's that has it**, read
+  back to the newest whole run on the revision. One changed since says so,
+  "Changed since it last ran", as Publish won't count that run for it.
+- **A test opens in the panel**, with a way back to the list, so Open run
+  shows its run on the canvas beside it.
+- **A suite run going on is asked about each second** until it ends. There
+  is no stream for suite runs; the tests run one after another, quickly.
+- **Who ran a suite run isn't shown**: in v1 it's always the API token.
+  It shows once there are people to name (plan 08).
+- **The panel lists the revision's five latest suite runs**, and the
+  archived tests under Archived, each opening read-only with Restore.
+- **Publish's refusal for the suite says why in the header** as well as
+  opening the Tests panel, as the panel shows each test, not the reason.
+- Not looked at in a browser yet: step C's walk does that, through nginx.
 
 ## Open questions
 

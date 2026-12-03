@@ -75,12 +75,10 @@ export interface EditorState {
   requestTab: string;
   setRequestTab: (tab: string) => void;
   // What the side panel shows while nothing is picked: the workflow's own
-  // settings, the list of problems, or its runs. Opening one puts away what
-  // was picked, and picking something closes it.
-  panel: "settings" | "problems" | "runs" | "keys" | "changes" | undefined;
-  openPanel: (
-    panel: "settings" | "problems" | "runs" | "keys" | "changes",
-  ) => void;
+  // settings, the list of problems, its runs, keys, changes or tests.
+  // Opening one puts away what was picked, and picking something closes it.
+  panel: Panel | undefined;
+  openPanel: (panel: Panel) => void;
   closePanel: () => void;
   // The run the canvas shows, by its id, while it shows one. The run itself
   // is the query cache's.
@@ -109,6 +107,8 @@ export interface EditorState {
 }
 
 export type EditorStore = StoreApi<EditorState>;
+
+type Panel = "settings" | "problems" | "runs" | "keys" | "changes" | "tests";
 
 // createEditorStore makes the store for one open editor, seeded once with the
 // definition it opened, its output moved into a step if it has one. The

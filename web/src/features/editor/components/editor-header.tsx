@@ -42,6 +42,11 @@ type Workflow = components["schemas"]["Workflow"];
 
 const everywhere = () => true;
 
+// testsNotPassed says Publish was refused as the revision's suite hasn't
+// passed (plan 18), which the Tests panel shows.
+const testsNotPassed = (err: unknown) =>
+  err instanceof ApiError && err.problem?.code === "tests_not_passed";
+
 const when = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -97,7 +102,9 @@ export function EditorHeader({
     try {
       await publish.mutateAsync(revision);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 422) openPanel("problems");
+      if (testsNotPassed(err)) openPanel("tests");
+      else if (err instanceof ApiError && err.status === 422)
+        openPanel("problems");
     }
   }
 
@@ -153,7 +160,8 @@ export function EditorHeader({
   if (publish.isPending) status.push("Publishing…");
   else if (
     publish.isError &&
-    !(publish.error instanceof ApiError && publish.error.status === 422)
+    (testsNotPassed(publish.error) ||
+      !(publish.error instanceof ApiError && publish.error.status === 422))
   )
     status.push(
       <span className="text-destructive">

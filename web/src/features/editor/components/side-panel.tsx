@@ -12,6 +12,7 @@ import { ProblemList } from "@/features/editor/components/problem-list";
 import { ResponseForm } from "@/features/editor/components/response-form";
 import { RunList } from "@/features/editor/components/run-list";
 import { StepSettings } from "@/features/editor/components/step-panel";
+import { TestsPanel } from "@/features/editor/components/tests-panel";
 import { RESPONSE, toFlow } from "@/features/editor/flow";
 import { useEditor } from "@/features/editor/store";
 
@@ -22,8 +23,8 @@ const stepTitles: Record<string, string> = {
 
 // SidePanel holds the settings of what's picked on the canvas, one thing at a
 // time: a step, a connection or the response, or else the workflow's own
-// settings, the list of problems, its runs, its caller keys or its
-// changes, once they're opened.
+// settings, the list of problems, its runs, its caller keys, its changes
+// or its tests, once they're opened.
 export function SidePanel({ workflow }: { workflow: string }) {
   const draft = useEditor((s) => s.draft);
   const selected = useEditor((s) => s.selected);
@@ -80,6 +81,10 @@ export function SidePanel({ workflow }: { workflow: string }) {
   } else if (panel === "changes") {
     title = "Changes";
     body = <ChangesPanel workflow={workflow} />;
+    close = closePanel;
+  } else if (panel === "tests") {
+    title = "Tests";
+    body = <TestsPanel workflow={workflow} />;
     close = closePanel;
   } else if (panel === "keys") {
     title = "Caller keys";

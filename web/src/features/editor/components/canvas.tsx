@@ -311,6 +311,9 @@ export function Canvas({ workflow }: { workflow: string }) {
         <Button variant="outline" size="sm" onClick={() => openPanel("runs")}>
           Runs
         </Button>
+        <Button variant="outline" size="sm" onClick={() => openPanel("tests")}>
+          Tests
+        </Button>
         <Button variant="outline" size="sm" onClick={() => openPanel("keys")}>
           Keys
         </Button>
