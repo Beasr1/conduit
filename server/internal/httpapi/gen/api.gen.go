@@ -229,6 +229,33 @@ func (e ChangeRecordSubject) Valid() bool {
 	}
 }
 
+// Defines values for CheckIs.
+const (
+	Above    CheckIs = "above"
+	Below    CheckIs = "below"
+	Contains CheckIs = "contains"
+	Equals   CheckIs = "equals"
+	Exists   CheckIs = "exists"
+)
+
+// Valid indicates whether the value is a known member of the CheckIs enum.
+func (e CheckIs) Valid() bool {
+	switch e {
+	case Above:
+		return true
+	case Below:
+		return true
+	case Contains:
+		return true
+	case Equals:
+		return true
+	case Exists:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for NodeEventKind.
 const (
 	NodeEventKindCancelled NodeEventKind = "cancelled"
@@ -335,6 +362,7 @@ func (e RunStatus) Valid() bool {
 const (
 	RunTriggerEditor   RunTrigger = "editor"
 	RunTriggerServed   RunTrigger = "served"
+	RunTriggerTest     RunTrigger = "test"
 	RunTriggerWorkflow RunTrigger = "workflow"
 )
 
@@ -344,6 +372,8 @@ func (e RunTrigger) Valid() bool {
 	case RunTriggerEditor:
 		return true
 	case RunTriggerServed:
+		return true
+	case RunTriggerTest:
 		return true
 	case RunTriggerWorkflow:
 		return true
@@ -410,6 +440,7 @@ func (e RunSummaryStatus) Valid() bool {
 const (
 	RunSummaryTriggerEditor   RunSummaryTrigger = "editor"
 	RunSummaryTriggerServed   RunSummaryTrigger = "served"
+	RunSummaryTriggerTest     RunSummaryTrigger = "test"
 	RunSummaryTriggerWorkflow RunSummaryTrigger = "workflow"
 )
 
@@ -420,7 +451,78 @@ func (e RunSummaryTrigger) Valid() bool {
 		return true
 	case RunSummaryTriggerServed:
 		return true
+	case RunSummaryTriggerTest:
+		return true
 	case RunSummaryTriggerWorkflow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SuiteRunStatus.
+const (
+	SuiteRunStatusFailed      SuiteRunStatus = "failed"
+	SuiteRunStatusInterrupted SuiteRunStatus = "interrupted"
+	SuiteRunStatusPassed      SuiteRunStatus = "passed"
+	SuiteRunStatusRunning     SuiteRunStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SuiteRunStatus enum.
+func (e SuiteRunStatus) Valid() bool {
+	switch e {
+	case SuiteRunStatusFailed:
+		return true
+	case SuiteRunStatusInterrupted:
+		return true
+	case SuiteRunStatusPassed:
+		return true
+	case SuiteRunStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SuiteRunSummaryStatus.
+const (
+	SuiteRunSummaryStatusFailed      SuiteRunSummaryStatus = "failed"
+	SuiteRunSummaryStatusInterrupted SuiteRunSummaryStatus = "interrupted"
+	SuiteRunSummaryStatusPassed      SuiteRunSummaryStatus = "passed"
+	SuiteRunSummaryStatusRunning     SuiteRunSummaryStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SuiteRunSummaryStatus enum.
+func (e SuiteRunSummaryStatus) Valid() bool {
+	switch e {
+	case SuiteRunSummaryStatusFailed:
+		return true
+	case SuiteRunSummaryStatusInterrupted:
+		return true
+	case SuiteRunSummaryStatusPassed:
+		return true
+	case SuiteRunSummaryStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TestResultStatus.
+const (
+	TestResultStatusFailed TestResultStatus = "failed"
+	TestResultStatusNotRun TestResultStatus = "not_run"
+	TestResultStatusPassed TestResultStatus = "passed"
+)
+
+// Valid indicates whether the value is a known member of the TestResultStatus enum.
+func (e TestResultStatus) Valid() bool {
+	switch e {
+	case TestResultStatusFailed:
+		return true
+	case TestResultStatusNotRun:
+		return true
+	case TestResultStatusPassed:
 		return true
 	default:
 		return false
@@ -564,6 +666,34 @@ type ChangeRecordList struct {
 
 	// Next Pass as `before` for the next page. Absent on the last page.
 	Next string `json:"next,omitempty,omitzero"`
+}
+
+// Check A check on the answer, {status, headers, body, ms}, as a caller gets it. A row, a path, a matcher and a value, or JSONata in expr, true or false over the answer. Every row is evaluated as JSONata.
+type Check struct {
+	// Expr JSONata over the answer, cast to a boolean as an edge's condition is, in place of a row.
+	Expr string `json:"expr,omitempty,omitzero"`
+
+	// Is equals, the value, objects and arrays too; contains, text holding the value, or an array holding an item equal to it; exists, there at all, with no value; below and above, a number less or more than the value.
+	Is CheckIs `json:"is,omitempty,omitzero"`
+
+	// Path status; headers.<name>, the name in lower case; body, or body.<field>, a field as an expression reads one, a name of other characters in backticks; or ms, how long the run took.
+	Path string `json:"path,omitempty,omitzero"`
+
+	// Value What the matcher compares with, any JSON. A number for below and above, and none for exists.
+	Value json.RawMessage `json:"value,omitempty,omitzero"`
+}
+
+// CheckIs equals, the value, objects and arrays too; contains, text holding the value, or an array holding an item equal to it; exists, there at all, with no value; below and above, a number less or more than the value.
+type CheckIs string
+
+// CheckResult defines model for CheckResult.
+type CheckResult struct {
+	// Detail Why the check couldn't be evaluated, which fails it.
+	Detail string `json:"detail,omitempty,omitzero"`
+
+	// Found The value at the check's path, its marked values kept masked. Absent when there's none there, and for JSONata.
+	Found  json.RawMessage `json:"found,omitempty,omitzero"`
+	Passed bool            `json:"passed"`
 }
 
 // Constant defines model for Constant.
@@ -932,7 +1062,7 @@ type Run struct {
 	// TraceID The W3C trace the run belongs to, 32 lowercase hex digits; the caller's, when the call that started it carried one. Runs that call each other through /serve share it. Absent for runs from before traces were kept.
 	TraceID string `json:"trace_id,omitempty,omitzero"`
 
-	// Trigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names.
+	// Trigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names; test, a test of a suite run (plan 18).
 	Trigger    RunTrigger `json:"trigger"`
 	WorkflowID string     `json:"workflow_id"`
 }
@@ -940,7 +1070,7 @@ type Run struct {
 // RunStatus defines model for Run.Status.
 type RunStatus string
 
-// RunTrigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names.
+// RunTrigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names; test, a test of a suite run (plan 18).
 type RunTrigger string
 
 // RunError Why a run or a node didn't succeed.
@@ -1017,7 +1147,7 @@ type RunSummary struct {
 	// TraceID The W3C trace the run belongs to, 32 lowercase hex digits; the caller's, when the call that started it carried one. Runs that call each other through /serve share it. Absent for runs from before traces were kept.
 	TraceID string `json:"trace_id,omitempty,omitzero"`
 
-	// Trigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names.
+	// Trigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names; test, a test of a suite run (plan 18).
 	Trigger    RunSummaryTrigger `json:"trigger"`
 	WorkflowID string            `json:"workflow_id"`
 }
@@ -1025,7 +1155,7 @@ type RunSummary struct {
 // RunSummaryStatus defines model for RunSummary.Status.
 type RunSummaryStatus string
 
-// RunSummaryTrigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names.
+// RunSummaryTrigger editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names; test, a test of a suite run (plan 18).
 type RunSummaryTrigger string
 
 // SetConstant defines model for SetConstant.
@@ -1052,6 +1182,15 @@ type StartRun struct {
 	Revision int `json:"revision,omitempty,omitzero"`
 }
 
+// StartSuiteRun defines model for StartSuiteRun.
+type StartSuiteRun struct {
+	// Revision The saved revision to run the tests on.
+	Revision int `json:"revision"`
+
+	// Test The id of one test to run alone, as when writing it. Absent runs the whole suite, the only run that counts for Publish.
+	Test string `json:"test,omitempty,omitzero"`
+}
+
 // StepOutcome What a step may have done in a run that reaches a step after it.
 type StepOutcome struct {
 	// Conditional A run may reach the step after it without it, having skipped it.
@@ -1060,6 +1199,155 @@ type StepOutcome struct {
 	// Outputs The outputs it may have answered through, sorted. -1 is its Unhandled, 0 is 2xx and a transform's one value, and any other is a status, a case's among them.
 	Outputs []int `json:"outputs"`
 }
+
+// SuiteRun defines model for SuiteRun.
+type SuiteRun struct {
+	// EndedAt Absent while it goes on.
+	EndedAt time.Time `json:"ended_at,omitempty,omitzero"`
+
+	// Failed How many have failed, or didn't run, so far.
+	Failed int    `json:"failed"`
+	ID     string `json:"id"`
+
+	// Passed How many have passed so far.
+	Passed int `json:"passed"`
+
+	// Provenance Who ran it, and with what.
+	Provenance Provenance `json:"provenance"`
+
+	// Results Each test's result, in the order they ran, as each ends.
+	Results   []TestResult `json:"results"`
+	Revision  int          `json:"revision"`
+	StartedAt time.Time    `json:"started_at"`
+
+	// Status passed, every test passed; failed, one didn't, or didn't run; interrupted, the server stopped before it ended.
+	Status SuiteRunStatus `json:"status"`
+
+	// Total How many tests it runs.
+	Total int `json:"total"`
+
+	// Whole It runs the whole suite, rather than one test alone.
+	Whole      bool   `json:"whole"`
+	WorkflowID string `json:"workflow_id"`
+}
+
+// SuiteRunStatus passed, every test passed; failed, one didn't, or didn't run; interrupted, the server stopped before it ended.
+type SuiteRunStatus string
+
+// SuiteRunList defines model for SuiteRunList.
+type SuiteRunList struct {
+	SuiteRuns []SuiteRunSummary `json:"suite_runs"`
+}
+
+// SuiteRunSummary defines model for SuiteRunSummary.
+type SuiteRunSummary struct {
+	// EndedAt Absent while it goes on.
+	EndedAt time.Time `json:"ended_at,omitempty,omitzero"`
+
+	// Failed How many have failed, or didn't run, so far.
+	Failed int    `json:"failed"`
+	ID     string `json:"id"`
+
+	// Passed How many have passed so far.
+	Passed int `json:"passed"`
+
+	// Provenance Who ran it, and with what.
+	Provenance Provenance `json:"provenance"`
+	Revision   int        `json:"revision"`
+	StartedAt  time.Time  `json:"started_at"`
+
+	// Status passed, every test passed; failed, one didn't, or didn't run; interrupted, the server stopped before it ended.
+	Status SuiteRunSummaryStatus `json:"status"`
+
+	// Total How many tests it runs.
+	Total int `json:"total"`
+
+	// Whole It runs the whole suite, rather than one test alone.
+	Whole      bool   `json:"whole"`
+	WorkflowID string `json:"workflow_id"`
+}
+
+// SuiteRunSummaryStatus passed, every test passed; failed, one didn't, or didn't run; interrupted, the server stopped before it ended.
+type SuiteRunSummaryStatus string
+
+// Test defines model for Test.
+type Test struct {
+	// ArchivedAt When it was archived (plan 15). Absent for a test in use.
+	ArchivedAt time.Time   `json:"archived_at,omitempty,omitzero"`
+	ArchivedBy *Provenance `json:"archived_by,omitempty"`
+	Checks     []Check     `json:"checks"`
+	CreatedAt  time.Time   `json:"created_at"`
+	ID         string      `json:"id"`
+
+	// Input The body a caller sends, any JSON, at most 64 KiB. It's kept as typed, as a sample input is.
+	Input json.RawMessage `json:"input"`
+
+	// Name What it shows, 1 to 200 characters, its own among the workflow's tests.
+	Name string `json:"name"`
+
+	// Provenance Who changed it last, and with what.
+	Provenance Provenance `json:"provenance"`
+
+	// UpdatedAt Its last change, a restore included. A suite run that started before it doesn't count for it.
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// TestAnswer What a test's run answered, as /serve sends it, its marked values kept masked (plan 17).
+type TestAnswer struct {
+	// Body Absent when it has none.
+	Body json.RawMessage `json:"body,omitempty,omitzero"`
+
+	// Headers By name, in lower case.
+	Headers map[string]string `json:"headers"`
+	Status  int               `json:"status"`
+}
+
+// TestFields A test of a workflow (plan 18), an input and checks on the answer, as it's written and as a suite run keeps it.
+type TestFields struct {
+	Checks []Check `json:"checks"`
+
+	// Input The body a caller sends, any JSON, at most 64 KiB. It's kept as typed, as a sample input is.
+	Input json.RawMessage `json:"input"`
+
+	// Name What it shows, 1 to 200 characters, its own among the workflow's tests.
+	Name string `json:"name"`
+}
+
+// TestList defines model for TestList.
+type TestList struct {
+	Tests []Test `json:"tests"`
+}
+
+// TestResult defines model for TestResult.
+type TestResult struct {
+	// Answer What a test's run answered, as /serve sends it, its marked values kept masked (plan 17).
+	Answer TestAnswer `json:"answer,omitempty,omitzero"`
+
+	// Checks Each check's result, in the test's order.
+	Checks []CheckResult `json:"checks"`
+
+	// Detail Why it didn't run.
+	Detail string `json:"detail,omitempty,omitzero"`
+
+	// Ms How long it took to answer.
+	Ms int `json:"ms,omitempty,omitzero"`
+
+	// RunID Its run, recorded with the trigger test. Absent when no run began, as when its input didn't match the input schema.
+	RunID string `json:"run_id,omitempty,omitzero"`
+
+	// Schema How the body fails the schema its answer promises, one entry for each failing value, each pointing into the body. Absent when it matches, or there's none.
+	Schema []ProblemError `json:"schema,omitempty,omitzero"`
+
+	// Status passed, it answered, and every check held and the body matched its answer's schema; failed, one didn't; not_run, it didn't run, as detail says.
+	Status TestResultStatus `json:"status"`
+
+	// Test The test as it ran, so a later change to it doesn't change what this shows.
+	Test   TestFields `json:"test"`
+	TestID string     `json:"test_id"`
+}
+
+// TestResultStatus passed, it answered, and every check held and the body matched its answer's schema; failed, one didn't; not_run, it didn't run, as detail says.
+type TestResultStatus string
 
 // UnhandledPreview A step with an Unhandled body, failing into the block with an error made up, as a preview calls nothing.
 type UnhandledPreview struct {
@@ -1181,6 +1469,12 @@ type KeyID = string
 // RunID defines model for RunID.
 type RunID = string
 
+// SuiteRunID defines model for SuiteRunID.
+type SuiteRunID = string
+
+// TestID defines model for TestID.
+type TestID = string
+
 // UpstreamID defines model for UpstreamID.
 type UpstreamID = string
 
@@ -1282,6 +1576,21 @@ type SaveDraftParams struct {
 	IfMatch string `json:"If-Match,omitempty,omitzero"`
 }
 
+// ListSuiteRunsParams defines parameters for ListSuiteRuns.
+type ListSuiteRunsParams struct {
+	// Revision Only those of this revision.
+	Revision int `form:"revision,omitempty" json:"revision,omitempty,omitzero"`
+
+	// Limit At most this many, 20 if absent.
+	Limit int `form:"limit,omitempty" json:"limit,omitempty,omitzero"`
+}
+
+// ListTestsParams defines parameters for ListTests.
+type ListTestsParams struct {
+	// Archived List what's archived instead of what's in use (plan 15).
+	Archived bool `form:"archived,omitempty" json:"archived,omitempty,omitzero"`
+}
+
 // ServeWorkflowJSONRequestBody defines body for ServeWorkflow for application/json ContentType.
 type ServeWorkflowJSONRequestBody = ServeWorkflowJSONBody
 
@@ -1326,6 +1635,15 @@ type PublishWorkflowJSONRequestBody = Publish
 
 // StartRunJSONRequestBody defines body for StartRun for application/json ContentType.
 type StartRunJSONRequestBody = StartRun
+
+// StartSuiteRunJSONRequestBody defines body for StartSuiteRun for application/json ContentType.
+type StartSuiteRunJSONRequestBody = StartSuiteRun
+
+// CreateTestJSONRequestBody defines body for CreateTest for application/json ContentType.
+type CreateTestJSONRequestBody = TestFields
+
+// UpdateTestJSONRequestBody defines body for UpdateTest for application/json ContentType.
+type UpdateTestJSONRequestBody = TestFields
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -1461,6 +1779,30 @@ type ServerInterface interface {
 	// StartRun Run a revision in the background
 	// (POST /v1/workflows/{id}/runs)
 	StartRun(w http.ResponseWriter, r *http.Request, id WorkflowID)
+	// ListSuiteRuns List a workflow's suite runs, newest first
+	// (GET /v1/workflows/{id}/suite-runs)
+	ListSuiteRuns(w http.ResponseWriter, r *http.Request, id WorkflowID, params ListSuiteRunsParams)
+	// StartSuiteRun Run a workflow's tests on a revision
+	// (POST /v1/workflows/{id}/suite-runs)
+	StartSuiteRun(w http.ResponseWriter, r *http.Request, id WorkflowID)
+	// GetSuiteRun Get a suite run, with each test's result so far
+	// (GET /v1/workflows/{id}/suite-runs/{run})
+	GetSuiteRun(w http.ResponseWriter, r *http.Request, id WorkflowID, run SuiteRunID)
+	// ListTests List a workflow's tests, in the suite's order
+	// (GET /v1/workflows/{id}/tests)
+	ListTests(w http.ResponseWriter, r *http.Request, id WorkflowID, params ListTestsParams)
+	// CreateTest Add a test to a workflow's suite
+	// (POST /v1/workflows/{id}/tests)
+	CreateTest(w http.ResponseWriter, r *http.Request, id WorkflowID)
+	// UpdateTest Change a test
+	// (PUT /v1/workflows/{id}/tests/{test})
+	UpdateTest(w http.ResponseWriter, r *http.Request, id WorkflowID, test TestID)
+	// ArchiveTest Take a test out of the suite
+	// (POST /v1/workflows/{id}/tests/{test}/archive)
+	ArchiveTest(w http.ResponseWriter, r *http.Request, id WorkflowID, test TestID)
+	// RestoreTest Bring an archived test back into the suite
+	// (POST /v1/workflows/{id}/tests/{test}/restore)
+	RestoreTest(w http.ResponseWriter, r *http.Request, id WorkflowID, test TestID)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -2840,6 +3182,295 @@ func (siw *ServerInterfaceWrapper) StartRun(w http.ResponseWriter, r *http.Reque
 	handler.ServeHTTP(w, r)
 }
 
+// ListSuiteRuns operation middleware
+func (siw *ServerInterfaceWrapper) ListSuiteRuns(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListSuiteRunsParams
+
+	// ------------- Optional query parameter "revision" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "revision", r.URL.Query(), &params.Revision, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "revision"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "revision", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListSuiteRuns(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartSuiteRun operation middleware
+func (siw *ServerInterfaceWrapper) StartSuiteRun(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartSuiteRun(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetSuiteRun operation middleware
+func (siw *ServerInterfaceWrapper) GetSuiteRun(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "run" -------------
+	var run SuiteRunID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "run", r.PathValue("run"), &run, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "run", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetSuiteRun(w, r, id, run)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListTests operation middleware
+func (siw *ServerInterfaceWrapper) ListTests(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTestsParams
+
+	// ------------- Optional query parameter "archived" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "archived", r.URL.Query(), &params.Archived, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "archived"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "archived", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListTests(w, r, id, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CreateTest operation middleware
+func (siw *ServerInterfaceWrapper) CreateTest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateTest(w, r, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// UpdateTest operation middleware
+func (siw *ServerInterfaceWrapper) UpdateTest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "test" -------------
+	var test TestID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "test", r.PathValue("test"), &test, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "test", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.UpdateTest(w, r, id, test)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ArchiveTest operation middleware
+func (siw *ServerInterfaceWrapper) ArchiveTest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "test" -------------
+	var test TestID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "test", r.PathValue("test"), &test, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "test", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ArchiveTest(w, r, id, test)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// RestoreTest operation middleware
+func (siw *ServerInterfaceWrapper) RestoreTest(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "id" -------------
+	var id WorkflowID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "test" -------------
+	var test TestID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "test", r.PathValue("test"), &test, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "test", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.RestoreTest(w, r, id, test)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -2982,6 +3613,14 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/keys", wrapper.CreateKey)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/keys/{key}/rotate", wrapper.RotateKey)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/keys/{key}/revoke", wrapper.RevokeKey)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/workflows/{id}/tests", wrapper.ListTests)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/tests", wrapper.CreateTest)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/v1/workflows/{id}/tests/{test}", wrapper.UpdateTest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/tests/{test}/archive", wrapper.ArchiveTest)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/tests/{test}/restore", wrapper.RestoreTest)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/workflows/{id}/suite-runs", wrapper.ListSuiteRuns)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/workflows/{id}/suite-runs", wrapper.StartSuiteRun)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/workflows/{id}/suite-runs/{run}", wrapper.GetSuiteRun)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/upstreams", wrapper.ListUpstreams)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/upstreams", wrapper.CreateUpstream)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/upstreams/validate", wrapper.ValidateUpstream)
@@ -5798,6 +6437,560 @@ func (response StartRun508ApplicationProblemPlusJSONResponse) VisitStartRunRespo
 	return err
 }
 
+type ListSuiteRunsRequestObject struct {
+	ID     WorkflowID `json:"id"`
+	Params ListSuiteRunsParams
+}
+
+type ListSuiteRunsResponseObject interface {
+	VisitListSuiteRunsResponse(w http.ResponseWriter) error
+}
+
+type ListSuiteRuns200JSONResponse SuiteRunList
+
+func (response ListSuiteRuns200JSONResponse) VisitListSuiteRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSuiteRuns401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response ListSuiteRuns401ApplicationProblemPlusJSONResponse) VisitListSuiteRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListSuiteRuns404ApplicationProblemPlusJSONResponse Problem
+
+func (response ListSuiteRuns404ApplicationProblemPlusJSONResponse) VisitListSuiteRunsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSuiteRunRequestObject struct {
+	ID   WorkflowID `json:"id"`
+	Body *StartSuiteRunJSONRequestBody
+}
+
+type StartSuiteRunResponseObject interface {
+	VisitStartSuiteRunResponse(w http.ResponseWriter) error
+}
+
+type StartSuiteRun202JSONResponse SuiteRun
+
+func (response StartSuiteRun202JSONResponse) VisitStartSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSuiteRun401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response StartSuiteRun401ApplicationProblemPlusJSONResponse) VisitStartSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSuiteRun404ApplicationProblemPlusJSONResponse Problem
+
+func (response StartSuiteRun404ApplicationProblemPlusJSONResponse) VisitStartSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSuiteRun409ApplicationProblemPlusJSONResponse Problem
+
+func (response StartSuiteRun409ApplicationProblemPlusJSONResponse) VisitStartSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSuiteRun422ApplicationProblemPlusJSONResponse Problem
+
+func (response StartSuiteRun422ApplicationProblemPlusJSONResponse) VisitStartSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartSuiteRun503ApplicationProblemPlusJSONResponse struct {
+	BusyApplicationProblemPlusJSONResponse
+}
+
+func (response StartSuiteRun503ApplicationProblemPlusJSONResponse) VisitStartSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("Retry-After", fmt.Sprint(response.Headers.RetryAfter))
+	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSuiteRunRequestObject struct {
+	ID  WorkflowID `json:"id"`
+	Run SuiteRunID `json:"run"`
+}
+
+type GetSuiteRunResponseObject interface {
+	VisitGetSuiteRunResponse(w http.ResponseWriter) error
+}
+
+type GetSuiteRun200JSONResponse SuiteRun
+
+func (response GetSuiteRun200JSONResponse) VisitGetSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSuiteRun401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response GetSuiteRun401ApplicationProblemPlusJSONResponse) VisitGetSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetSuiteRun404ApplicationProblemPlusJSONResponse Problem
+
+func (response GetSuiteRun404ApplicationProblemPlusJSONResponse) VisitGetSuiteRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTestsRequestObject struct {
+	ID     WorkflowID `json:"id"`
+	Params ListTestsParams
+}
+
+type ListTestsResponseObject interface {
+	VisitListTestsResponse(w http.ResponseWriter) error
+}
+
+type ListTests200JSONResponse TestList
+
+func (response ListTests200JSONResponse) VisitListTestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTests401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response ListTests401ApplicationProblemPlusJSONResponse) VisitListTestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTests404ApplicationProblemPlusJSONResponse Problem
+
+func (response ListTests404ApplicationProblemPlusJSONResponse) VisitListTestsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTestRequestObject struct {
+	ID   WorkflowID `json:"id"`
+	Body *CreateTestJSONRequestBody
+}
+
+type CreateTestResponseObject interface {
+	VisitCreateTestResponse(w http.ResponseWriter) error
+}
+
+type CreateTest201JSONResponse Test
+
+func (response CreateTest201JSONResponse) VisitCreateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTest401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response CreateTest401ApplicationProblemPlusJSONResponse) VisitCreateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTest404ApplicationProblemPlusJSONResponse Problem
+
+func (response CreateTest404ApplicationProblemPlusJSONResponse) VisitCreateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTest409ApplicationProblemPlusJSONResponse Problem
+
+func (response CreateTest409ApplicationProblemPlusJSONResponse) VisitCreateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTest422ApplicationProblemPlusJSONResponse Problem
+
+func (response CreateTest422ApplicationProblemPlusJSONResponse) VisitCreateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTestRequestObject struct {
+	ID   WorkflowID `json:"id"`
+	Test TestID     `json:"test"`
+	Body *UpdateTestJSONRequestBody
+}
+
+type UpdateTestResponseObject interface {
+	VisitUpdateTestResponse(w http.ResponseWriter) error
+}
+
+type UpdateTest200JSONResponse Test
+
+func (response UpdateTest200JSONResponse) VisitUpdateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTest401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response UpdateTest401ApplicationProblemPlusJSONResponse) VisitUpdateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTest404ApplicationProblemPlusJSONResponse Problem
+
+func (response UpdateTest404ApplicationProblemPlusJSONResponse) VisitUpdateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTest409ApplicationProblemPlusJSONResponse Problem
+
+func (response UpdateTest409ApplicationProblemPlusJSONResponse) VisitUpdateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTest422ApplicationProblemPlusJSONResponse Problem
+
+func (response UpdateTest422ApplicationProblemPlusJSONResponse) VisitUpdateTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(422)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveTestRequestObject struct {
+	ID   WorkflowID `json:"id"`
+	Test TestID     `json:"test"`
+}
+
+type ArchiveTestResponseObject interface {
+	VisitArchiveTestResponse(w http.ResponseWriter) error
+}
+
+type ArchiveTest200JSONResponse Test
+
+func (response ArchiveTest200JSONResponse) VisitArchiveTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveTest401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response ArchiveTest401ApplicationProblemPlusJSONResponse) VisitArchiveTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveTest404ApplicationProblemPlusJSONResponse Problem
+
+func (response ArchiveTest404ApplicationProblemPlusJSONResponse) VisitArchiveTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ArchiveTest409ApplicationProblemPlusJSONResponse Problem
+
+func (response ArchiveTest409ApplicationProblemPlusJSONResponse) VisitArchiveTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreTestRequestObject struct {
+	ID   WorkflowID `json:"id"`
+	Test TestID     `json:"test"`
+}
+
+type RestoreTestResponseObject interface {
+	VisitRestoreTestResponse(w http.ResponseWriter) error
+}
+
+type RestoreTest200JSONResponse Test
+
+func (response RestoreTest200JSONResponse) VisitRestoreTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreTest401ApplicationProblemPlusJSONResponse struct {
+	ProblemApplicationProblemPlusJSONResponse
+}
+
+func (response RestoreTest401ApplicationProblemPlusJSONResponse) VisitRestoreTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreTest404ApplicationProblemPlusJSONResponse Problem
+
+func (response RestoreTest404ApplicationProblemPlusJSONResponse) VisitRestoreTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type RestoreTest409ApplicationProblemPlusJSONResponse Problem
+
+func (response RestoreTest409ApplicationProblemPlusJSONResponse) VisitRestoreTestResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// GetHealthz Report that the process is up
@@ -5932,6 +7125,30 @@ type StrictServerInterface interface {
 	// StartRun Run a revision in the background
 	// (POST /v1/workflows/{id}/runs)
 	StartRun(ctx context.Context, request StartRunRequestObject) (StartRunResponseObject, error)
+	// ListSuiteRuns List a workflow's suite runs, newest first
+	// (GET /v1/workflows/{id}/suite-runs)
+	ListSuiteRuns(ctx context.Context, request ListSuiteRunsRequestObject) (ListSuiteRunsResponseObject, error)
+	// StartSuiteRun Run a workflow's tests on a revision
+	// (POST /v1/workflows/{id}/suite-runs)
+	StartSuiteRun(ctx context.Context, request StartSuiteRunRequestObject) (StartSuiteRunResponseObject, error)
+	// GetSuiteRun Get a suite run, with each test's result so far
+	// (GET /v1/workflows/{id}/suite-runs/{run})
+	GetSuiteRun(ctx context.Context, request GetSuiteRunRequestObject) (GetSuiteRunResponseObject, error)
+	// ListTests List a workflow's tests, in the suite's order
+	// (GET /v1/workflows/{id}/tests)
+	ListTests(ctx context.Context, request ListTestsRequestObject) (ListTestsResponseObject, error)
+	// CreateTest Add a test to a workflow's suite
+	// (POST /v1/workflows/{id}/tests)
+	CreateTest(ctx context.Context, request CreateTestRequestObject) (CreateTestResponseObject, error)
+	// UpdateTest Change a test
+	// (PUT /v1/workflows/{id}/tests/{test})
+	UpdateTest(ctx context.Context, request UpdateTestRequestObject) (UpdateTestResponseObject, error)
+	// ArchiveTest Take a test out of the suite
+	// (POST /v1/workflows/{id}/tests/{test}/archive)
+	ArchiveTest(ctx context.Context, request ArchiveTestRequestObject) (ArchiveTestResponseObject, error)
+	// RestoreTest Bring an archived test back into the suite
+	// (POST /v1/workflows/{id}/tests/{test}/restore)
+	RestoreTest(ctx context.Context, request RestoreTestRequestObject) (RestoreTestResponseObject, error)
 }
 
 type StrictHandlerFunc func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error)
@@ -7211,6 +8428,241 @@ func (sh *strictHandler) StartRun(w http.ResponseWriter, r *http.Request, id Wor
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StartRunResponseObject); ok {
 		if err := validResponse.VisitStartRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListSuiteRuns operation middleware
+func (sh *strictHandler) ListSuiteRuns(w http.ResponseWriter, r *http.Request, id WorkflowID, params ListSuiteRunsParams) {
+	var request ListSuiteRunsRequestObject
+
+	request.ID = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListSuiteRuns(ctx, request.(ListSuiteRunsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListSuiteRuns")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListSuiteRunsResponseObject); ok {
+		if err := validResponse.VisitListSuiteRunsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartSuiteRun operation middleware
+func (sh *strictHandler) StartSuiteRun(w http.ResponseWriter, r *http.Request, id WorkflowID) {
+	var request StartSuiteRunRequestObject
+
+	request.ID = id
+
+	var body StartSuiteRunJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.StartSuiteRun(ctx, request.(StartSuiteRunRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartSuiteRun")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartSuiteRunResponseObject); ok {
+		if err := validResponse.VisitStartSuiteRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetSuiteRun operation middleware
+func (sh *strictHandler) GetSuiteRun(w http.ResponseWriter, r *http.Request, id WorkflowID, run SuiteRunID) {
+	var request GetSuiteRunRequestObject
+
+	request.ID = id
+	request.Run = run
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetSuiteRun(ctx, request.(GetSuiteRunRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetSuiteRun")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetSuiteRunResponseObject); ok {
+		if err := validResponse.VisitGetSuiteRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListTests operation middleware
+func (sh *strictHandler) ListTests(w http.ResponseWriter, r *http.Request, id WorkflowID, params ListTestsParams) {
+	var request ListTestsRequestObject
+
+	request.ID = id
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTests(ctx, request.(ListTestsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTests")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListTestsResponseObject); ok {
+		if err := validResponse.VisitListTestsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateTest operation middleware
+func (sh *strictHandler) CreateTest(w http.ResponseWriter, r *http.Request, id WorkflowID) {
+	var request CreateTestRequestObject
+
+	request.ID = id
+
+	var body CreateTestJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTest(ctx, request.(CreateTestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateTestResponseObject); ok {
+		if err := validResponse.VisitCreateTestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// UpdateTest operation middleware
+func (sh *strictHandler) UpdateTest(w http.ResponseWriter, r *http.Request, id WorkflowID, test TestID) {
+	var request UpdateTestRequestObject
+
+	request.ID = id
+	request.Test = test
+
+	var body UpdateTestJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTest(ctx, request.(UpdateTestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(UpdateTestResponseObject); ok {
+		if err := validResponse.VisitUpdateTestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ArchiveTest operation middleware
+func (sh *strictHandler) ArchiveTest(w http.ResponseWriter, r *http.Request, id WorkflowID, test TestID) {
+	var request ArchiveTestRequestObject
+
+	request.ID = id
+	request.Test = test
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ArchiveTest(ctx, request.(ArchiveTestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ArchiveTest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ArchiveTestResponseObject); ok {
+		if err := validResponse.VisitArchiveTestResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// RestoreTest operation middleware
+func (sh *strictHandler) RestoreTest(w http.ResponseWriter, r *http.Request, id WorkflowID, test TestID) {
+	var request RestoreTestRequestObject
+
+	request.ID = id
+	request.Test = test
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.RestoreTest(ctx, request.(RestoreTestRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "RestoreTest")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(RestoreTestResponseObject); ok {
+		if err := validResponse.VisitRestoreTestResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

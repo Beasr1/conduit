@@ -1177,3 +1177,41 @@ func TestProgram_CheckInput(t *testing.T) {
 		t.Errorf("without an input_schema: %v", ps)
 	}
 }
+
+// A test checks the body against the schema its answer promises (plan 18).
+func TestProgram_CheckAnswer(t *testing.T) {
+	t.Parallel()
+	p := program(t, "", `{
+	  "nodes": [{"id": "a", "kind": "transform", "expr": "1"}],
+	  "response": {"answers": [
+	    {"status": 200, "lines": [{"from": "a"}],
+	     "schema": {"type": "object", "required": ["tier"], "properties": {"tier": {"type": "string"}}}},
+	    {"status": 404, "lines": [{"from": "a"}]}
+	  ]}
+	}`)
+	tests := []struct {
+		status int
+		body   string
+		want   string // each problem as "pointer code: detail", sorted
+	}{
+		{200, `{"tier": "gold"}`, ""},
+		{200, `{"tier": 7}`, "/tier invalid_body: got number, want string"},
+		{200, ``, " invalid_body: got null, want object"},
+		{200, `[`, " invalid_json: the body isn't JSON"},
+		{404, `"anything"`, ""}, // no schema
+		{502, `"anything"`, ""}, // no such answer
+	}
+	for _, tt := range tests {
+		var got []string
+		for _, p := range p.CheckAnswer(tt.status, json.RawMessage(tt.body)) {
+			got = append(got, p.Pointer+" "+p.Code+": "+p.Detail)
+		}
+		slices.Sort(got)
+		if g := strings.Join(got, " | "); g != tt.want {
+			t.Errorf("CheckAnswer(%d, %s) = %q, want %q", tt.status, tt.body, g, tt.want)
+		}
+	}
+	if ps := program(t, "", `{"nodes": []}`).CheckAnswer(200, json.RawMessage(`1`)); ps != nil {
+		t.Errorf("without a response: %v", ps)
+	}
+}

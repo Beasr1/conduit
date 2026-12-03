@@ -257,7 +257,7 @@ paths:
     post:
       operationId: publishWorkflow
       summary: Make a revision the one served
-      description: A revision with problems, among them one that uses something archived, directly or through what it pins, is refused with 422; an archived workflow, with 409 archived. It takes the lock archiving does, so nothing it uses is archived while it's checked.
+      description: A revision with problems, among them one that uses something archived, directly or through what it pins, is refused with 422; an archived workflow, with 409 archived. A workflow with tests in use needs the revision's latest run of the whole suite to have passed every one of them, none added, changed or restored since it started (plan 18), or it's refused with 422 tests_not_passed, the errors naming each test. It takes the lock archiving does, so nothing it uses is archived while it's checked.
       requestBody:
         required: true
         content:
@@ -555,6 +555,208 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CallerKey"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  /v1/workflows/{id}/tests:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowID"
+    get:
+      operationId: listTests
+      summary: List a workflow's tests, in the suite's order
+      description: QA's tests of the workflow (plan 18), beside it rather than in a revision, so the same tests run on any of its revisions.
+      parameters:
+        - name: archived
+          in: query
+          description: List what's archived instead of what's in use (plan 15).
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Its tests, oldest first, the order a suite runs them in.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestList"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createTest
+      summary: Add a test to a workflow's suite
+      description: It makes no revision. A name another test of the workflow has is 409 conflict, and one only an archived test has, 409 archived_name. An archived workflow is refused with 409 archived.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestFields"
+      responses:
+        "201":
+          description: Added.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Test"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/workflows/{id}/tests/{test}:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowID"
+      - $ref: "#/components/parameters/TestID"
+    put:
+      operationId: updateTest
+      summary: Change a test
+      description: A test equal to the one it has changes nothing. A changed test needs a new run of the suite before a revision publishes. An archived test, or one of an archived workflow, is refused with 409 archived.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestFields"
+      responses:
+        "200":
+          description: Changed, or as it was.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Test"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+
+  /v1/workflows/{id}/tests/{test}/archive:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowID"
+      - $ref: "#/components/parameters/TestID"
+    post:
+      operationId: archiveTest
+      summary: Take a test out of the suite
+      description: Nothing is deleted (plan 15). An archived test isn't run, and keeps its name and its results. Archiving one archived already changes nothing. A test of an archived workflow is refused with 409 archived.
+      responses:
+        "200":
+          description: Archived, or as it was.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Test"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/workflows/{id}/tests/{test}/restore:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowID"
+      - $ref: "#/components/parameters/TestID"
+    post:
+      operationId: restoreTest
+      summary: Bring an archived test back into the suite
+      description: It counts as changed, so the suite runs again before a revision publishes. Restoring one not archived changes nothing. A test of an archived workflow is refused with 409 archived.
+      responses:
+        "200":
+          description: Restored, or as it was.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Test"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /v1/workflows/{id}/suite-runs:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowID"
+    get:
+      operationId: listSuiteRuns
+      summary: List a workflow's suite runs, newest first
+      parameters:
+        - name: revision
+          in: query
+          description: Only those of this revision.
+          schema:
+            type: integer
+            minimum: 1
+        - name: limit
+          in: query
+          description: At most this many, 20 if absent.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        "200":
+          description: Its suite runs, newest first, without their results.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuiteRunList"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: startSuiteRun
+      summary: Run a workflow's tests on a revision
+      description: Every test in use, or the one named, one after another, each as a real run of the revision, as /serve would run it, recorded with the trigger test (plan 18). The suite run goes on after this answers; fetch it until it has ended. Only a run of the whole suite counts for Publish. A workflow with no tests in use is refused with 422 no_tests; an archived workflow, or an archived test, with 409 archived.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSuiteRun"
+      responses:
+        "202":
+          description: Started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuiteRun"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Busy"
+
+  /v1/workflows/{id}/suite-runs/{run}:
+    parameters:
+      - $ref: "#/components/parameters/WorkflowID"
+      - $ref: "#/components/parameters/SuiteRunID"
+    get:
+      operationId: getSuiteRun
+      summary: Get a suite run, with each test's result so far
+      responses:
+        "200":
+          description: The suite run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuiteRun"
         "401":
           $ref: "#/components/responses/Problem"
         "404":
@@ -1172,6 +1374,18 @@ components:
       required: true
       schema:
         type: string
+    TestID:
+      name: test
+      in: path
+      required: true
+      schema:
+        type: string
+    SuiteRunID:
+      name: run
+      in: path
+      required: true
+      schema:
+        type: string
     RunID:
       name: id
       in: path
@@ -1748,6 +1962,214 @@ components:
           $ref: "#/components/schemas/CallerKey"
           description: The old key, with its expiry.
 
+    TestFields:
+      type: object
+      required: [name, input, checks]
+      additionalProperties: false
+      description: A test of a workflow (plan 18), an input and checks on the answer, as it's written and as a suite run keeps it.
+      properties:
+        name:
+          type: string
+          description: What it shows, 1 to 200 characters, its own among the workflow's tests.
+        input:
+          description: The body a caller sends, any JSON, at most 64 KiB. It's kept as typed, as a sample input is.
+          x-go-type: json.RawMessage
+        checks:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/Check"
+
+    Check:
+      type: object
+      additionalProperties: false
+      description: A check on the answer, {status, headers, body, ms}, as a caller gets it. A row, a path, a matcher and a value, or JSONata in expr, true or false over the answer. Every row is evaluated as JSONata.
+      properties:
+        path:
+          type: string
+          description: status; headers.<name>, the name in lower case; body, or body.<field>, a field as an expression reads one, a name of other characters in backticks; or ms, how long the run took.
+        is:
+          type: string
+          enum: [equals, contains, exists, below, above]
+          description: equals, the value, objects and arrays too; contains, text holding the value, or an array holding an item equal to it; exists, there at all, with no value; below and above, a number less or more than the value.
+        value:
+          description: What the matcher compares with, any JSON. A number for below and above, and none for exists.
+          x-go-type: json.RawMessage
+        expr:
+          type: string
+          description: JSONata over the answer, cast to a boolean as an edge's condition is, in place of a row.
+
+    Test:
+      allOf:
+        - $ref: "#/components/schemas/TestFields"
+        - type: object
+          required: [id, provenance, created_at, updated_at]
+          properties:
+            id:
+              type: string
+            provenance:
+              $ref: "#/components/schemas/Provenance"
+              description: Who changed it last, and with what.
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+              description: Its last change, a restore included. A suite run that started before it doesn't count for it.
+            archived_at:
+              type: string
+              format: date-time
+              description: When it was archived (plan 15). Absent for a test in use.
+            archived_by:
+              $ref: "#/components/schemas/Provenance"
+              x-go-type-skip-optional-pointer: false
+
+    TestList:
+      type: object
+      required: [tests]
+      properties:
+        tests:
+          type: array
+          items:
+            $ref: "#/components/schemas/Test"
+
+    StartSuiteRun:
+      type: object
+      required: [revision]
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+          description: The saved revision to run the tests on.
+        test:
+          type: string
+          description: The id of one test to run alone, as when writing it. Absent runs the whole suite, the only run that counts for Publish.
+
+    SuiteRunSummary:
+      type: object
+      required: [id, workflow_id, revision, whole, status, total, passed, failed, provenance, started_at]
+      properties:
+        id:
+          type: string
+        workflow_id:
+          type: string
+        revision:
+          type: integer
+        whole:
+          type: boolean
+          description: It runs the whole suite, rather than one test alone.
+        status:
+          type: string
+          enum: [running, passed, failed, interrupted]
+          description: passed, every test passed; failed, one didn't, or didn't run; interrupted, the server stopped before it ended.
+        total:
+          type: integer
+          description: How many tests it runs.
+        passed:
+          type: integer
+          description: How many have passed so far.
+        failed:
+          type: integer
+          description: How many have failed, or didn't run, so far.
+        provenance:
+          $ref: "#/components/schemas/Provenance"
+          description: Who ran it, and with what.
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          description: Absent while it goes on.
+
+    SuiteRunList:
+      type: object
+      required: [suite_runs]
+      properties:
+        suite_runs:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuiteRunSummary"
+
+    SuiteRun:
+      allOf:
+        - $ref: "#/components/schemas/SuiteRunSummary"
+        - type: object
+          required: [results]
+          properties:
+            results:
+              type: array
+              description: Each test's result, in the order they ran, as each ends.
+              items:
+                $ref: "#/components/schemas/TestResult"
+
+    TestResult:
+      type: object
+      required: [test_id, test, status, checks]
+      properties:
+        test_id:
+          type: string
+        test:
+          $ref: "#/components/schemas/TestFields"
+          description: The test as it ran, so a later change to it doesn't change what this shows.
+        status:
+          type: string
+          enum: [passed, failed, not_run]
+          description: passed, it answered, and every check held and the body matched its answer's schema; failed, one didn't; not_run, it didn't run, as detail says.
+        run_id:
+          type: string
+          description: Its run, recorded with the trigger test. Absent when no run began, as when its input didn't match the input schema.
+        answer:
+          $ref: "#/components/schemas/TestAnswer"
+        ms:
+          type: integer
+          description: How long it took to answer.
+        checks:
+          type: array
+          description: Each check's result, in the test's order.
+          items:
+            $ref: "#/components/schemas/CheckResult"
+        schema:
+          type: array
+          description: How the body fails the schema its answer promises, one entry for each failing value, each pointing into the body. Absent when it matches, or there's none.
+          items:
+            $ref: "#/components/schemas/ProblemError"
+        detail:
+          type: string
+          description: Why it didn't run.
+
+    TestAnswer:
+      type: object
+      required: [status, headers]
+      description: What a test's run answered, as /serve sends it, its marked values kept masked (plan 17).
+      properties:
+        status:
+          type: integer
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: By name, in lower case.
+        body:
+          description: Absent when it has none.
+          x-go-type: json.RawMessage
+
+    CheckResult:
+      type: object
+      required: [passed]
+      properties:
+        passed:
+          type: boolean
+        found:
+          description: The value at the check's path, its marked values kept masked. Absent when there's none there, and for JSONata.
+          x-go-type: json.RawMessage
+        detail:
+          type: string
+          description: Why the check couldn't be evaluated, which fails it.
+
     WorkflowRevision:
       type: object
       required: [workflow, revision]
@@ -1830,8 +2252,8 @@ components:
           type: integer
         trigger:
           type: string
-          enum: [editor, served, workflow]
-          description: editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names.
+          enum: [editor, served, workflow, test]
+          description: editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names; test, a test of a suite run (plan 18).
         parent:
           $ref: "#/components/schemas/RunParent"
           description: A run of a workflow a step uses, the run and the step it was called from. Absent for any other run.

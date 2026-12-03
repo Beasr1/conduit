@@ -143,14 +143,17 @@ export function took(ms: number): string {
 }
 
 // calledBy says where a run came from: here, a step of another workflow's
-// run (plan 07), or its URL, by the caller key it was called with, which
-// its first characters tell apart from the key it was rotated to.
+// run (plan 07), a test of a suite run (plan 18), or its URL, by the
+// caller key it was called with, which its first characters tell apart
+// from the key it was rotated to.
 export function calledBy(run: RunSummary): string {
   switch (run.trigger) {
     case "editor":
       return "run here";
     case "workflow":
       return "called by a step of another workflow";
+    case "test":
+      return "a test";
     case "served":
       return run.key
         ? `called by ${run.key.name} (${run.key.prefix}…)`

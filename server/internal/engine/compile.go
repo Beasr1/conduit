@@ -43,10 +43,12 @@ type response struct {
 	errors  *transform.Expr // nil when there's none
 }
 
-// answer is a status, and the lines into it, in the definition's order.
+// answer is a status, and the lines into it, in the definition's order,
+// and the schema its body is promised to match, if any.
 type answer struct {
 	status int
 	lines  []answerLine
+	schema *jsonschema.Schema
 }
 
 // answerLine is a line into an answer, reached when node from answers
@@ -242,10 +244,10 @@ func build(d *workflow.Definition, known map[string]bool) (*Program, workflow.Pr
 					p.response.picks[from] = append(p.response.picks[from], a.Status)
 				}
 			}
-			p.response.answers = append(p.response.answers, ans)
 			if len(a.Schema) > 0 {
-				c.jsonSchema(fmt.Sprintf("/response/answers/%d/schema", k), a.Schema)
+				ans.schema = c.jsonSchema(fmt.Sprintf("/response/answers/%d/schema", k), a.Schema)
 			}
+			p.response.answers = append(p.response.answers, ans)
 		}
 		if r.Errors != nil && r.Errors.Body != "" {
 			p.response.errors = c.expr("/response/errors/body", r.Errors.Body)
@@ -413,19 +415,43 @@ func (p *Program) CheckInput(input json.RawMessage) []workflow.Problem {
 	if p.input == nil {
 		return nil
 	}
+	return check(p.input, input, "input", "invalid_input")
+}
+
+// CheckAnswer reports how body, raw JSON, fails the schema the answer with
+// status promises (plan 18): one problem per failing value, each pointing
+// into the body. No body is null. An answer with no schema, or a status no
+// answer has, passes.
+func (p *Program) CheckAnswer(status int, body json.RawMessage) []workflow.Problem {
+	if p.response == nil {
+		return nil
+	}
+	i := slices.IndexFunc(p.response.answers, func(a answer) bool { return a.status == status })
+	if i < 0 || p.response.answers[i].schema == nil {
+		return nil
+	}
+	if len(body) == 0 {
+		body = json.RawMessage("null")
+	}
+	return check(p.response.answers[i].schema, body, "body", "invalid_body")
+}
+
+// check reports how doc, raw JSON, the input or a body, fails sch, each
+// problem with code.
+func check(sch *jsonschema.Schema, doc json.RawMessage, what, code string) []workflow.Problem {
 	// The library's own decoder keeps numbers exact.
-	v, err := jsonschema.UnmarshalJSON(bytes.NewReader(input))
+	v, err := jsonschema.UnmarshalJSON(bytes.NewReader(doc))
 	if err != nil {
-		return []workflow.Problem{{Pointer: "", Code: "invalid_json", Detail: "the input isn't JSON"}}
+		return []workflow.Problem{{Pointer: "", Code: "invalid_json", Detail: "the " + what + " isn't JSON"}}
 	}
 	var ve *jsonschema.ValidationError
-	if !errors.As(p.input.Validate(v), &ve) {
+	if !errors.As(sch.Validate(v), &ve) {
 		return nil
 	}
 	var out []workflow.Problem
 	for _, u := range ve.BasicOutput().Errors {
 		if u.Error != nil {
-			out = append(out, workflow.Problem{Pointer: u.InstanceLocation, Code: "invalid_input", Detail: u.Error.String()})
+			out = append(out, workflow.Problem{Pointer: u.InstanceLocation, Code: code, Detail: u.Error.String()})
 		}
 	}
 	return out

@@ -162,6 +162,9 @@ func TestEveryJSONBodyRefusesUnknownFields(t *testing.T) {
 		"PUT /v1/constants/{name}":                  "/v1/constants/c_unknown_fields",
 		"POST /v1/workflows/{id}/keys":              "/v1/workflows/" + id + "/keys",
 		"POST /v1/workflows/{id}/keys/{key}/rotate": "/v1/workflows/" + id + "/keys/" + makeKey(t, id, "CRM sync").Key.ID + "/rotate",
+		"POST /v1/workflows/{id}/tests":             "/v1/workflows/" + id + "/tests",
+		"PUT /v1/workflows/{id}/tests/{test}":       "/v1/workflows/" + id + "/tests/" + addTest(t, id, "known customer").ID,
+		"POST /v1/workflows/{id}/suite-runs":        "/v1/workflows/" + id + "/suite-runs",
 	}
 	for pattern := range bodies {
 		path, ok := paths[pattern]
@@ -200,6 +203,8 @@ func TestEveryBodyIsChecked(t *testing.T) {
 		"POST /v1/constants/{name}/archive":                true, // none
 		"POST /v1/constants/{name}/restore":                true, // none
 		"POST /v1/workflows/{id}/changes/{change}/dismiss": true, // none
+		"POST /v1/workflows/{id}/tests/{test}/archive":     true, // none
+		"POST /v1/workflows/{id}/tests/{test}/restore":     true, // none
 	}
 	var rs routes
 	gen.HandlerWithOptions(nil, gen.StdHTTPServerOptions{BaseRouter: &rs})

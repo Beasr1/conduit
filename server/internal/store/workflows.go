@@ -171,7 +171,9 @@ func (s *Store) SaveRevision(ctx context.Context, id string, base int, def json.
 // All of it holds lockArchive, in one transaction, so nothing check saw in
 // use is archived before the revision is live, and check, which is given
 // all it needs, waits for no connection while this one holds the lock. An
-// archived workflow is ErrArchived. A revision newly served goes on the list
+// archived workflow is ErrArchived. A workflow with tests in use needs the
+// revision's latest run of the whole suite to have passed them, or it's a
+// *TestsNotPassedError (plan 18). A revision newly served goes on the list
 // of each workflow that pins an older one (plan 16).
 func (s *Store) Publish(ctx context.Context, id string, revision int, p Provenance, check func(*workflow.Definition, workflow.Deps) error) (Workflow, error) {
 	var w Workflow
@@ -196,6 +198,9 @@ func (s *Store) Publish(ctx context.Context, id string, revision int, p Provenan
 			return err
 		}
 		if err := check(&d, deps); err != nil {
+			return err
+		}
+		if err := testsPassed(ctx, tx, id, revision); err != nil {
 			return err
 		}
 		var was *int

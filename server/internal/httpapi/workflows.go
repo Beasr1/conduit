@@ -160,6 +160,10 @@ func (a *api) PublishWorkflow(ctx context.Context, req gen.PublishWorkflowReques
 		}
 		return nil
 	})
+	var tests *store.TestsNotPassedError
+	if errors.As(err, &tests) {
+		return nil, testsNotPassed(tests)
+	}
 	if err != nil {
 		return nil, err
 	}

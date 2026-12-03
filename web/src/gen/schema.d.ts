@@ -179,7 +179,7 @@ export interface paths {
         put?: never;
         /**
          * Make a revision the one served
-         * @description A revision with problems, among them one that uses something archived, directly or through what it pins, is refused with 422; an archived workflow, with 409 archived. It takes the lock archiving does, so nothing it uses is archived while it's checked.
+         * @description A revision with problems, among them one that uses something archived, directly or through what it pins, is refused with 422; an archived workflow, with 409 archived. A workflow with tests in use needs the revision's latest run of the whole suite to have passed every one of them, none added, changed or restored since it started (plan 18), or it's refused with 422 tests_not_passed, the errors naming each test. It takes the lock archiving does, so nothing it uses is archived while it's checked.
          */
         post: operations["publishWorkflow"];
         delete?: never;
@@ -405,6 +405,144 @@ export interface paths {
          * @description A revoked key stays listed, for audit. Revoking a key revoked already, or past its expiry, changes nothing.
          */
         post: operations["revokeKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List a workflow's tests, in the suite's order
+         * @description QA's tests of the workflow (plan 18), beside it rather than in a revision, so the same tests run on any of its revisions.
+         */
+        get: operations["listTests"];
+        put?: never;
+        /**
+         * Add a test to a workflow's suite
+         * @description It makes no revision. A name another test of the workflow has is 409 conflict, and one only an archived test has, 409 archived_name. An archived workflow is refused with 409 archived.
+         */
+        post: operations["createTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/tests/{test}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                test: components["parameters"]["TestID"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a test
+         * @description A test equal to the one it has changes nothing. A changed test needs a new run of the suite before a revision publishes. An archived test, or one of an archived workflow, is refused with 409 archived.
+         */
+        put: operations["updateTest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/tests/{test}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                test: components["parameters"]["TestID"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a test out of the suite
+         * @description Nothing is deleted (plan 15). An archived test isn't run, and keeps its name and its results. Archiving one archived already changes nothing. A test of an archived workflow is refused with 409 archived.
+         */
+        post: operations["archiveTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/tests/{test}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                test: components["parameters"]["TestID"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring an archived test back into the suite
+         * @description It counts as changed, so the suite runs again before a revision publishes. Restoring one not archived changes nothing. A test of an archived workflow is refused with 409 archived.
+         */
+        post: operations["restoreTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/suite-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+            };
+            cookie?: never;
+        };
+        /** List a workflow's suite runs, newest first */
+        get: operations["listSuiteRuns"];
+        put?: never;
+        /**
+         * Run a workflow's tests on a revision
+         * @description Every test in use, or the one named, one after another, each as a real run of the revision, as /serve would run it, recorded with the trigger test (plan 18). The suite run goes on after this answers; fetch it until it has ended. Only a run of the whole suite counts for Publish. A workflow with no tests in use is refused with 422 no_tests; an archived workflow, or an archived test, with 409 archived.
+         */
+        post: operations["startSuiteRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/suite-runs/{run}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                run: components["parameters"]["SuiteRunID"];
+            };
+            cookie?: never;
+        };
+        /** Get a suite run, with each test's result so far */
+        get: operations["getSuiteRun"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1112,6 +1250,127 @@ export interface components {
             /** @description The old key, with its expiry. */
             old: components["schemas"]["CallerKey"];
         };
+        /** @description A test of a workflow (plan 18), an input and checks on the answer, as it's written and as a suite run keeps it. */
+        TestFields: {
+            /** @description What it shows, 1 to 200 characters, its own among the workflow's tests. */
+            name: string;
+            /** @description The body a caller sends, any JSON, at most 64 KiB. It's kept as typed, as a sample input is. */
+            input: unknown;
+            checks: components["schemas"]["Check"][];
+        };
+        /** @description A check on the answer, {status, headers, body, ms}, as a caller gets it. A row, a path, a matcher and a value, or JSONata in expr, true or false over the answer. Every row is evaluated as JSONata. */
+        Check: {
+            /** @description status; headers.<name>, the name in lower case; body, or body.<field>, a field as an expression reads one, a name of other characters in backticks; or ms, how long the run took. */
+            path?: string;
+            /**
+             * @description equals, the value, objects and arrays too; contains, text holding the value, or an array holding an item equal to it; exists, there at all, with no value; below and above, a number less or more than the value.
+             * @enum {string}
+             */
+            is?: "equals" | "contains" | "exists" | "below" | "above";
+            /** @description What the matcher compares with, any JSON. A number for below and above, and none for exists. */
+            value?: unknown;
+            /** @description JSONata over the answer, cast to a boolean as an edge's condition is, in place of a row. */
+            expr?: string;
+        };
+        Test: components["schemas"]["TestFields"] & {
+            id: string;
+            /** @description Who changed it last, and with what. */
+            provenance: components["schemas"]["Provenance"];
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description Its last change, a restore included. A suite run that started before it doesn't count for it.
+             */
+            updated_at: string;
+            /**
+             * Format: date-time
+             * @description When it was archived (plan 15). Absent for a test in use.
+             */
+            archived_at?: string;
+            archived_by?: components["schemas"]["Provenance"];
+        };
+        TestList: {
+            tests: components["schemas"]["Test"][];
+        };
+        StartSuiteRun: {
+            /** @description The saved revision to run the tests on. */
+            revision: number;
+            /** @description The id of one test to run alone, as when writing it. Absent runs the whole suite, the only run that counts for Publish. */
+            test?: string;
+        };
+        SuiteRunSummary: {
+            id: string;
+            workflow_id: string;
+            revision: number;
+            /** @description It runs the whole suite, rather than one test alone. */
+            whole: boolean;
+            /**
+             * @description passed, every test passed; failed, one didn't, or didn't run; interrupted, the server stopped before it ended.
+             * @enum {string}
+             */
+            status: "running" | "passed" | "failed" | "interrupted";
+            /** @description How many tests it runs. */
+            total: number;
+            /** @description How many have passed so far. */
+            passed: number;
+            /** @description How many have failed, or didn't run, so far. */
+            failed: number;
+            /** @description Who ran it, and with what. */
+            provenance: components["schemas"]["Provenance"];
+            /** Format: date-time */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description Absent while it goes on.
+             */
+            ended_at?: string;
+        };
+        SuiteRunList: {
+            suite_runs: components["schemas"]["SuiteRunSummary"][];
+        };
+        SuiteRun: components["schemas"]["SuiteRunSummary"] & {
+            /** @description Each test's result, in the order they ran, as each ends. */
+            results: components["schemas"]["TestResult"][];
+        };
+        TestResult: {
+            test_id: string;
+            /** @description The test as it ran, so a later change to it doesn't change what this shows. */
+            test: components["schemas"]["TestFields"];
+            /**
+             * @description passed, it answered, and every check held and the body matched its answer's schema; failed, one didn't; not_run, it didn't run, as detail says.
+             * @enum {string}
+             */
+            status: "passed" | "failed" | "not_run";
+            /** @description Its run, recorded with the trigger test. Absent when no run began, as when its input didn't match the input schema. */
+            run_id?: string;
+            answer?: components["schemas"]["TestAnswer"];
+            /** @description How long it took to answer. */
+            ms?: number;
+            /** @description Each check's result, in the test's order. */
+            checks: components["schemas"]["CheckResult"][];
+            /** @description How the body fails the schema its answer promises, one entry for each failing value, each pointing into the body. Absent when it matches, or there's none. */
+            schema?: components["schemas"]["ProblemError"][];
+            /** @description Why it didn't run. */
+            detail?: string;
+        };
+        /** @description What a test's run answered, as /serve sends it, its marked values kept masked (plan 17). */
+        TestAnswer: {
+            status: number;
+            /** @description By name, in lower case. */
+            headers: {
+                [key: string]: string;
+            };
+            /** @description Absent when it has none. */
+            body?: unknown;
+        };
+        CheckResult: {
+            passed: boolean;
+            /** @description The value at the check's path, its marked values kept masked. Absent when there's none there, and for JSONata. */
+            found?: unknown;
+            /** @description Why the check couldn't be evaluated, which fails it. */
+            detail?: string;
+        };
         WorkflowRevision: {
             workflow: components["schemas"]["Workflow"];
             revision: components["schemas"]["Revision"];
@@ -1152,10 +1411,10 @@ export interface components {
             workflow_id: string;
             revision: number;
             /**
-             * @description editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names.
+             * @description editor, from POST /v1/workflows/{id}/runs; served, from POST /serve/{slug}; workflow, from a step of another run that uses the workflow (plan 07), which parent names; test, a test of a suite run (plan 18).
              * @enum {string}
              */
-            trigger: "editor" | "served" | "workflow";
+            trigger: "editor" | "served" | "workflow" | "test";
             /** @description A run of a workflow a step uses, the run and the step it was called from. Absent for any other run. */
             parent?: components["schemas"]["RunParent"];
             /** @description The W3C trace the run belongs to, 32 lowercase hex digits; the caller's, when the call that started it carried one. Runs that call each other through /serve share it. Absent for runs from before traces were kept. */
@@ -1605,6 +1864,8 @@ export interface components {
         UpstreamID: string;
         ConstantName: string;
         KeyID: string;
+        TestID: string;
+        SuiteRunID: string;
         RunID: string;
     };
     requestBodies: never;
@@ -2194,6 +2455,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CallerKey"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    listTests: {
+        parameters: {
+            query?: {
+                /** @description List what's archived instead of what's in use (plan 15). */
+                archived?: boolean;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Its tests, oldest first, the order a suite runs them in. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestList"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    createTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestFields"];
+            };
+        };
+        responses: {
+            /** @description Added. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Test"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    updateTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                test: components["parameters"]["TestID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestFields"];
+            };
+        };
+        responses: {
+            /** @description Changed, or as it was. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Test"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    archiveTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                test: components["parameters"]["TestID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived, or as it was. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Test"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
+    restoreTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                test: components["parameters"]["TestID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Restored, or as it was. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Test"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+        };
+    };
+    listSuiteRuns: {
+        parameters: {
+            query?: {
+                /** @description Only those of this revision. */
+                revision?: number;
+                /** @description At most this many, 20 if absent. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Its suite runs, newest first, without their results. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiteRunList"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+        };
+    };
+    startSuiteRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartSuiteRun"];
+            };
+        };
+        responses: {
+            /** @description Started. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiteRun"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            503: components["responses"]["Busy"];
+        };
+    };
+    getSuiteRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["WorkflowID"];
+                run: components["parameters"]["SuiteRunID"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The suite run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiteRun"];
                 };
             };
             401: components["responses"]["Problem"];

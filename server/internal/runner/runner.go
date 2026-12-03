@@ -4,7 +4,9 @@
 // a stopped process never finished.
 //
 // Editor runs go on in the background after the request that started them;
-// served runs keep their caller waiting. Either way the engine's scheduler
+// served runs keep their caller waiting. A suite run of a workflow's tests
+// goes on in the background too, running each test as /serve would and
+// checking its answer (plan 18). Either way the engine's scheduler
 // never waits on the database: each run has a writer goroutine that records
 // its nodes, with room for every node's result.
 package runner
@@ -56,6 +58,9 @@ type Runner struct {
 	// no run starts.
 	stopping context.Context
 	stop     context.CancelFunc
+	// suites counts the suite runs in progress (plan 18), which Wait waits
+	// for. Each is counted under mu, before Stop.
+	suites sync.WaitGroup
 }
 
 // New returns a Runner whose runs call upstreams through client, and run
@@ -272,8 +277,9 @@ func callCode(code string) string {
 	return CodeUpstream
 }
 
-// Recover marks failed every run still recorded as running: at startup,
-// before serving, those are runs a stopped process never finished.
+// Recover marks failed every run still recorded as running, and
+// interrupted every suite run: at startup, before serving, those are a
+// stopped process's, which it never finished.
 func (r *Runner) Recover(ctx context.Context) error {
 	n, err := r.store.MarkInterrupted(ctx)
 	if err != nil {
@@ -282,17 +288,39 @@ func (r *Runner) Recover(ctx context.Context) error {
 	if n > 0 {
 		r.log.WarnContext(ctx, "marked interrupted runs as failed", "runs", n)
 	}
+	if n, err = r.store.MarkSuitesInterrupted(ctx); err != nil {
+		return err
+	}
+	if n > 0 {
+		r.log.WarnContext(ctx, "marked suite runs interrupted", "suite_runs", n)
+	}
 	return nil
 }
 
-// Stop cancels editor runs, which then record themselves as cancelled, and
-// refuses new runs. It doesn't wait for them: Wait does. Served runs aren't
-// cancelled; the HTTP server's shutdown waits for their requests.
-func (r *Runner) Stop() { r.stop() }
+// Stop cancels editor runs and tests' runs, which then record themselves
+// as cancelled, and refuses new runs and suite runs. It doesn't wait for
+// them: Wait does. Served runs aren't cancelled; the HTTP server's
+// shutdown waits for their requests.
+func (r *Runner) Stop() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.stop()
+}
 
-// Wait returns once every run has ended and been recorded, or ctx is done.
-// It holds every slot when it returns, so call it only after Stop.
+// Wait returns once every suite run and run has ended and been recorded,
+// or ctx is done. It holds every slot when it returns, so call it only
+// after Stop.
 func (r *Runner) Wait(ctx context.Context) error {
+	suites := make(chan struct{})
+	go func() {
+		r.suites.Wait()
+		close(suites)
+	}()
+	select {
+	case <-suites:
+	case <-ctx.Done():
+		return fmt.Errorf("suite runs still in progress: %w", ctx.Err())
+	}
 	for range cap(r.slots) {
 		select {
 		case r.slots <- struct{}{}:

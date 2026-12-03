@@ -1017,12 +1017,20 @@ func TestRecover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	testOf(t, w, "anything", `{}`, row("status", "exists", ``))
+	suite, _, err := db.StartSuiteRun(ctx, w.ID, 1, "", store.Provenance{Actor: "token"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := r.Recover(ctx); err != nil {
 		t.Fatal(err)
 	}
 	stored, err := db.Run(ctx, left.ID)
 	if err != nil || stored.Status != "failed" || decode[Failure](t, stored.Error).Code != "interrupted" {
 		t.Errorf("a run left running = %+v (%s), %v", stored, stored.Error, err)
+	}
+	if got, err := db.SuiteRun(ctx, w.ID, suite.ID); err != nil || got.Status != "interrupted" {
+		t.Errorf("a suite run left running = %+v, %v", got, err)
 	}
 }
 

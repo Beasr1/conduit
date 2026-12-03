@@ -33,6 +33,9 @@ var bodies = map[string]reflect.Type{
 	"PUT /v1/constants/{name}":                  reflect.TypeFor[gen.SetConstant](),
 	"POST /v1/workflows/{id}/keys":              reflect.TypeFor[gen.CreateKey](),
 	"POST /v1/workflows/{id}/keys/{key}/rotate": reflect.TypeFor[gen.RotateKey](),
+	"POST /v1/workflows/{id}/tests":             reflect.TypeFor[gen.TestFields](),
+	"PUT /v1/workflows/{id}/tests/{test}":       reflect.TypeFor[gen.TestFields](),
+	"POST /v1/workflows/{id}/suite-runs":        reflect.TypeFor[gen.StartSuiteRun](),
 }
 
 // checkShape refuses a body that doesn't fit its route's type: a field the

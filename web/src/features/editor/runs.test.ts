@@ -184,6 +184,7 @@ test("a run says where it came from", () => {
       parent: { run: "r-0", node: "find" },
     }),
   ).toBe("called by a step of another workflow");
+  expect(calledBy({ ...run, trigger: "test" })).toBe("a test");
   expect(
     calledBy({
       ...run,
