@@ -49,6 +49,12 @@ web/src/
   test/                  what tests share: the MSW server, render helpers, fixtures
 ```
 
+`web/scripts/` holds what runs outside the app: `seed.ts`, `just seed`'s
+showcase, typed by `src/gen` through openapi-fetch. Node runs it as it is,
+stripping its types, so `tsconfig.node.json` checks it with
+`erasableSyntaxOnly`. The browser test runs it too (`e2e/showcase.spec.ts`),
+so it fails when the showcase and the API drift apart.
+
 `lib/env.ts` comes with the first setting the app needs. There's none yet:
 the API is `/api` on the page's own origin.
 

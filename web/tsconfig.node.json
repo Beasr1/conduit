@@ -10,10 +10,13 @@
     "noEmit": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
+    // Node runs scripts/ as it is, by stripping the types, so no syntax
+    // that would need compiling.
+    "erasableSyntaxOnly": true,
 
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "scripts"]
 }

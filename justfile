@@ -83,6 +83,10 @@ upstream:
 dev-web:
     cd web && corepack pnpm dev
 
+# fill a fresh database with a showcase of every feature, through the API, while `just dev` runs
+seed:
+    cd server && {{load_env}} && cd ../web && exec node scripts/seed.ts
+
 # The browser test runs the built app against a database made afresh, the
 # server and the test upstream, each on ports of their own, so it runs
 # beside `just dev`; web/playwright.config.ts starts and stops them.

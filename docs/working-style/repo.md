@@ -36,6 +36,7 @@ when a second consumer of shared TypeScript code does.
   | `setup` | install the pinned golangci-lint and corepack into `.tools/bin`, the web dependencies, and the browser test's Chromium |
   | `dev` | Postgres, the server and Vite together. Ctrl-C stops them, Postgres only if `dev` started it |
   | `dev-server`, `dev-web` | the server, and Vite with `/api` proxied to it |
+  | `seed` | while `dev` runs, a showcase of every feature in a fresh database, made through the API by `web/scripts/seed.ts`, which the browser test runs too |
   | `check` | format, lint, race tests, coverage floors, typecheck, the browser test on a build, generated-code drift. **The gate.** CI runs exactly this |
   | `e2e` | the browser test: Playwright drives the built app in Chromium through plan 04's Done flow, against a database made afresh, the server and the test upstream, each on ports of their own, so it runs beside `dev` |
   | `fmt` | apply formatting |
