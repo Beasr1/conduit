@@ -138,9 +138,13 @@ func (a *api) ServeWorkflow(ctx context.Context, req gen.ServeWorkflowRequestObj
 	case err != nil:
 		return nil, refusal(ctx, err)
 	}
-	// An answer goes out as it is, a failed run's unhandled one too; one
-	// passing an error on with no error body to say it, as problem details
-	// at its status (plan 12).
+	return servedOutcome(out)
+}
+
+// servedOutcome is what /serve answers for how a run ended. An answer goes
+// out as it is, a failed run's unhandled one too; one passing an error on
+// with no error body to say it, as problem details at its status (plan 12).
+func servedOutcome(out runner.Outcome) (gen.ServeWorkflowResponseObject, error) {
 	if f := out.Problem; out.Answer != 0 && f != nil {
 		return nil, &problem{
 			status: out.Answer, code: f.Code, detail: f.Detail,
