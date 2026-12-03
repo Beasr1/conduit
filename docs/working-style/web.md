@@ -354,6 +354,11 @@ the API is `/api` on the page's own origin.
 - Start the MSW server with `onUnhandledFrame: "error"`, so a request with no
   handler fails the test. MSW 3 renamed it from `onUnhandledRequest`, and
   the old name is silently ignored at run time.
+- Keep MSW at 3.0.7 or later. Before `@mswjs/interceptors` 0.45.12, which
+  it pulls in, a new connection nothing was written to one `setImmediate`
+  after the client began reading went to the real network. A fetch POST
+  writes its body from a stream, a little later, so one that needed a new
+  connection sometimes failed with "fetch failed", and its test at random.
 - Playwright covers plan 04's Done flow against the real server, Postgres
   and the test upstream (`web/e2e/done.spec.ts`, `just e2e`, in `just
   check`): build the spec example, save it with a problem and fix it, run
