@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build context is the repo root: docker build -f docker/web/Dockerfile .
 
-FROM node:26.13.0-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS build
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 # corepack runs the pnpm version pinned in package.json's packageManager.
 # Node 25 and later don't ship it: this is the justfile's corepack_version.
 RUN npm install --global corepack@0.36.0
