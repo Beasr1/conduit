@@ -1,0 +1,178 @@
+# 10. JSONata editing
+
+Proposed and answered 2026-12-19. The queue's item 6, and the roadmap's
+plan 10: the expression fields become a code editor for JSONata,
+CodeMirror 6, in place of the textareas plan 04 left (its answer 3,
+2026-10-28).
+
+## Goal
+
+Someone writing a mapping or a check sees what they're typing as JSONata,
+is offered the fields and functions there are, and is told where an
+expression is broken as they type, not only once it's saved.
+
+## The loop it serves
+
+A config engineer joins two APIs:
+1. opens a step, sees what it reads (its Reads, from the preview), and
+   types `nodes.customer.body.` looking for the field;
+2. writes a mapping three levels deep, `$merge([nodes.profile.body, {…}])`,
+   and loses a bracket;
+3. reads the preview's value, changes a name, reads it again;
+4. comes back a week later to a twelve-line expression someone else wrote.
+
+QA writes a JSONata check, `body.orders[total > 50]`, in the Tests panel
+the same way.
+
+## What's wrong today
+
+- **A plain textarea.** No colour, no bracket matching, and a lost
+  bracket shows only as the server's `S0203 at token "EOF"` under the
+  field, a moment after typing.
+- **Names are typed from memory.** The Reads panel inserts a path on a
+  click, but typing gets no help, and a misspelt field reads as nothing
+  rather than failing.
+- **A function that doesn't exist compiles**: `$nosuch(1)` is no problem
+  until it runs (checked 2026-12-19 against gnata 0.6.2).
+- The five fields that edit JSONata, Expression, Request body, Condition,
+  Unhandled body and Error body, are one component, `MappingField`
+  (`web/src/features/editor/components/mapping-field.tsx`, its TODO for
+  this plan), plus the cases' fields, the step's parameter mappings, the
+  `{{ }}` templates in a URL, a header or a query, and a test's JSONata
+  check.
+
+## Facts checked (2026-12-19)
+
+| What the 2026-10-28 call assumed | What's there |
+|---|---|
+| Start from gnata-sqlite's MIT grammar | No project of that name turns up, by name or otherwise ✓. The one JSONata package for CodeMirror 6 is `@jsonhero/codemirror-lang-jsonata`: one version, 0.1.0, published 2022-04-29, MIT, built on Lezer (its dependencies), "an early language plugin" ✓ [1] |
+| Inline errors from the server | gnata's `JSONataError` is `Code`, `Token`, `Value` and `Message`, with no position, though its lexer and parser keep a byte offset (`internal/lexer/token.go:70`, `internal/parser/ast.go:11`, gnata 0.6.2) ✓. The server can say what's wrong and near which token, not where |
+| CodeMirror fits the page's CSP | CodeMirror loads its CSS through style-mod (4.1.5), which on a page always injects a `<style>` element, and constructed stylesheets only in a shadow root: `if (!root.head && root.adoptedStyleSheets && win.CSSStyleSheet)` ✓ [2]. Its only answer for a CSP is a nonce on that element, `EditorView.cspNonce` (6.17.0) ✓ [3]. nginx's CSP refuses inline styles and sends no nonce, so as it stands CodeMirror's styles would be refused through `just up` |
+| — | gnata ships `gnata-js`, "Browser JSONata via gnata WASM for backend parity", MIT (`npm/package.json`, 0.6.2) ✓: the server's own parser, in the browser, if parity ever needs it |
+| — | CodeMirror 6 with JSON is about 96 kB gzip (plan 04, phase A) |
+
+## Decided with you (2026-12-19)
+
+- **A fork of CodeMirror's language template, in its own repo.**
+  CodeMirror "is set up as a collection of separate modules", and
+  "Language support in CodeMirror takes the form of specific packages" ✓
+  [4][5], so a language needs no change to CodeMirror. Its template,
+  `lang-example` (MIT), is the starting point it names: "It may be useful
+  to start from that when building your own package" ✓ [5]. Cloned with
+  its history into `~/code/extra/codemirror-lang-jsonata`, a diff against
+  the template's last commit shows every change we made. You push it;
+  Conduit pins a commit of it until it's published under your npm scope.
+  Forking CodeMirror itself, or a folder in this repo, were the others.
+- **Our own Lezer grammar**, tested against gnata's expressions, so it
+  parses what the server parses. `@jsonhero`'s 0.1.0 was the other.
+- **A fresh nonce per page.** nginx puts `$request_id`, "unique request
+  identifier generated from 16 random bytes" ✓ [6], into the page's CSP as
+  `style-src 'nonce-…'` and into the page, and CodeMirror tags its
+  `<style>` with it. Inline styles stay refused for everything else. A
+  shadow root per editor, or allowing inline styles, were the others.
+- **The grammar marks a syntax error where it is**, as it's typed; the
+  server's problems stay under the field. Positions added to gnata's
+  errors upstream were the other.
+
+## The questions, as asked
+
+1. **Where the package lives.** The 2026-10-28 call was its own repo,
+   published under your npm scope. repo.md's rule is to move shared code
+   out "when a second consumer of shared TypeScript code" appears, and
+   there's one consumer. Published, each version is also refused for a
+   day by pnpm's release-age guard, and publishing to npm is outward.
+2. **The grammar.** With no gnata-sqlite: our own Lezer grammar, tested
+   against gnata's own expressions, or `@jsonhero`'s 0.1.0 as the start.
+3. **The CSP.** A nonce per response from nginx, handed to CodeMirror; a
+   shadow root per editor, so its styles are constructed sheets, if the
+   browser lets those past the CSP (to be shown through `just up`); or
+   allowing inline styles.
+4. **Where an error is shown.** Our grammar finds a syntax error where it
+   is, in the browser; the server's problems stay under the field. Or
+   positions added to gnata's errors, upstream, so the server says where.
+
+## Decided while drafting, yours to overrule
+
+- **Completion from what the step can read**: `input.` from the sample
+  input and the input schema, `nodes.<id>.body` from the preview's Reads,
+  `$const.` from the constants, and `$` functions from gnata's list. In a
+  step that uses an upstream, the template fields complete the
+  parameters.
+- **Tab leaves the field.** CodeMirror can take Tab for indenting, which
+  would trap the keyboard (WCAG 2.1.2); indenting is on Mod-] and Mod-[.
+- **Formatting comes after**, once you've written down what "your style"
+  is. The JSON fields keep their Format button.
+- **One component for every expression field**, `MappingField` and the
+  rest moved onto it, so a fix lands once; a test helper types into it,
+  as `fireEvent.change` can't reach CodeMirror's content.
+
+## Steps
+
+- [x] **A. A spike through `just up`**: CodeMirror in one field, light
+  and dark, under the page's CSP, by the answer to question 3; its size
+  measured. Nothing merged until it passes.
+- [ ] **B. The language package**, by your answer to question 1:
+  - the grammar, with highlighting and bracket matching;
+  - completion sources the editor fills in;
+  - a syntax error placed where it is.
+- [ ] **C. The editor**: `MappingField` on CodeMirror, then the cases,
+  the parameter mappings, the templates (JSONata inside `{{ }}` in
+  text), and a test's JSONata check; the test helper; read-only when
+  archived.
+- [ ] **D. The rest**: the browser tests, mutation checks, docs, the
+  learning chapter, and a walk through nginx, light and dark, desktop and
+  phone.
+
+## The spike (2026-12-19)
+
+CodeMirror (`@codemirror/view` 6.44.3, `@codemirror/state` 6.7.6) under
+the Expression field, in an image of the web app run beside the stack and
+joined to its network, through nginx's CSP, in Chromium, light and dark:
+
+- nginx put one fresh `$request_id` in the CSP, `style-src 'self'
+  'nonce-…'`, and in the page, `<meta name="csp-nonce">`, filled by
+  `sub_filter` (the image has `--with-http_sub_module`, nginx 1.30.6);
+  `sub_filter`'s replacement and a `map`'s value both take variables ✓ [7].
+- CodeMirror's one `<style>` carried the page's nonce and applied:
+  `.cm-editor` was `display: flex`, its 10 lines drawn.
+- A `<style>` added without the nonce was refused, and that refusal was
+  the only CSP message: inline styles stay refused for everything else.
+- Size: view and state add 66.5 kB gzip, all to the chunk the editor and
+  the upstream page share (`use-upstreams`, 42.6 to 109.1 kB). The sign-in
+  page and the lists load none of it.
+- Lines don't wrap by default; a field needs `EditorView.lineWrapping`.
+
+Nothing of the spike was kept: the nonce, the `<meta>` and the dependency
+land with step C, beside the field that needs them.
+
+## Done means
+
+- Every expression field highlights JSONata, matches brackets, and offers
+  the fields, constants and functions there are.
+- A syntax error is marked where it is as it's typed; the server's
+  problems show as they do now.
+- Nothing the page's CSP refuses, through nginx, in either colour mode.
+- The keyboard never gets stuck in a field.
+- `just check` is green.
+
+## Open questions
+
+- What "formatted in your style" means: indentation, where lines break,
+  spacing around operators.
+- Whether a JSONata check in the Tests panel completes the answer's
+  fields, from the last result, or only `status`, `headers`, `body`, `ms`.
+
+## Sources
+
+Read 2026-12-19 ✓.
+
+1. https://registry.npmjs.org/@jsonhero/codemirror-lang-jsonata
+2. https://unpkg.com/style-mod/src/style-mod.js (4.1.5)
+3. https://cdn.jsdelivr.net/npm/@codemirror/view@6.43.0/CHANGELOG.md
+4. https://codemirror.net/docs/guide/
+5. https://codemirror.net/examples/lang-package/ and
+   https://github.com/codemirror/lang-example (archived 2026-04-16, moved
+   to https://code.haverbeke.berlin/codemirror/lang-example)
+6. https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_id
+7. https://nginx.org/en/docs/http/ngx_http_sub_module.html and
+   https://nginx.org/en/docs/http/ngx_http_map_module.html
