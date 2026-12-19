@@ -149,13 +149,15 @@ export function TestForm({
     input: read.value ?? null,
     checks: rows.map(checkOf),
   };
+  // The saved checks go through a row too, as the server sends a check's
+  // keys in its own order.
   const unsaved =
     test === undefined ||
     JSON.stringify(fields) !==
       JSON.stringify({
         name: test.name,
         input: test.input,
-        checks: test.checks,
+        checks: test.checks.map((c, k) => checkOf(rowOf(c, k))),
       });
   const refused = refusedAt(save.error);
   const running = runs.some((r) => r.id === started && r.status === "running");
@@ -192,7 +194,7 @@ export function TestForm({
     <>
       <Button variant="ghost" size="sm" className="self-start" onClick={onBack}>
         <ChevronLeftIcon aria-hidden />
-        Tests
+        All tests
       </Button>
       {archived && (
         <p className="text-sm text-muted-foreground">
@@ -479,7 +481,7 @@ function TestOutcome({
                       className="mt-0.5 size-4 shrink-0 text-destructive"
                     />
                   )}
-                  <span className="min-w-0 font-mono text-xs break-all">
+                  <span className="min-w-0 font-mono text-xs wrap-anywhere">
                     {checkSaid(check, c)}
                   </span>
                 </li>

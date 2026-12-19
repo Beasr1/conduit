@@ -108,6 +108,8 @@ function serveTests(
     archived: [] as string[],
     restored: [] as string[],
     opened: [] as string[],
+    // Each save and start, in the order they reached the server.
+    order: [] as string[],
   };
   server.use(
     http.get("/api/v1/workflows/wf-1/tests", ({ request }) => {
@@ -122,6 +124,7 @@ function serveTests(
       async ({ request }) => {
         const fields = await request.json();
         sent.saved.push(fields);
+        sent.order.push("save");
         const made = testOf({ id: "t-new", ...fields });
         tests.push(made);
         return HttpResponse.json<Test>(made, { status: 201 });
@@ -132,6 +135,7 @@ function serveTests(
       async ({ request, params }) => {
         const fields = await request.json();
         sent.saved.push(fields);
+        sent.order.push("save");
         const k = tests.findIndex((t) => t.id === params.test);
         tests[k] = { ...tests[k]!, ...fields, updated_at: later };
         return HttpResponse.json<Test>(tests[k]);
@@ -177,6 +181,7 @@ function serveTests(
       async ({ request }) => {
         const body = await request.json();
         sent.started.push(body);
+        sent.order.push("start");
         const made = next(body);
         runs.unshift(made);
         const { results, ...summary } = made;
@@ -355,6 +360,50 @@ test("Run this test runs it alone on the revision, says what each check found, a
   await waitFor(() => expect(sent.opened).toContain("r-9"));
 });
 
+// The server sends a check's keys in its own order, not the form's.
+test("a test as the server sends it opens saved", async () => {
+  serveTests([
+    {
+      ...known,
+      checks: [
+        { is: "equals", path: "status", value: 200 },
+        { is: "equals", path: "body.tier", value: "vip" },
+      ],
+    },
+  ]);
+  renderEditor(lookup);
+  const panel = await openTests();
+  fireEvent.click(
+    await within(panel).findByRole("button", { name: /^known customer/ }),
+  );
+  expect(within(panel).getByRole("button", { name: "Saved" })).toHaveProperty(
+    "disabled",
+    true,
+  );
+});
+
+test("Run this test saves a changed test first, so it runs as it reads", async () => {
+  const sent = serveTests([known], [], (b) =>
+    suiteRun("s-9", [failedTier], { revision: b.revision, whole: false }),
+  );
+  renderEditor(lookup);
+  const panel = await openTests();
+  fireEvent.click(
+    await within(panel).findByRole("button", { name: /^known customer/ }),
+  );
+  fireEvent.change(within(panel).getByLabelText("Check 2 value"), {
+    target: { value: "standard" },
+  });
+  fireEvent.click(within(panel).getByRole("button", { name: "Run this test" }));
+  await waitFor(() => expect(sent.order).toEqual(["save", "start"]));
+  expect(sent.saved[0]?.checks[1]).toEqual({
+    path: "body.tier",
+    is: "equals",
+    value: "standard",
+  });
+  expect(sent.started).toEqual([{ revision: 1, test: "t-1" }]);
+});
+
 test("Run suite saves unsaved changes first, and runs the suite on the revision saved", async () => {
   const sent = serveTests([known]);
   const saves: Definition[] = [];
@@ -435,7 +484,7 @@ test("Archive puts a test away; an archived one is read, and Restore brings it b
   fireEvent.click(within(panel).getByRole("button", { name: "Archive" }));
   await waitFor(() => expect(sent.archived).toEqual(["t-1"]));
 
-  fireEvent.click(within(panel).getByRole("button", { name: "Tests" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "All tests" }));
   const archived = await within(panel).findByRole("region", {
     name: "Archived",
   });
