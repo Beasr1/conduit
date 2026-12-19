@@ -111,7 +111,7 @@ the same way.
 - [x] **A. A spike through `just up`**: CodeMirror in one field, light
   and dark, under the page's CSP, by the answer to question 3; its size
   measured. Nothing merged until it passes.
-- [ ] **B. The language package**, by your answer to question 1:
+- [x] **B. The language package**, by your answer to question 1:
   - the grammar, with highlighting and bracket matching;
   - completion sources the editor fills in;
   - a syntax error placed where it is.
@@ -144,6 +144,40 @@ joined to its network, through nginx's CSP, in Chromium, light and dark:
 
 Nothing of the spike was kept: the nonce, the `<meta>` and the dependency
 land with step C, beside the field that needs them.
+
+## Built so far (2026-12-19), step B
+
+In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
+`dc8b339`:
+
+- **The grammar's bar is gnata's.** Its corpus is every expression of
+  gnata's copy of the JSONata test suite, 1,617, and 50 edge cases, each
+  compiled by gnata 0.6.2 (`corpus/main.go`). The grammar marks none that
+  gnata compiles, and every one gnata refuses for its syntax. It leaves
+  unmarked what's refused for what an expression means, which a parser
+  can't see: what follows a grouping, a predicate or a sort, the parent
+  operator with nothing above it, a number out of range or as a step, a
+  signature's types. Those are the server's problems, under the field.
+- **Where it's more lenient than gnata**, named in its test: an expression
+  of only a comment, which is no expression, as an empty field is; and a
+  lambda with an empty body, which reads as a call of a field named
+  `function` and a grouping, as `function` and `λ` name fields too.
+- **Checked against gnata, not the reference's docs**, which differ: gnata
+  takes a `\'` escape, a trailing comma in an array, an object, a call's
+  arguments and a lambda's parameters, and a range anywhere, `1..5`.
+- **A regex and division stay apart**: one precedence list for both let a
+  regex win wherever a closing slash followed, as in `(a / b) / c`.
+- **Completion asks the editor for a path's fields**, `fields(["nodes",
+  "orders", "body"])`; inside a filter, the filtered items' path, with
+  the steps before the filter, as a filter binds before a dot. Functions
+  are gnata's 67, each with its signature, taken from its register.
+- **Tooling**: pnpm with exact versions and the one-day release-age
+  guard, as Conduit has; TypeScript 6.0.3, as Conduit pins it, since 7 is
+  the new native compiler and wasn't tried with the template's rollup
+  plugin. 55 tests: 43 trees, the
+  two parity checks, completion and the syntax-error marks.
+- Not pushed: it needs a GitHub repo of yours before Conduit's CI can
+  pin it (step C).
 
 ## Done means
 
