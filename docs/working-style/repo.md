@@ -38,7 +38,7 @@ when a second consumer of shared TypeScript code does.
   | `dev-server`, `dev-web` | the server, and Vite with `/api` proxied to it |
   | `seed` | while `dev` runs, a showcase of every feature in a fresh database, made through the API by `web/scripts/seed.ts`, which the browser test runs too |
   | `check` | format, lint, race tests, coverage floors, typecheck, the browser test on a build, generated-code drift. **The gate.** CI runs exactly this |
-  | `e2e` | the browser test: Playwright drives the built app in Chromium through plan 04's Done flow, against a database made afresh, the server and the test upstream, each on ports of their own, so it runs beside `dev` |
+  | `e2e` | the browser tests: Playwright drives the built app in Chromium through each plan's flow, against a database made afresh, the server and the test upstream, each on ports of their own, so it runs beside `dev` |
   | `fmt` | apply formatting |
   | `test *args` | Go and web tests; args pass through to `go test` |
   | `gen` | regenerate code from `schema/` |
@@ -48,9 +48,11 @@ when a second consumer of shared TypeScript code does.
   | `db-up`, `db-reset` | Postgres from compose, on 127.0.0.1:5432; reset deletes the volume |
   | `migrate *args` | `conduit migrate`; `up` by default |
 
-- Start with one justfile. Once it passes ~15 recipes, split into
-  `mod name 'just/name.just'` modules. Each module sets
-  `working-directory` and says why.
+- One justfile. Each public recipe has a `[group(...)]`, `setup`, `dev`,
+  `db`, `check` or `docker`, so `just` lists them under those headings.
+  Grouping, decided 2026-12-03 at 18 recipes, keeps every command's name,
+  where `mod` modules would rename them (`just db-reset` to
+  `just db reset`) in every doc and in CI.
 - Recipes stay thin. Logic beyond a few lines becomes a small Go program or
   a script with a test, so it is typed and shell-independent.
 

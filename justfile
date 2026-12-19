@@ -31,6 +31,7 @@ default:
     @just --list
 
 # create .env and server/.env if missing; install the pinned golangci-lint and corepack, the web dependencies and the browser test's Chromium
+[group('setup')]
 setup:
     @for f in .env server/.env; do [ -f "$f" ] || { cp "$f.example" "$f"; echo "created $f from $f.example"; }; done
     @grep -q '^CONDUIT_CONSTANTS_KEY=' server/.env || { echo "CONDUIT_CONSTANTS_KEY=$(head -c 32 /dev/urandom | base64)" >> server/.env; echo "added a random constants key to server/.env"; }
@@ -40,6 +41,7 @@ setup:
     cd web && corepack pnpm exec playwright install chromium
 
 # run Postgres, the API server, the web app and the test upstream together; Ctrl-C stops them all
+[group('dev')]
 dev:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -72,18 +74,22 @@ dev:
     kill -INT 0
 
 # run the API server on http://127.0.0.1:8080, against the compose Postgres
+[group('dev')]
 dev-server: db-up migrate
     cd server && {{load_env}} && go run ./cmd/conduit
 
 # run the test upstream on http://127.0.0.1:8090, to try runs against; `just dev` starts it too
+[group('dev')]
 upstream:
     cd server && go run ./cmd/testupstream
 
 # run the web app on http://127.0.0.1:5173, proxying /api to the server
+[group('dev')]
 dev-web:
     cd web && corepack pnpm dev
 
 # fill a fresh database with a showcase of every feature, through the API, while `just dev` runs
+[group('dev')]
 seed:
     cd server && {{load_env}} && cd ../web && exec node scripts/seed.ts
 
@@ -91,7 +97,8 @@ seed:
 # server and the test upstream, each on ports of their own, so it runs
 # beside `just dev`; web/playwright.config.ts starts and stops them.
 
-# the browser test: plan 04's Done flow in Chromium, with Playwright
+# the browser tests, each plan's flow in Chromium, with Playwright, against a database made afresh
+[group('check')]
 e2e: db-up
     #!/usr/bin/env bash
     set -euo pipefail
@@ -105,20 +112,24 @@ e2e: db-up
     corepack pnpm exec playwright test
 
 # start Postgres on 127.0.0.1:5432 and wait until it's healthy
+[group('db')]
 db-up:
     {{compose}} up --detach --wait db
 
 # delete the database and start a fresh one
+[group('db')]
 db-reset:
     {{compose}} rm --stop --force db
     docker volume rm --force conduit_db-data
     just db-up
 
 # apply migrations to the database in server/.env; `just migrate status` lists them
+[group('db')]
 migrate *args="up":
     cd server && {{load_env}} && go run ./cmd/conduit migrate {{args}}
 
 # the gate: format, lint, tests and coverage floors, typecheck, the browser test on a build, stale generated code. CI runs the same
+[group('check')]
 check: _require-tools
     @cd server && golangci-lint fmt --diff || { echo "Go code isn't formatted: run just fmt"; exit 1; }
     cd server && golangci-lint run ./...
@@ -134,36 +145,43 @@ check: _require-tools
     @untracked=$(git ls-files --others --exclude-standard -- {{generated}}); if [ -n "$untracked" ]; then echo "generated files aren't tracked:"; echo "$untracked"; exit 1; fi
 
 # apply formatting: gofumpt and goimports for Go, Prettier for web
+[group('check')]
 fmt: _require-tools
     cd server && golangci-lint fmt
     cd web && corepack pnpm format
 
 # run the tests; extra arguments pass through to go test
+[group('check')]
 test *args: db-up
     {{load_env}} && cd server && go test -race {{args}} ./...
     cd web && corepack pnpm test
 
 # regenerate code from schema/: the server's HTTP layer and workflow types, and web's types
+[group('check')]
 gen:
     cd server && go tool oapi-codegen -config oapi-codegen.yaml ../schema/openapi.yaml
     cd server && go tool oapi-codegen -config oapi-codegen.workflow.yaml ../schema/workflow.yaml
     cd web && corepack pnpm gen
 
 # install a git pre-push hook that runs `just check`
+[group('setup')]
 hooks-install:
     @hook="$(git rev-parse --git-path hooks)/pre-push"; printf '#!/bin/sh\nexec just check\n' > "$hook"; chmod +x "$hook"; echo "installed $hook"
 
 # build the images `up` runs, without starting them, and test nginx's config in the web one, hardened as compose runs it
+[group('docker')]
 images:
     docker build --file docker/server/Dockerfile --tag conduit-server:check .
     docker build --file docker/web/Dockerfile --tag conduit-web:check .
     docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges conduit-web:check nginx -t
 
 # build and start everything behind nginx on http://127.0.0.1:8088
+[group('docker')]
 up:
     {{compose}} up --build --detach
 
 # stop and remove the containers; the database volume stays
+[group('docker')]
 down:
     {{compose}} down
 
