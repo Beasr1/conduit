@@ -24,7 +24,7 @@ lives as a row in 00-roadmap.md.
 | 15 | 15-archive.md | nothing deleted: a workflow, an upstream or a constant nothing live uses is archived, read-only, and restored | accepted 2026-11-06, **built** 2026-11-07 |
 | 16 | 16-changes.md | a changes list on each workflow: what happens to what it uses, active until dealt with or dismissed, then kept in its history | accepted and **built** 2026-11-12 |
 | 17 | 17-masked-fields.md | masked fields: a value marked on an upstream or a workflow's input is kept as stars, all or with its start, end or both kept, wherever a run keeps it, and answered in full | accepted and **built** 2026-11-18 |
-| 18 | 18-workflow-tests.md | QA's tests: a suite beside each workflow, each test an input and checks on the answer, run live on any revision as real runs, kept; Publish needs the revision's last suite run passed | accepted 2026-11-29; step A built that day, B 2026-12-03 |
+| 18 | 18-workflow-tests.md | QA's tests: a suite beside each workflow, each test an input and checks on the answer, run live on any revision as real runs, kept; Publish needs the revision's last suite run passed | accepted 2026-11-29 and **built** 2026-12-03 |
 
 ## Queue (your order, 2026-11-05)
 
@@ -51,8 +51,7 @@ Picked, each planned in its own plan when it starts:
    simplest kind first). Planned in 18 (2026-11-23): QA's tests, live
    against the APIs of their environment, one Conduit per environment, a
    suite beside the workflow gating Publish. Mocking a step comes next.
-   Step A, the API, built 2026-11-29; B, the editor's Tests panel,
-   2026-12-03.
+   Built 2026-12-03 (18).
 6. The JSONata editor (10).
 
 Later, by your call: OpenAPI import with an API's documentation (07);

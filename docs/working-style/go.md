@@ -219,6 +219,17 @@ server/
   marks apply whichever version a step pins, and a run of a workflow a
   step uses hands its caller's run what it masked, through the context.
   What a run answers keeps every marked value.
+- A suite run (plan 18) lives in the runner, beside runs: `Stop`
+  interrupts it, `Wait` waits for it to be recorded, and `Recover` marks
+  one a stopped server left running as interrupted. Each test runs as
+  `/serve` would, and its answer is made by the HTTP layer's own code,
+  handed to the runner as an answerer, so a test checks exactly what a
+  caller gets. Every check, a row or JSONata, is evaluated as JSONata
+  through `internal/transform`, and what it found is masked by its run's
+  masker.
+- Publish's gate for tests reads the revision's latest whole suite run in
+  its own transaction and calls nothing. A test with no result in that
+  run counts as changed, which covers a suite that never ran.
 - Store tests get a database per test package from `storetest.Run` in
   `TestMain`. It's created through a superuser connection and owned by the
   server's own role, so tests run with the server's privileges. With no

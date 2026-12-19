@@ -1,7 +1,10 @@
 # 07 — Tests and catalogue (direction)
 
-Status: the test suite is a direction, not scheduled: it comes after plan
-04's runs (phase C), and it's written now because it shapes v1, as 08 is.
+Status: the test suite's first part, QA's live tests, is built in plan 18
+(2026-12-03), turned around from what's below: tests sit beside the
+workflow, not in each revision, and run against each environment's real
+APIs, one Conduit per environment. Unit tests of a step and tests over
+mocks are still a direction; mocking a step is plan 18's next.
 Upstreams, the catalogue, are accepted below (2026-11-02) and being built;
 OpenAPI import and caller keys are planned when they start. Talked through
 with you on 2026-10-30. ✓ means checked first-hand on the source.
@@ -88,14 +91,22 @@ keeps serving.
 - **Three kinds**: unit tests of a step, by API developers; API tests over
   mocks; and live API tests, by QA, who add their own checks.
 - **No environments.** Versions are what's tested: v3 serves, and v4 is
-  tested at a private URL only we can call.
+  tested at a private URL only we can call. Plan 18 (2026-11-23) keeps
+  environments out of a Conduit but runs one Conduit per environment, so
+  QA's tests call QA's APIs; the private URL is still to come.
 - **Checks are rows, with JSONata for the rest.** JSONata alone, or an
   expected response to match, were the others.
 - **Tests live in the workflow, versioned with it.** A suite beside the
   workflow was the other: QA would edit without making revisions, but a
-  test could disagree with the version being published.
+  test could disagree with the version being published. **Overturned by
+  plan 18 (2026-11-23)**: the suite lives beside the workflow, so the same
+  tests run on revision 7, on 8 after a fix, and on the published one once
+  an upstream changes, and a test added touches no one's draft. A test
+  that reads a field a revision lacks just fails.
 - **Publish refuses a version with a failing test.** A warning that lets
-  you publish anyway, or tests kept out of Publish, were the others.
+  you publish anyway, or tests kept out of Publish, were the others. Plan
+  18 builds it as: the revision's last whole suite run must have passed
+  every test as it stands; Publish reads that run and calls nothing.
 
 ## Seams v1 keeps
 

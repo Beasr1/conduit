@@ -225,7 +225,7 @@ pass.
 - [x] **B. The editor**: the Tests button and panel, a test's form, Run
   suite and Run this test, results with Open run, the latest suite runs,
   Publish's refusal opening the panel, read-only when archived, and hints.
-- [ ] **C. The rest**:
+- [x] **C. The rest**:
   - the browser test, against the test upstream: a test written, run on a
     revision and failing, a new revision, the suite run again and passing,
     and Publish refused before and allowed after;
@@ -312,7 +312,40 @@ Step B, as planned, but for these:
   archived tests under Archived, each opening read-only with Restore.
 - **Publish's refusal for the suite says why in the header** as well as
   opening the Tests panel, as the panel shows each test, not the reason.
-- Not looked at in a browser yet: step C's walk does that, through nginx.
+
+## Built (2026-12-03), step C
+
+- **The browser test** (`web/e2e/tests.spec.ts`), against the test
+  upstream: a test written in the panel, run alone on revision 1 and
+  failing, with what each check found, and its run opened on the canvas;
+  Publish refused, as no whole suite run passed; the transform fixed in its
+  panel, Run suite saving revision 2 and passing; Publish allowed; served,
+  the answer the test asked for.
+- **Checks: 29 mutations.** 25 were caught at first. Of the four that
+  weren't, one was the same code: with no suite run, every test has no
+  result and so counts as changed, so Publish's `e.Ran` was a second
+  check of the same thing, and it's gone. Three were closed with a test:
+  - a header's path in another case, `headers.Content-Type`;
+  - a name of 201 characters, counted as characters;
+  - Run this test saving a changed test before it runs.
+- **Walked** in Chromium through nginx (`just up`), light and dark,
+  desktop and phone: the suite, a test open, its result, its run on the
+  canvas, a workflow with no tests, and an archived one. No console
+  errors, so nothing the page's CSP refused, and nothing scrolls sideways
+  at 390 px. The walk ran one test there, which failed as the stack calls
+  only public addresses: `8090 is not a permitted port (80, 443)`, said on
+  the run. It found three things, each fixed:
+  - **A test from the server opened as unsaved**: the form compared JSON
+    as sent, and the server sends a check's keys in its own order. The
+    saved copy goes through the form's shape first, with a test.
+  - **A check's line broke inside words**, `break-all`; it wraps where
+    it can now, `wrap-anywhere`.
+  - **The way back from a test read "Tests"** under the panel's own
+    title; it's "All tests".
+- At phone width the canvas has no room beside the panel (plan 05), as
+  every panel.
+- The learning repo's chapter is `api-orchestration/13`, on tests that
+  live beside what they test.
 
 ## Open questions
 

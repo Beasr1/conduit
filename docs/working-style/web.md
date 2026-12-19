@@ -317,6 +317,18 @@ the API is `/api` on the page's own origin.
   screen's (`@container`, then `@md:`): the same list sits on the
   upstream's page and in the narrow side panel. The upstream's page has two Add buttons, each in
   its region, so a browser test scopes its click to one.
+- The Tests panel (plan 18) shows each test's last result on the revision
+  the draft builds on (`lastResults` in `features/editor/checks.ts`). A
+  test opens in the panel, so Open run draws its run on the canvas beside
+  it. Run suite and Run this test save unsaved changes first, through
+  `SavedContext` (`hooks/use-saved.ts`), which the header saves through
+  too. A suite run going on is asked about each second until it ends; there's no stream.
+  A form that compares what's typed with what's saved puts the saved copy
+  through the same shape first: the server sends a check's keys in its own
+  order, so comparing JSON as sent always differs.
+- A browser test's `getByLabel` matches a field's ⓘ hint too ("About
+  Name"), so it takes `{ exact: true }`; Testing Library's
+  `getByLabelText` is exact already.
 - A dialog that shows a key once, in the Keys panel (plan 07), forgets it
   once it has closed, in `onOpenChangeComplete`, however it was closed:
   setting `open` itself, as Done does, doesn't call `onOpenChange`
@@ -360,11 +372,16 @@ the API is `/api` on the page's own origin.
 - Start the MSW server with `onUnhandledFrame: "error"`, so a request with no
   handler fails the test. MSW 3 renamed it from `onUnhandledRequest`, and
   the old name is silently ignored at run time.
-- Keep MSW at 3.0.7 or later. Before `@mswjs/interceptors` 0.45.12, which
-  it pulls in, a new connection nothing was written to one `setImmediate`
-  after the client began reading went to the real network. A fetch POST
-  writes its body from a stream, a little later, so one that needed a new
-  connection sometimes failed with "fetch failed", and its test at random.
+- Keep `@mswjs/interceptors` at 0.45.12 or later in the lockfile (0.45.14
+  now). msw 3.0.7's range, `^0.45.11`, still admits 0.45.11. Before 0.45.12, a
+  new connection with nothing written to it one `setImmediate` after the
+  client began reading went to the real network, even one opened inside a
+  `fetch`. undici opens such a connection again after a fetch is aborted, as
+  a test's event stream is when it unmounts. So a later request in the same
+  file sometimes failed with "fetch failed", and its test at random.
+- Look up `fetch` when a request is made, as `lib/api.ts` does. A `fetch`
+  saved before `server.listen()` isn't MSW's, and its requests reach the
+  network unseen.
 - Playwright covers plan 04's Done flow against the real server, Postgres
   and the test upstream (`web/e2e/done.spec.ts`, `just e2e`, in `just
   check`): build the spec example, save it with a problem and fix it, run

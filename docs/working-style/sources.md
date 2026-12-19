@@ -103,6 +103,9 @@ resolve, but their claims weren't re-read.
 | What a field is for is a hint behind ⓘ beside its label, a line or two, rather than a sentence under it; a hint is a popover that opens on hover or a press (plan 13, 2026-11-02) | Base UI: "Popups that open when hovering an info icon should use Popover with the openOnHover prop on the trigger instead of a tooltip", as "Tooltips don't work well with touch input" and "are disabled on touch devices"; and "If the description is important to understanding the element, don't hide it behind a tooltip" ✓ [89], so a problem stays under its field |
 | A marked value is masked in what a run keeps, never in what it answers (plan 17, 2026-11-18) | Apigee's masks hide data "in trace and debug sessions", and "Data masking does not affect the data that gets sent to targets or client applications" ✓ [133] |
 | A mask hides all of a value, or keeps its start, its end or both, and always hides at least half (plan 17) | Datadog's partial redaction "will redact the first n or last n characters" ✓ [134][135]; card rules allow "no more than the BIN and last four digits of the PAN" ✓ [136], so the half is stricter; OWASP lists "government identifiers" among what logs should have "removed, masked, sanitized, hashed, or encrypted" ✓ [137] |
+| QA's tests run live against each environment's own APIs, one Conduit per environment (plan 18, 2026-11-23) | Apigee: "Develop and test your API proxies in your Apigee development environments, and then deploy them to Apigee integration test and production environments" ✓ [138] |
+| QA's suite lives beside the workflow, not in a revision (plan 18) | Postman keeps requests and checks in a collection, and an environment, "a set of one or more variables", picks "a test server or a production server" ✓ [139] |
+| A check is a path, a matcher and a value: equals, contains, exists, below, above, or JSONata (plan 18) | Postman's checks: `to.eql("Jane")`, `to.include("goods")`, `to.have.property('a')` and `responseTime).to.be.below(200)` ✓ [140] |
 
 ## Contested: kept anyway, revisit if it hurts
 
@@ -320,6 +323,9 @@ WCAG 2.2, a W3C Recommendation of 12 December 2024 ✓ [38].
 135. https://www.datadoghq.com/blog/sds-dlp-for-financial-service-companies/
 136. https://pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/how-can-an-entity-meet-pci-dss-requirements-for-pan-masking-and-truncation-if-it-has-migrated-to-8-digit-bins
 137. https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+138. https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview
+139. https://learning.postman.com/docs/sending-requests/variables/managing-environments/
+140. https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-examples/
 
 Also used while designing the engine: Windmill OpenFlow
 (https://www.windmill.dev/docs/openflow), Kestra outputs

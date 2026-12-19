@@ -207,7 +207,8 @@ debugging, such as `***********5671`. The caller still gets the real value.
   - the upstream page's parameter masks and Masked fields;
   - Masked input fields in Workflow settings;
   - all of it read-only when archived.
-- [ ] **C. The rest**:
+- [x] **C. The rest** (2026-11-18; the learning chapter, observability's
+  "what not to record", 2026-11-19; this box ticked 2026-12-03):
   - the browser test: an input field and a parameter marked, then a run
     whose records are masked and whose answer is real;
   - mutation checks;
