@@ -84,6 +84,8 @@ func TestCheck_Evaluate(t *testing.T) {
 		{row("status", "equals", `200`), true, `200`},
 		{row("status", "equals", `201`), false, `200`},
 		{row("headers.content-type", "contains", `"json"`), true, `"application/json"`},
+		// A header is read by its name in any case, as HTTP names are.
+		{row("headers.Content-Type", "contains", `"json"`), true, `"application/json"`},
 		{row("body.tier", "equals", `"gold"`), true, `"gold"`},
 		{row("body.tags", "equals", `["vip"]`), true, `["vip"]`},
 		{row("body.items", "equals", `[{"id": 1}]`), true, `[{"id":1}]`},

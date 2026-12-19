@@ -98,6 +98,14 @@ func TestTests_AddChangeArchiveRestore(t *testing.T) {
 		pointers(p) != "/name invalid_name, /checks/0/path invalid_path, /checks/1/is invalid_matcher" {
 		t.Errorf("POST a test with problems = %d %s", r.status, r.body)
 	}
+	// A name is 1 to 200 characters, counted as characters, not bytes.
+	if r := call(t, http.MethodPost, base, testBody(strings.Repeat("é", 201), `{}`, statusIs200)); r.status != http.StatusUnprocessableEntity ||
+		pointers(problemOf(t, r)) != "/name invalid_name" {
+		t.Errorf("POST a name of 201 characters = %d %s", r.status, r.body)
+	}
+	if r := call(t, http.MethodPost, base, testBody(strings.Repeat("é", 200), `{}`, statusIs200)); r.status != http.StatusCreated {
+		t.Errorf("POST a name of 200 characters = %d %s", r.status, r.body)
+	}
 	if r := call(t, http.MethodPost, base, testBody("x", `{}`, `[]`)); r.status != http.StatusUnprocessableEntity ||
 		pointers(problemOf(t, r)) != "/checks invalid_checks" {
 		t.Errorf("POST a test with no checks = %d %s", r.status, r.body)
