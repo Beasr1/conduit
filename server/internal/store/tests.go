@@ -437,7 +437,8 @@ func testsPassed(ctx context.Context, tx pgx.Tx, workflowID string, revision int
 	if err := rows.Err(); err != nil {
 		return err
 	}
-	if inUse == 0 || (e.Ran && !e.Running && len(e.Failed)+len(e.Changed) == 0) {
+	// With no run, every test is one with no result, so counts as changed.
+	if inUse == 0 || (!e.Running && len(e.Failed)+len(e.Changed) == 0) {
 		return nil
 	}
 	if !e.Ran || e.Running {
