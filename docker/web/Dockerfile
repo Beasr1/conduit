@@ -8,7 +8,10 @@ RUN npm install --global corepack@0.36.0
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /web
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
+# The JSONata package is a workspace project, built before the app is.
+COPY web/packages/ ./packages/
 RUN corepack pnpm install --frozen-lockfile
+RUN corepack pnpm build:packages
 COPY web/ ./
 RUN corepack pnpm build
 

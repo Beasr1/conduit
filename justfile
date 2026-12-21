@@ -30,14 +30,16 @@ coverage_floors := "workflow=98 transform=89 upstream=91 engine=96 runner=93 tra
 default:
     @just --list
 
-# create .env and server/.env if missing; install the pinned golangci-lint and corepack, the web dependencies and the browser test's Chromium
+# create .env and server/.env if missing; check out the submodules; install the pinned golangci-lint and corepack, the web dependencies, the JSONata package built, and the browser test's Chromium
 [group('setup')]
 setup:
     @for f in .env server/.env; do [ -f "$f" ] || { cp "$f.example" "$f"; echo "created $f from $f.example"; }; done
     @grep -q '^CONDUIT_CONSTANTS_KEY=' server/.env || { echo "CONDUIT_CONSTANTS_KEY=$(head -c 32 /dev/urandom | base64)" >> server/.env; echo "added a random constants key to server/.env"; }
     @if golangci-lint version 2>/dev/null | grep -q "version {{golangci_version}} "; then echo "golangci-lint {{golangci_version}} already installed"; else curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b .tools/bin v{{golangci_version}}; fi
     @if [ "$(corepack --version 2>/dev/null)" = "{{corepack_version}}" ]; then echo "corepack {{corepack_version}} already installed"; else npm install --global --prefix .tools corepack@{{corepack_version}}; fi
+    git submodule update --init
     cd web && corepack pnpm install --frozen-lockfile
+    cd web && corepack pnpm build:packages
     cd web && corepack pnpm exec playwright install chromium
 
 # run Postgres, the API server, the web app and the test upstream together; Ctrl-C stops them all

@@ -14,7 +14,13 @@ const tokenRules = [
 ];
 
 export default defineConfig([
-  globalIgnores(["dist", "src/gen", "test-results", "playwright-report"]),
+  globalIgnores([
+    "dist",
+    "src/gen",
+    "test-results",
+    "playwright-report",
+    "packages",
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,

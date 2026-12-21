@@ -1,0 +1,3 @@
+[submodule "web/packages/codemirror-lang-jsonata"]
+	path = web/packages/codemirror-lang-jsonata
+	url = ../codemirror-lang-jsonata.git

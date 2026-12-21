@@ -4,3 +4,5 @@ pnpm-lock.yaml
 # the browser test's results and traces
 test-results
 playwright-report
+# The JSONata package keeps its own style, in its own repo.
+packages
