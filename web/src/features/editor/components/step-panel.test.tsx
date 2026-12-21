@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { SidePanel } from "@/features/editor/components/side-panel";
 import { createEditorStore, EditorContext } from "@/features/editor/store";
 import type { components } from "@/gen/schema";
+import { typeText, valueOf } from "@/test/expression";
 import { answerEditor, renderEditor } from "@/test/editor";
 import { specExample } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -48,9 +49,9 @@ async function reopen(id: string) {
 // type types into the field labelled label, on whichever tab it is: a tab's
 // panel is named by its tab, so only fields count.
 function type(label: string, value: string) {
-  fireEvent.change(
-    screen.getByLabelText(label, { selector: "input, textarea" }),
-    { target: { value } },
+  typeText(
+    screen.getByLabelText(label, { selector: "input, textarea, .cm-content" }),
+    value,
   );
 }
 
@@ -221,15 +222,13 @@ test("editing the call leaves the request body as it was", async () => {
   renderEditor(specExample);
   await pick("crm");
   fireEvent.click(await screen.findByRole("tab", { name: "Body" }));
-  fireEvent.change(screen.getByRole("textbox", { name: "Request body" }), {
-    target: { value: "{ 'a': 1 }" },
-  });
+  typeText(screen.getByRole("textbox", { name: "Request body" }), "{ 'a': 1 }");
   type("URL", "https://crm.example.com/v2/contacts");
   // The Request opens again on the tab it was left on.
   await reopen("crm");
   expect(
-    await screen.findByRole("textbox", { name: "Request body" }),
-  ).toHaveProperty("value", "{ 'a': 1 }");
+    valueOf(await screen.findByRole("textbox", { name: "Request body" })),
+  ).toBe("{ 'a': 1 }");
 });
 
 test("the id says how expressions read the step, by the id it has now", async () => {

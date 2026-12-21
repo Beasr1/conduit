@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { typeText } from "@/test/expression";
 import { choose } from "@/test/choose";
 import { renderEditor } from "@/test/editor";
 import { shimReactFlow } from "@/test/react-flow";
@@ -275,9 +276,10 @@ test("Add test starts from the sample input, types each value as JSON or text, a
   });
   fireEvent.click(within(panel).getByRole("button", { name: "Add check" }));
   await choose("Check 3 matcher", "JSONata");
-  fireEvent.change(within(panel).getByLabelText("Check 3 expression"), {
-    target: { value: "body.count > 0" },
-  });
+  typeText(
+    within(panel).getByLabelText("Check 3 expression"),
+    "body.count > 0",
+  );
   fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
 
   expect(

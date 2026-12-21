@@ -196,3 +196,49 @@
 fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
   opacity: 1;
 }
+
+/* The expression editor (plan 10): CodeMirror in a field that looks like
+   the others, the field's own border and ring around it. Tokens are
+   classHighlighter's classes, set here rather than in a theme CodeMirror
+   injects. Weight and the theme's own greys, which keep their contrast in
+   both modes, tell them apart until the design pass (plan 11) gives them
+   colours. Its completions and its errors' tooltips are popovers. */
+[data-expression] .cm-editor {
+  min-height: inherit;
+}
+[data-expression] .cm-editor.cm-focused {
+  outline: none;
+}
+[data-expression] .cm-scroller {
+  font-family: inherit;
+  line-height: 1.5;
+}
+[data-expression] .cm-content {
+  padding: 0.5rem 0.625rem;
+}
+[data-expression] .cm-placeholder {
+  color: var(--muted-foreground);
+}
+[data-expression] .tok-keyword {
+  font-weight: 600;
+}
+[data-expression] :is(.tok-string, .tok-regexp) {
+  color: var(--muted-foreground);
+}
+[data-expression] .tok-comment {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+[data-expression] .tok-variableName {
+  font-weight: 500;
+}
+[data-expression] .cm-tooltip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+[data-expression] .cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

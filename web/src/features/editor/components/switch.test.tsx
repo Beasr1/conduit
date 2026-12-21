@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { selectAt, typeText, valueOf } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -59,7 +60,7 @@ const cased: Definition = {
 const field = (name: string) => screen.getByRole("textbox", { name });
 
 function type(name: string, value: string) {
-  fireEvent.change(field(name), { target: { value } });
+  typeText(field(name), value);
 }
 
 async function open() {
@@ -130,7 +131,7 @@ test("Use cases makes the expression the first case's, and each other answer a c
   // The first answers with the first answer the step was joined to, and the
   // other gets a case of its own; each waits for its condition.
   expect(await screen.findByRole("tab", { name: "Case 1" })).toBeTruthy();
-  expect(field("Case 1 body")).toHaveProperty("value", "{ 'id': 1 }");
+  expect(valueOf(field("Case 1 body"))).toBe("{ 'id': 1 }");
   expect(field("Case 1 status")).toHaveProperty("value", "200");
   tab("Case 2");
   expect(field("Case 2 status")).toHaveProperty("value", "400");
@@ -269,9 +270,7 @@ test("each tab reads for itself: a field picked goes where its cursor was last, 
   await within(panel).findByRole("button", { name: "Insert input.key" });
   // Before any field in the tab has had the cursor, its condition.
   fireEvent.click(insert());
-  await waitFor(() =>
-    expect(field("Case 1 when")).toHaveProperty("value", "input.key"),
-  );
+  await waitFor(() => expect(valueOf(field("Case 1 when"))).toBe("input.key"));
   // What it gives over the samples: this case holds.
   expect(
     within(panel).getByRole("heading", { name: "Gives 400" }),
@@ -280,13 +279,13 @@ test("each tab reads for itself: a field picked goes where its cursor was last, 
   // In Case 2's tab, where its cursor is; Case 1's condition keeps what it
   // had.
   tab("Case 2");
-  const body = field("Case 2 body") as HTMLTextAreaElement; // a textbox, by its role
+  const body = field("Case 2 body");
   fireEvent.focus(body);
-  body.setSelectionRange(0, 0);
+  selectAt(body, 0);
   fireEvent.click(insert());
-  await waitFor(() => expect(body.value).toBe("input.key{ 'ok': true }"));
+  await waitFor(() => expect(valueOf(body)).toBe("input.key{ 'ok': true }"));
   tab("Case 1");
-  expect(field("Case 1 when")).toHaveProperty("value", "input.key");
+  expect(valueOf(field("Case 1 when"))).toBe("input.key");
   tab("Case 2");
   expect(within(panel).getByText("Case 1 holds, not this.")).toBeTruthy();
 });

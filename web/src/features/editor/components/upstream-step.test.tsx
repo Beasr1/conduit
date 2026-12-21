@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { typeText, valueOf } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -189,10 +190,10 @@ test("a step that uses an upstream shows what it owns, and opens the upstream in
   ).toBeTruthy();
 
   fireEvent.click(within(panel).getByRole("tab", { name: "Parameters" }));
-  const value = screen.getByLabelText("user_id", { selector: "textarea" });
-  expect(value).toHaveProperty("value", "input.user_id");
+  const value = screen.getByLabelText("user_id", { selector: ".cm-content" });
+  expect(valueOf(value)).toBe("input.user_id");
   // A value typed keeps the tab open.
-  fireEvent.change(value, { target: { value: "input.id" } });
+  typeText(value, "input.id");
   expect(
     within(panel)
       .getByRole("tab", { name: "Parameters" })
@@ -322,9 +323,10 @@ test("the check is sent a step that uses an upstream stripped", async () => {
   );
   const panel = await openStep("user");
   fireEvent.click(within(panel).getByRole("tab", { name: "Parameters" }));
-  fireEvent.change(screen.getByLabelText("user_id", { selector: "textarea" }), {
-    target: { value: "input.id" },
-  });
+  typeText(
+    screen.getByLabelText("user_id", { selector: ".cm-content" }),
+    "input.id",
+  );
   await waitFor(() => expect(checked.length).toBeGreaterThan(0), {
     timeout: 3000,
   });
@@ -483,8 +485,8 @@ test("Add HTTP step makes a new upstream from a call, each placeholder a paramet
   ).toBeTruthy();
   fireEvent.click(within(panel).getByRole("tab", { name: "Parameters" }));
   expect(
-    screen.getByLabelText("user_id", { selector: "textarea" }),
-  ).toHaveProperty("value", "input.user_id");
+    valueOf(screen.getByLabelText("user_id", { selector: ".cm-content" })),
+  ).toBe("input.user_id");
 });
 
 // What a new upstream lacks, or the server refuses, shows under its field,
@@ -617,7 +619,7 @@ test("a parameter's problem opens the Parameters tab, at the parameter", async (
   );
   await waitFor(() =>
     expect(document.activeElement).toBe(
-      screen.getByLabelText("user_id", { selector: "textarea" }),
+      screen.getByLabelText("user_id", { selector: ".cm-content" }),
     ),
   );
 });
@@ -671,8 +673,8 @@ test("Save as upstream moves a step's request into the library, each placeholder
   });
   fireEvent.click(within(panel).getByRole("tab", { name: "Parameters" }));
   expect(
-    screen.getByLabelText("contact_id", { selector: "textarea" }),
-  ).toHaveProperty("value", "input.contact_id");
+    valueOf(screen.getByLabelText("contact_id", { selector: ".cm-content" })),
+  ).toBe("input.contact_id");
 });
 
 test("Save as upstream asks for a name, and says when it's taken", async () => {
@@ -820,11 +822,11 @@ test("a step that uses a workflow is drawn by its name, and gives its input's fi
       .getAttribute("aria-selected"),
   ).toBe("true");
   expect(
-    screen.getByLabelText("user_id", { selector: "textarea" }),
-  ).toHaveProperty("value", "input.id");
-  const fields = screen.getByLabelText("fields", { selector: "textarea" });
-  expect(fields).toHaveProperty("value", "");
-  fireEvent.change(fields, { target: { value: "'name'" } });
+    valueOf(screen.getByLabelText("user_id", { selector: ".cm-content" })),
+  ).toBe("input.id");
+  const fields = screen.getByLabelText("fields", { selector: ".cm-content" });
+  expect(valueOf(fields)).toBe("");
+  typeText(fields, "'name'");
   fireEvent.click(within(panel).getByRole("tab", { name: "2xx" }));
   expect(screen.queryByLabelText("2xx body")).toBeNull();
 
@@ -989,7 +991,7 @@ test("an input field's problem opens the Input tab, at the field", async () => {
   );
   await waitFor(() =>
     expect(document.activeElement).toBe(
-      screen.getByLabelText("user_id", { selector: "textarea" }),
+      screen.getByLabelText("user_id", { selector: ".cm-content" }),
     ),
   );
 });
@@ -1022,6 +1024,6 @@ test("a parameter's value inserts a constant by its name", async () => {
   expect(pick.parentElement?.textContent).toBe("$const.crm_tokensecret");
   fireEvent.click(pick);
   expect(
-    screen.getByLabelText("user_id", { selector: "textarea" }),
-  ).toHaveProperty("value", "input.user_id$const.crm_token");
+    valueOf(screen.getByLabelText("user_id", { selector: ".cm-content" })),
+  ).toBe("input.user_id$const.crm_token");
 });

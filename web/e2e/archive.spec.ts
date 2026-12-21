@@ -114,7 +114,11 @@ test("archive: refused while in use, read-only, and restored", async ({
 
   // What's picked opens to read: its tabs work, and its fields don't.
   const panel = await open(page, "user");
-  await expect(panel.getByRole("textbox", { name: "user_id" })).toBeDisabled();
+  // An expression field can't be disabled, as an input is: it's read-only.
+  await expect(panel.getByRole("textbox", { name: "user_id" })).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
   await expect(panel.getByLabel("Id", { exact: true })).toBeDisabled();
   await panel.getByRole("tab", { name: "Unhandled" }).click();
   await expect(panel.getByRole("tab", { name: "Unhandled" })).toHaveAttribute(

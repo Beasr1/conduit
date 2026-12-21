@@ -224,7 +224,8 @@ test("a request of its own: Publish asks for an upstream, and Save as upstream m
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(panel.getByText(`Users ${tag}`)).toBeVisible();
   await panel.getByRole("tab", { name: "Parameters" }).click();
-  await expect(panel.getByLabel("user_id", { exact: true })).toHaveValue(
+  // An expression field is CodeMirror's, its text no input's value.
+  await expect(panel.getByLabel("user_id", { exact: true })).toHaveText(
     "input.user_id",
   );
   await expect(page.getByRole("button", { name: /problems?$/ })).toHaveCount(0);

@@ -35,8 +35,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    setupFiles: ["src/test/console.ts"],
+    setupFiles: ["src/test/console.ts", "src/test/codemirror.ts"],
     // Playwright runs those, in a browser.
-    exclude: [...configDefaults.exclude, "e2e/**"],
+    exclude: [...configDefaults.exclude, "e2e/**", "packages/**"],
   },
 });

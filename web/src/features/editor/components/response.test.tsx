@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { typeText, valueOf } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { specExample, workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -256,8 +257,8 @@ test("a transform joined to a second answer picks between them with cases", asyn
   // Its expression is the first case's body now, exiting with 200, and a
   // second exits with 404; each answer's line leaves the exit of its status.
   expect(
-    await screen.findByRole("textbox", { name: "Case 1 body" }),
-  ).toHaveProperty("value", "{ 'id': 7 }");
+    valueOf(await screen.findByRole("textbox", { name: "Case 1 body" })),
+  ).toBe("{ 'id': 7 }");
   expect(screen.getByRole("textbox", { name: "Case 1 status" })).toHaveProperty(
     "value",
     "200",
@@ -485,12 +486,9 @@ test("the error body, problem details until written: written, warned about, and 
   const body = await within(panel).findByRole("textbox", {
     name: "Error body",
   });
-  expect(body).toHaveProperty(
-    "value",
-    "{ 'error': error.code, 'detail': error.detail }",
-  );
+  expect(valueOf(body)).toBe("{ 'error': error.code, 'detail': error.detail }");
   expect(strip()?.textContent).toBe("Unhandled · your error body");
-  fireEvent.change(body, { target: { value: "$$" } });
+  typeText(body, "$$");
   expect(
     within(panel).getByText(/^This sends callers what the run read/),
   ).toBeTruthy();

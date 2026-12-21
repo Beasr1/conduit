@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { typeText } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -138,8 +139,11 @@ test("its preview reads what the runs by each way read, merged, and gives the fi
   // There's no run to pick: the preview is of each, asked of the step.
   expect(within(panel).queryByText("Preview a run that comes by")).toBeNull();
   expect(Object.keys(asked.at(-1) ?? {})).toEqual(["definition", "node"]);
-  // It reads fallback, there only in the run by it.
-  expect(within(panel).getByText("fallback")).toBeTruthy();
+  // It reads fallback, there only in the run by it. The expression names
+  // it too, but that's the editor's text, not what it reads.
+  expect(
+    within(panel).getByText("fallback", { ignore: "[data-expression] *" }),
+  ).toBeTruthy();
 });
 
 test("a way no run comes by gives way to the next, and a run that gives nothing says so", async () => {
@@ -165,9 +169,10 @@ test("a way no run comes by gives way to the next, and a run that gives nothing 
     skipped: false,
     problems: [],
   });
-  fireEvent.change(within(panel).getByRole("textbox", { name: "Expression" }), {
-    target: { value: "nodes.prefs.body.none" },
-  });
+  typeText(
+    within(panel).getByRole("textbox", { name: "Expression" }),
+    "nodes.prefs.body.none",
+  );
   expect(await within(panel).findByText("Nothing.")).toBeTruthy();
   expect(within(panel).queryByText(/"theme": "light"/)).toBeNull();
 });

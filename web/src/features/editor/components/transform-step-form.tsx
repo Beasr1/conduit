@@ -7,13 +7,17 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import {
   JsonBlock,
   MappingField,
   Reads,
   Skipped,
 } from "@/features/editor/components/mapping-field";
+import {
+  ExpressionEditor,
+  type ExpressionHandle,
+} from "@/features/editor/components/expression-editor";
+import { useFields } from "@/features/editor/components/mapping-field";
 import { Marked } from "@/features/editor/components/problem-mark";
 import { StepConnections } from "@/features/editor/components/step-connections";
 import { RunGave } from "@/features/editor/components/step-run";
@@ -252,7 +256,9 @@ function CaseTab({
   relaid: Relaid;
 }) {
   const target = useRef<((path: string) => void) | undefined>(undefined);
+  const fields = useFields(preview.data?.preview.reads);
   const aim: Aim = {
+    fields,
     focused: (insert) => {
       target.current = insert;
     },
@@ -284,6 +290,8 @@ type Relaid = (change: (d: Definition) => Definition, open?: string) => void;
 interface Aim {
   focused: (insert: (path: string) => void) => void;
   first: (insert: (path: string) => void) => void;
+  // What a case's expressions offer as they're typed (plan 10).
+  fields: (path: readonly string[]) => readonly string[] | undefined;
 }
 
 // useOthers is the exits of step index but the one at part, each by its
@@ -652,52 +660,33 @@ function ExprField({
   first?: boolean;
 }) {
   const [text, setText] = useState(initial);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const used = useRef(false);
+  const editor = useRef<ExpressionHandle>(null);
   useEffect(() => {
     if (first) aim.first(insert);
   });
 
-  // insert reads the field itself, not this render's text, as the switch
-  // keeps it to call after later edits.
   function insert(path: string) {
-    const el = field.current;
-    if (!el) return;
-    const value = el.value;
-    const [start, end] = used.current
-      ? [el.selectionStart, el.selectionEnd]
-      : [value.length, value.length];
-    const next = value.slice(0, start) + path + value.slice(end);
-    setText(next);
-    apply(next);
-    const at = start + path.length;
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(at, at);
-    });
+    editor.current?.insert(path);
   }
 
   return (
     <Field data-invalid={problems.length > 0}>
       <div className="flex items-center gap-1">
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <FieldLabel id={`${id}-label`}>{label}</FieldLabel>
         <Hint about={label}>{hint}</Hint>
       </div>
-      <Textarea
+      <ExpressionEditor
         id={id}
-        ref={field}
-        className="min-h-16 font-mono"
-        spellCheck={false}
-        aria-invalid={problems.length > 0}
+        labelledBy={`${id}-label`}
+        ref={editor}
+        invalid={problems.length > 0}
         value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          apply(e.target.value);
+        onChange={(next) => {
+          setText(next);
+          apply(next);
         }}
-        onFocus={() => {
-          used.current = true;
-          aim.focused(insert);
-        }}
+        onFocus={() => aim.focused(insert)}
+        fields={aim.fields}
       />
       <FieldError errors={asErrors(problems)} />
     </Field>

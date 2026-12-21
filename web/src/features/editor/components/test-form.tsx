@@ -20,6 +20,8 @@ import {
   readValue,
   showValue,
 } from "@/features/editor/checks";
+import { ExpressionEditor } from "@/features/editor/components/expression-editor";
+import { fieldsAt } from "@/features/editor/expressions";
 import { readJSON, showJSON } from "@/features/editor/fields";
 import { useSaved } from "@/features/editor/hooks/use-saved";
 import {
@@ -160,6 +162,14 @@ export function TestForm({
         checks: test.checks.map((c, k) => checkOf(rowOf(c, k))),
       });
   const refused = refusedAt(save.error);
+  // What a JSONata check reads, for its completion: the answer, its body
+  // the last one's.
+  const answered = {
+    status: 0,
+    headers: last?.result.answer?.headers ?? {},
+    body: last?.result.answer?.body ?? null,
+    ms: 0,
+  };
   const running = runs.some((r) => r.id === started && r.status === "running");
 
   // keep saves the test if it changed, and gives its id.
@@ -301,13 +311,15 @@ export function TestForm({
                     )}
                   </div>
                   {r.is === "jsonata" ? (
-                    <Input
-                      aria-label={`Check ${k + 1} expression`}
-                      className="font-mono"
+                    <ExpressionEditor
+                      id={`test-check-${r.key}`}
+                      label={`Check ${k + 1} expression`}
+                      compact
+                      variables={[]}
                       placeholder="body.count > 0"
-                      spellCheck={false}
                       value={r.expr}
-                      onChange={(e) => change(r.key, { expr: e.target.value })}
+                      onChange={(expr) => change(r.key, { expr })}
+                      fields={(path) => fieldsAt(answered, path)}
                     />
                   ) : (
                     <div className="flex gap-2">

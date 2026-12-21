@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { selectAt, typeText, valueOf } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { specExample } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -32,7 +33,7 @@ function field(label: string) {
 }
 
 function type(label: string, value: string) {
-  fireEvent.change(field(label), { target: { value } });
+  typeText(field(label), value);
 }
 
 // open picks a step, or the response card, which opens on its request.
@@ -128,24 +129,20 @@ test("picking a field of the input puts its path where the cursor is", async () 
 
   // Before the field is used, at the end.
   fireEvent.click(insert);
-  expect(field("Request body")).toHaveProperty(
-    "value",
-    "nodes.user.body.email",
-  );
+  expect(valueOf(field("Request body"))).toBe("nodes.user.body.email");
 
   // Then where the cursor is.
   type("Request body", '{ "email":  }');
-  const body = field("Request body") as HTMLTextAreaElement; // a textbox, by its role
+  const body = field("Request body");
   fireEvent.focus(body);
-  body.setSelectionRange(11, 11);
+  selectAt(body, 11);
   fireEvent.click(insert);
-  expect(body.value).toBe('{ "email": nodes.user.body.email }');
+  expect(valueOf(body)).toBe('{ "email": nodes.user.body.email }');
 
   // And the step holds it. Its Request opens again on Body.
   await close();
   await open("crm");
-  expect(field("Request body")).toHaveProperty(
-    "value",
+  expect(valueOf(field("Request body"))).toBe(
     '{ "email": nodes.user.body.email }',
   );
 });

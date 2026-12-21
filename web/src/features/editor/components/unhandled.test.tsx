@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { valueOf } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -370,7 +371,7 @@ test("Unhandled's own body: written, previewed over a failure made up, and taken
   const body = await within(panel).findByRole("textbox", {
     name: "Unhandled body",
   });
-  expect(body).toHaveProperty("value", "{ 'error': nodes.user.error.detail }");
+  expect(valueOf(body)).toBe("{ 'error': nodes.user.error.detail }");
   // It reads the step's failure, made up, and says what it gives.
   expect(
     await within(panel).findByRole("button", {

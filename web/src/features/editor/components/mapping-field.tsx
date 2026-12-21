@@ -1,11 +1,14 @@
 import { type ReactNode, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 
 import { Hint } from "@/components/hint";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
 import { ConstantPicks } from "@/features/editor/components/constant-picks";
 import { DataTree } from "@/features/editor/components/data-tree";
+import {
+  ExpressionEditor,
+  type ExpressionHandle,
+} from "@/features/editor/components/expression-editor";
+import { fieldsAt } from "@/features/editor/expressions";
 import { Where } from "@/features/editor/components/problem-list";
 import { outcomeTag } from "@/features/editor/flow";
 import { asErrors } from "@/features/editor/hooks/use-problems";
@@ -13,6 +16,7 @@ import type { usePreview } from "@/features/editor/hooks/use-preview";
 import { pathOf } from "@/features/editor/paths";
 import { type Found, placeOf, say } from "@/features/editor/problems";
 import type { components } from "@/gen/schema";
+import { useConstants } from "@/lib/constants";
 
 type Definition = components["schemas"]["Definition"];
 type Preview = components["schemas"]["Preview"];
@@ -60,29 +64,16 @@ export function MappingField({
   folded?: boolean;
 }) {
   const [text, setText] = useState(initial);
-  const field = useRef<HTMLTextAreaElement>(null);
-  // Whether the field has had the cursor yet. A pick goes where the cursor
-  // is, read from the field when the pick is made, since a field keeps its
-  // selection when it loses focus; before it has had the cursor, at the end.
-  const used = useRef(false);
+  // A pick goes where the cursor is, or at the end before the field has
+  // had it.
+  const editor = useRef<ExpressionHandle>(null);
+  const fields = useFields(
+    preview.data === undefined ? undefined : reads(preview.data.preview),
+  );
 
   function change(next: string) {
     setText(next);
     apply(next);
-  }
-
-  function insert(path: string) {
-    const el = field.current;
-    const [start, end] =
-      el && used.current
-        ? [el.selectionStart, el.selectionEnd]
-        : [text.length, text.length];
-    // The new text is in the field before the cursor goes after the path,
-    // so nothing typed in between can move it back.
-    flushSync(() => change(text.slice(0, start) + path + text.slice(end)));
-    const at = start + path.length;
-    el?.focus();
-    el?.setSelectionRange(at, at);
   }
 
   return (
@@ -91,29 +82,25 @@ export function MappingField({
         into={`the ${label.toLowerCase()}`}
         preview={preview}
         open={open}
-        onPick={insert}
+        onPick={(path) => editor.current?.insert(path)}
         reads={reads}
         source={source}
         folded={folded}
       />
       <Field data-invalid={problems.length > 0}>
         <div className="flex items-center gap-1">
-          <FieldLabel htmlFor={id}>{label}</FieldLabel>
+          <FieldLabel id={`${id}-label`}>{label}</FieldLabel>
           <Hint about={label}>{hint}</Hint>
         </div>
-        {/* TODO(plan 10): a JSONata editor replaces this textarea. */}
-        <Textarea
+        <ExpressionEditor
           id={id}
-          ref={field}
-          className="min-h-24 font-mono"
-          spellCheck={false}
+          labelledBy={`${id}-label`}
+          ref={editor}
           placeholder={placeholder}
-          aria-invalid={problems.length > 0}
+          invalid={problems.length > 0}
           value={text}
-          onChange={(e) => change(e.target.value)}
-          onFocus={() => {
-            used.current = true;
-          }}
+          onChange={change}
+          fields={fields}
         />
         <FieldError errors={asErrors(problems)} />
       </Field>
@@ -124,6 +111,22 @@ export function MappingField({
       )}
     </>
   );
+}
+
+// useFields is what an expression's editor offers at a path: the fields
+// in doc, what the expression reads, and under $const the constants.
+export function useFields(
+  doc: unknown,
+): (path: readonly string[]) => readonly string[] | undefined {
+  const constants = useConstants().data?.constants.map((c) => c.name);
+  return (path) =>
+    path[0] === "$const"
+      ? path.length === 1
+        ? constants
+        : undefined
+      : doc === undefined
+        ? undefined
+        : fieldsAt(doc, path);
 }
 
 // Source is what an expression reads when it isn't the run's input: its

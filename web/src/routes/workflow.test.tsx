@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
 import { Component as WorkflowPage } from "@/routes/workflow";
+import { typeText } from "@/test/expression";
 import { specExample, workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
 import { renderAt } from "@/test/render";
@@ -124,9 +125,7 @@ async function pick(id: string) {
 }
 
 function type(label: string, value: string) {
-  fireEvent.change(screen.getByRole("textbox", { name: label }), {
-    target: { value },
-  });
+  typeText(screen.getByRole("textbox", { name: label }), value);
 }
 
 // crm's URL in a draft.
@@ -569,8 +568,8 @@ test("Archive leaves it open, read-only, until Restore", async () => {
   expect(
     (
       await within(connection).findByRole("textbox", { name: "Condition" })
-    ).matches(":disabled"),
-  ).toBe(true);
+    ).getAttribute("contenteditable"),
+  ).toBe("false");
   fireEvent.click(screen.getByTestId("rf__node-#response"));
   const response = await screen.findByRole("complementary", {
     name: "Response",

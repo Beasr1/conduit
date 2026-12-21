@@ -3,6 +3,7 @@ import { http, HttpResponse, type PathParams } from "msw";
 import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
+import { typeText } from "@/test/expression";
 import { renderEditor } from "@/test/editor";
 import { specExample } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
@@ -14,7 +15,7 @@ type PreviewRequest = components["schemas"]["PreviewRequest"];
 shimReactFlow();
 
 function type(label: string, value: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  typeText(screen.getByLabelText(label), value);
 }
 
 async function close() {
