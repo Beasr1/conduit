@@ -179,6 +179,42 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
 - Not pushed: it needs a GitHub repo of yours before Conduit's CI can
   pin it (step C).
 
+## Built so far (2026-12-21), step C
+
+- **The package is a submodule**, at `web/packages/codemirror-lang-jsonata`,
+  its URL beside this repo's, `../codemirror-lang-jsonata.git` (your
+  answer: a relative path, a submodule). `web/` is a pnpm workspace with it
+  as `workspace:*`. pnpm doesn't run a workspace project's `prepare` on a
+  frozen install, so `pnpm build:packages` builds it, in `just setup` and
+  the web image; CI checks submodules out. The fork's own
+  `pnpm-workspace.yaml` draws a warning inside this workspace, harmless as
+  it holds the same two settings.
+- **Every whole-expression field is `ExpressionEditor`**: the five that
+  `MappingField` makes, a step's parameter mappings, a case's condition
+  and body, and a test's JSONata check. A pick from the Reads tree goes
+  where the cursor is, as before. Completion offers the fields in what the
+  expression reads, at the path before a dot, `$const`'s names, and the
+  functions; a test's check, what it reads, the last answer's body.
+- **The nonce, as the spike had it**: nginx's `$request_id` in the page's
+  CSP and its `<meta name="csp-nonce">`, read by `lib/csp.ts`.
+- **Looks**: classHighlighter's classes styled in `index.css`, weight and
+  the theme's greys only, as `--chart-*` lost contrast in dark mode; the
+  tooltips the theme's popover. Found in the walk: a field group turns its
+  text red when invalid, which a div inherits and a textarea didn't.
+- **Tests**: `typeText`, `valueOf` and `selectAt` (`web/src/test/expression.ts`)
+  replace `fireEvent.change` and `setSelectionRange` on these fields; a
+  jsdom shim gives Range the measuring CodeMirror calls. A text query now
+  finds an expression's own tokens too, so one that means the Reads tree
+  ignores `[data-expression] *`.
+- **Walked through nginx**, light and dark: styled, its `<style>` nonced,
+  completion offering `nodes.customer.body`'s fields, a syntax error
+  marked, nothing in the console. The completion list can run past the
+  side panel's edge: for the design pass.
+- **Still to do in C**: the templates, `{{ }}` in a URL, a header or a
+  query, which need a mixed language in the package (text with JSONata
+  inside the braces); the browser test for completion and the marks;
+  mutation checks; the rest of the docs.
+
 ## Done means
 
 - Every expression field highlights JSONata, matches brackets, and offers

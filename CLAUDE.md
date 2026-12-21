@@ -142,7 +142,9 @@ is docs/plans/README.md.
 - `server/`: Go module. `cmd/conduit`, plus `internal/` packages `config`,
   `workflow`, `engine`, `transform`, `upstream`, `trace`, `store`, `runner`
   and `httpapi`; `migrations/` holds the goose SQL.
-- `web/`: React app.
+- `web/`: React app. `web/packages/codemirror-lang-jsonata` is the JSONata
+  language package its expression fields use (plan 10): a git submodule of
+  its own repo, and a pnpm workspace project.
 - `schema/openapi.yaml`: source of truth for API types on both sides.
 - `schema/workflow.yaml`: the workflow definition; the Go types in
   `internal/workflow` are generated from it.
@@ -155,7 +157,7 @@ is docs/plans/README.md.
 
 ```
 just                list recipes
-just setup          create .env; install the pinned golangci-lint and corepack (.tools/bin), web dependencies and Chromium
+just setup          create .env; check out the submodule; install the pinned golangci-lint and corepack (.tools/bin), web dependencies, the JSONata package built, and Chromium
 just db-up          Postgres on 127.0.0.1:5432; db-reset deletes it and starts afresh
 just migrate        apply migrations; `just migrate status` lists them
 just dev            Postgres, the server, the web app and the test upstream together; Ctrl-C stops them
@@ -241,6 +243,15 @@ CI (`.github/workflows/ci.yml`) runs `just setup` and `just check`, and
   suite run passed every test as it stands (plan 18). A test that
   publishes one with tests runs the suite first (`runSuite` in the Go
   tests).
+- An expression field is CodeMirror (plan 10), not a textarea, so
+  `fireEvent.change` can't reach it: a web test types with `typeText` and
+  reads with `valueOf` (`web/src/test/expression.ts`). A browser test's
+  `fill` works, and reads it with `toHaveText`, not `toHaveValue`.
+- The JSONata package is a submodule, built by `pnpm build:packages`, which
+  `just setup` and the web image run. A change to it is committed in its
+  own repo, then its new commit here. CI checks it out from beside this
+  repo on GitHub (`../codemirror-lang-jsonata.git`), so it has to be
+  pushed there first.
 - A script's click reaches a disabled button, which a person's doesn't, so
   jsdom can't show a disabled control stays shut; `just e2e` can.
 - The page's CSP (nginx) refuses inline styles and eval, and jsdom has no

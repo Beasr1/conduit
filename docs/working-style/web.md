@@ -47,6 +47,7 @@ web/src/
   features/<feature>/    components/, hooks/, store.ts, pure *.ts
   routes/<segment>.tsx   pages, loaded lazily; thin, they compose features
   test/                  what tests share: the MSW server, render helpers, fixtures
+web/packages/codemirror-lang-jsonata   the JSONata package, a submodule (plan 10)
 ```
 
 `web/scripts/` holds what runs outside the app: `seed.ts`, `just seed`'s
@@ -326,6 +327,15 @@ the API is `/api` on the page's own origin.
   A form that compares what's typed with what's saved puts the saved copy
   through the same shape first: the server sends a check's keys in its own
   order, so comparing JSON as sent always differs.
+- Every JSONata field is `ExpressionEditor` (plan 10): CodeMirror with
+  `codemirror-lang-jsonata`, labelled by `aria-labelledby` (or
+  `aria-label`), its content carrying the field's id for the problem list
+  to focus. Completion asks `useFields` for a path's fields in what the
+  expression reads (`fieldsAt`), and `$const`'s names. Its tokens are
+  `classHighlighter`'s classes, styled in `index.css`; CodeMirror's own
+  `<style>` carries the page's CSP nonce (`lib/csp.ts`), which nginx puts
+  in each page. It sets its own text colour, as a field group turns its
+  text red when invalid and a div, unlike a textarea, inherits it.
 - A browser test's `getByLabel` matches a field's ⓘ hint too ("About
   Name"), so it takes `{ exact: true }`; Testing Library's
   `getByLabelText` is exact already.

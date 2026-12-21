@@ -12,6 +12,7 @@ conduit/
   justfile             the one entry point; `just` lists every recipe
   server/              Go module: API + execution engine (go.md)
   web/                 React app (web.md)
+    packages/          the JSONata package, a git submodule (plan 10)
   schema/              openapi.yaml: the API and the workflow definition;
                        codegen source for both sides
   docker/              compose files, Dockerfiles
