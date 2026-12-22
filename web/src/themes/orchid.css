@@ -31,6 +31,10 @@
   --input: #8a8096;
   --ring: #5a2bc8;
 
+  --path: #a8338f;
+  --path-soft: #f9e3f3;
+  --path-foreground: #6e1c5c;
+
   --code-name: #5a2bc8;
   --code-variable: #a8338f;
   --code-string: #2f6b62;
@@ -56,6 +60,10 @@
     --border: #2f2838;
     --input: #74697f;
     --ring: #a98cff;
+
+    --path: #e586d6;
+    --path-soft: #3b1d37;
+    --path-foreground: #f3b8ea;
 
     --code-name: #b9a1ff;
     --code-variable: #e586d6;

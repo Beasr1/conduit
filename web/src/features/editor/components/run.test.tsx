@@ -212,6 +212,18 @@ test("Run starts the run with its input, and the canvas follows it to its end", 
   expect(
     screen.getByTestId("rf__edge-user->create_user").getAttribute("class"),
   ).not.toContain("untaken");
+  // The line it took is marked taken, for the run path colour, and so is the
+  // block it left from.
+  const taken = (id: string) =>
+    screen.getByTestId(`rf__edge-${id}`).classList.contains("taken");
+  expect(taken("user->create_user")).toBe(true);
+  expect(taken("user->orders")).toBe(false);
+  expect(
+    within(screen.getByTestId("rf__node-user"))
+      .getByText(", the response it got")
+      .closest("[data-part]")
+      ?.hasAttribute("data-taken"),
+  ).toBe(true);
   expect(screen.getByText("In this run: succeeded in 300 ms")).toBeTruthy();
 
   // Once the draft changes, the bar says the run was of what it was.
@@ -648,6 +660,14 @@ test("a step whose Unhandled took its failure is marked so, and the run goes on 
   expect(kind("user->orders")).toContain("untaken");
   expect(kind("user->create_user")).toContain("untaken");
   expect(kind("user->fallback")).not.toContain("untaken");
+  // The line its failure took is taken, and failed, for the failure colour.
+  const marks = (id: string) => [
+    ...screen.getByTestId(`rf__edge-${id}`).classList,
+  ];
+  expect(marks("user->fallback")).toEqual(
+    expect.arrayContaining(["taken", "failed"]),
+  );
+  expect(marks("user->orders")).not.toContain("taken");
 });
 
 // A line from a step's Unhandled into an answer is drawn only while picked,

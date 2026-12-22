@@ -17,6 +17,9 @@
   --font-heading: var(--font-display);
   --font-mono: var(--font-code);
   --color-ring: var(--ring);
+  --color-path: var(--path);
+  --color-path-soft: var(--path-soft);
+  --color-path-foreground: var(--path-foreground);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -75,6 +78,42 @@
     --xy-controls-button-border-color: var(--border);
     --xy-attribution-background-color: transparent;
   }
+  /* A step picked on the canvas: the focus colour, around its card. */
+  .react-flow__node.selected > * {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* A point is drawn 8 px and grabbed 24 px wide (the floor). A point the
+     run shown left from or came into takes the line's colour. */
+  .react-flow__handle {
+    width: 8px;
+    height: 8px;
+    border-width: 1.5px;
+  }
+  .react-flow__handle:not(.block-point)::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+  .react-flow__handle.taken,
+  .react-flow__handle.block-point.taken::before {
+    --xy-handle-background-color: var(--path);
+    --xy-handle-border-color: var(--path);
+  }
+  .react-flow__handle.failed {
+    --xy-handle-background-color: var(--destructive);
+    --xy-handle-border-color: var(--destructive);
+  }
+  /* A line the run shown took is the run path colour, and the failure
+     colour where it carried a failure on from an Unhandled. Its name says
+     so in words too. */
+  .react-flow__edge.taken {
+    --xy-edge-stroke: var(--path);
+    --xy-edge-stroke-width: 2;
+  }
+  .react-flow__edge.taken.failed {
+    --xy-edge-stroke: var(--destructive);
+  }
   /* A connection with problems takes the problem colour. Its label says
      "problem" too, since colour alone isn't a signal. */
   .react-flow__edge.problem {
@@ -109,8 +148,8 @@
     position: absolute;
     top: 50%;
     left: 0;
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     transform: translate(-50%, -50%);
     border-radius: 100%;
     border: 1px solid

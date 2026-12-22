@@ -35,6 +35,7 @@ import {
   RESPONSE,
   responseCard,
   toFlow,
+  UNHANDLED,
 } from "@/features/editor/flow";
 import {
   useProblemCount,
@@ -153,8 +154,12 @@ export function Canvas({ workflow }: { workflow: string }) {
         taken !== true &&
         !card &&
         !selected.nodes.includes(into.from);
+      // A line the run took is drawn in the run path colour, or in the
+      // failure colour when it left from an Unhandled, carrying a failure.
       const classes = [
         bad && "problem",
+        taken === true && "taken",
+        taken === true && line?.on === UNHANDLED && "failed",
         taken === false && "untaken",
         may && "way",
         link && taken !== true && "link",

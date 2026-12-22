@@ -4,7 +4,15 @@ import {
   Position,
   useUpdateNodeInternals,
 } from "@xyflow/react";
-import { CheckIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BracesIcon,
+  CheckIcon,
+  CornerDownLeftIcon,
+  type LucideIcon,
+  WorkflowIcon,
+  XIcon,
+} from "lucide-react";
 import { memo, type ReactNode, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -27,18 +35,25 @@ import type { components } from "@/gen/schema";
 
 type Uses = components["schemas"]["Uses"];
 
+// TAKEN fills a block the run shown took in the run path colour, its mark
+// and words saying so too, since colour alone isn't a signal.
+const TAKEN =
+  "data-taken:bg-path-soft data-taken:font-medium data-taken:text-path-foreground";
+
 // Frame is a step's request block, and the inside of a step that has no
-// others: its id, a line saying what it does, and the handle connections
-// come in at, on the left. Each handle has an id, since an edge names the
+// others: a mark of its kind and its id, a line saying what it does, and
+// the handle connections come in at, on the left. Each handle has an id, since an edge names the
 // handle it uses. A step with problems is marked. part says which part of
 // the step the block is, for the canvas to open when it's clicked.
 function Frame({
   id,
+  kind,
   problems,
   part,
   children,
 }: {
   id: string;
+  kind: LucideIcon;
   problems: number;
   part?: string;
   children: ReactNode;
@@ -50,6 +65,7 @@ function Frame({
     >
       <Handle type="target" position={Position.Left} id="in" />
       <span className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+        <Kind icon={kind} />
         <span className="truncate font-mono text-sm font-medium">
           {id || "(no id)"}
         </span>
@@ -59,6 +75,19 @@ function Frame({
         {children}
       </span>
     </div>
+  );
+}
+
+// Kind marks what kind of step a card is: a call, a workflow it uses, a
+// transform, or the response. Its words are the card's own.
+function Kind({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span
+      aria-hidden
+      className="grid size-5 shrink-0 place-items-center rounded-sm border text-muted-foreground"
+    >
+      <Icon />
+    </span>
   );
 }
 
@@ -76,7 +105,7 @@ function Card({
   return (
     <div
       data-problems={problems > 0 || undefined}
-      className="relative flex h-full w-full flex-col rounded-lg border bg-card text-card-foreground shadow-xs data-problems:border-destructive"
+      className="relative flex h-full w-full flex-col rounded-lg border bg-card text-card-foreground data-problems:border-destructive"
     >
       <div className="relative flex min-h-0 flex-1">{children}</div>
       {strip}
@@ -90,7 +119,7 @@ function Card({
 // it's dimmed, and says what's chosen: the failure fails the run, or that
 // nothing is yet (plan 12). It names the answers its failures join, as the
 // canvas draws those lines only while they're picked. While a run is shown,
-// it's marked when the step's failure went to it.
+// it's marked when the step's failure went to it, in the failure colour.
 function UnhandledStrip({ step }: { step: string }) {
   const fails = useEditor(
     (s) => s.draft.nodes.find((n) => n.id === step)?.unhandled?.fail === true,
@@ -117,7 +146,8 @@ function UnhandledStrip({ step }: { step: string }) {
     <div
       data-part="unhandled"
       data-unjoined={!joined || undefined}
-      className="relative flex h-6 shrink-0 items-center gap-1 border-t px-3 text-xs data-unjoined:text-muted-foreground [&_svg]:size-3"
+      data-failed={took || undefined}
+      className="relative flex h-6 shrink-0 items-center gap-1 rounded-b-md border-t px-3 text-xs data-failed:bg-destructive/10 data-failed:font-medium data-failed:text-destructive data-unjoined:text-muted-foreground [&_svg]:size-3"
     >
       <span className="font-mono">Unhandled</span>
       {answers !== "" && (
@@ -134,11 +164,16 @@ function UnhandledStrip({ step }: { step: string }) {
       )}
       {took && (
         <>
-          <CheckIcon aria-hidden />
+          <XIcon aria-hidden />
           <span className="sr-only">, the block its failure took</span>
         </>
       )}
-      <Handle type="source" position={Position.Right} id={UNHANDLED_HANDLE} />
+      <Handle
+        type="source"
+        position={Position.Right}
+        id={UNHANDLED_HANDLE}
+        className={took ? "failed" : undefined}
+      />
     </div>
   );
 }
@@ -178,7 +213,12 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
   if (!node) return null;
   return (
     <Card problems={problems} strip={<UnhandledStrip step={node.id} />}>
-      <Frame id={node.id} problems={problems} part="request">
+      <Frame
+        id={node.id}
+        kind={node.uses?.workflow !== undefined ? WorkflowIcon : ArrowRightIcon}
+        problems={problems}
+        part="request"
+      >
         {run ? (
           <RunMark run={run} />
         ) : called !== undefined ? (
@@ -196,7 +236,8 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
           <div
             key={o}
             data-part={o}
-            className="relative flex flex-1 items-center gap-1 border-b px-2.5 [&_svg]:size-3"
+            data-taken={o === got || undefined}
+            className={`relative flex flex-1 items-center gap-1 border-b px-2.5 first:rounded-tr-md [&_svg]:size-3 ${TAKEN}`}
           >
             {o}
             {o === got && (
@@ -205,7 +246,12 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
                 <span className="sr-only">, the response it got</span>
               </>
             )}
-            <Handle type="source" position={Position.Right} id={o} />
+            <Handle
+              type="source"
+              position={Position.Right}
+              id={o}
+              className={o === got ? "taken" : undefined}
+            />
           </div>
         ))}
         {!node.uses && (
@@ -251,7 +297,7 @@ const TransformNode = memo(function TransformNode({
   const took = run?.state === "succeeded" ? run.status : undefined;
   return (
     <Card problems={problems} strip={<UnhandledStrip step={node.id} />}>
-      <Frame id={node.id} problems={problems}>
+      <Frame id={node.id} kind={BracesIcon} problems={problems}>
         {run ? (
           <RunMark run={run} />
         ) : node.switch ? (
@@ -268,7 +314,8 @@ const TransformNode = memo(function TransformNode({
             <div
               key={exit.part}
               data-part={exit.part}
-              className="relative flex min-w-0 flex-1 items-center gap-1 border-b px-2.5 [&_svg]:size-3 [&_svg]:shrink-0"
+              data-taken={exit.status === took || undefined}
+              className={`relative flex min-w-0 flex-1 items-center gap-1 border-b px-2.5 first:rounded-tr-md [&_svg]:size-3 [&_svg]:shrink-0 ${TAKEN}`}
             >
               <span className="min-w-0 truncate">{exit.label}</span>{" "}
               <span className="shrink-0">· {exit.status}</span>
@@ -282,6 +329,7 @@ const TransformNode = memo(function TransformNode({
                 type="source"
                 position={Position.Right}
                 id={String(exit.status)}
+                className={exit.status === took ? "taken" : undefined}
               />
             </div>
           ))}
@@ -306,7 +354,7 @@ const UnknownNode = memo(function UnknownNode({ data }: NodeProps<FlowNode>) {
   if (!node) return null;
   return (
     <Card problems={problems}>
-      <Frame id={node.id} problems={problems}>
+      <Frame id={node.id} kind={ArrowRightIcon} problems={problems}>
         Unknown kind: {node.kind}
       </Frame>
       <Handle type="source" position={Position.Right} id="out" />
@@ -359,7 +407,7 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
   return (
     <div
       data-problems={problems > 0 || undefined}
-      className="relative flex h-full w-full flex-col rounded-lg border border-dashed bg-card text-card-foreground shadow-xs data-problems:border-destructive"
+      className="relative flex h-full w-full flex-col rounded-lg border border-dashed bg-card text-card-foreground data-problems:border-destructive"
     >
       <div className="relative flex min-h-0 flex-1">
         <div className="flex w-18 shrink-0 flex-col border-r font-mono text-xs">
@@ -368,13 +416,16 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
               key={k}
               data-part={String(status)}
               data-unjoined={froms[k] === "" || undefined}
-              className="relative flex flex-1 items-center gap-1 border-b px-2.5 data-unjoined:text-muted-foreground [&_svg]:size-3"
+              data-taken={status === answered || undefined}
+              className={`relative flex flex-1 items-center gap-1 border-b px-2.5 first:rounded-tl-md data-unjoined:text-muted-foreground [&_svg]:size-3 ${TAKEN}`}
             >
               <Handle
                 type="target"
                 position={Position.Left}
                 id={String(k)}
-                className="block-point"
+                className={
+                  status === answered ? "block-point taken" : "block-point"
+                }
               />
               {status}
               {status === answered && (
@@ -394,6 +445,7 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3">
           <span className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+            <Kind icon={CornerDownLeftIcon} />
             <span className="truncate text-sm font-medium">Response</span>
             {problems > 0 && <ProblemMark count={problems} />}
           </span>
@@ -410,7 +462,8 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
       </div>
       <div
         data-part="unhandled"
-        className="flex h-6 shrink-0 items-center gap-1 border-t border-dashed px-3 text-xs [&_svg]:size-3"
+        data-failed={caught || undefined}
+        className="flex h-6 shrink-0 items-center gap-1 rounded-b-md border-t border-dashed px-3 text-xs data-failed:bg-destructive/10 data-failed:font-medium data-failed:text-destructive [&_svg]:size-3"
       >
         <span className="font-mono">Unhandled</span>{" "}
         <span className="truncate text-muted-foreground">
@@ -418,7 +471,7 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
         </span>
         {caught && (
           <>
-            <CheckIcon aria-hidden />
+            <XIcon aria-hidden />
             <span className="sr-only">, the answer it gave</span>
           </>
         )}
