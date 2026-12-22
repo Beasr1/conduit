@@ -166,7 +166,7 @@ just dev-web        web app on http://127.0.0.1:5173; /api is proxied to the ser
 just upstream       the test upstream on http://127.0.0.1:8090, to try runs against
 just seed           while just dev runs, fill a fresh database with a showcase of every feature, through the API (web/scripts/seed.ts)
 just check          the gate: format, lint, race tests, coverage floors, typecheck, the browser test on a build, stale generated code
-just e2e            the browser tests: plan 04's Done flow, plan 06's constants, plan 07's library and caller keys, plan 15's archive, plan 16's changes, plan 17's masks, plan 18's tests, just seed's showcase, in Chromium, against their own database, server and test upstream
+just e2e            the browser tests: plan 04's Done flow, plan 06's constants, plan 07's library and caller keys, plan 15's archive, plan 16's changes, plan 17's masks, plan 18's tests, plan 10's fields, just seed's showcase, in Chromium, against their own database, server and test upstream
 just fmt            apply formatting: gofumpt + goimports, Prettier
 just test           Go and web tests
 just gen            regenerate the HTTP layer, the workflow types and web/src/gen from schema/
@@ -243,15 +243,21 @@ CI (`.github/workflows/ci.yml`) runs `just setup` and `just check`, and
   suite run passed every test as it stands (plan 18). A test that
   publishes one with tests runs the suite first (`runSuite` in the Go
   tests).
-- An expression field is CodeMirror (plan 10), not a textarea, so
+- An expression field, and a template's (a URL, a header's or a query
+  parameter's value), is CodeMirror (plan 10), not an input, so
   `fireEvent.change` can't reach it: a web test types with `typeText` and
-  reads with `valueOf` (`web/src/test/expression.ts`). A browser test's
+  reads with `valueOf` (`web/src/test/expression.ts`), and a read-only
+  one has `contenteditable="false"`, not `:disabled`. A browser test's
   `fill` works, and reads it with `toHaveText`, not `toHaveValue`.
 - The JSONata package is a submodule, built by `pnpm build:packages`, which
   `just setup` and the web image run. A change to it is committed in its
   own repo, then its new commit here. CI checks it out from beside this
   repo on GitHub (`../codemirror-lang-jsonata.git`), so it has to be
-  pushed there first.
+  pushed there first. Run its tests from `web/`, `corepack pnpm --filter
+  codemirror-lang-jsonata test`: pnpm run inside it takes it for a
+  workspace of its own and installs a second CodeMirror, and every editor
+  then fails with "multiple instances of @codemirror/state". `rm -rf` its
+  `node_modules` and install in `web/` again to undo that.
 - A script's click reaches a disabled button, which a person's doesn't, so
   jsdom can't show a disabled control stays shut; `just e2e` can.
 - The page's CSP (nginx) refuses inline styles and eval, and jsdom has no

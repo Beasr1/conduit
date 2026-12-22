@@ -327,11 +327,18 @@ the API is `/api` on the page's own origin.
   A form that compares what's typed with what's saved puts the saved copy
   through the same shape first: the server sends a check's keys in its own
   order, so comparing JSON as sent always differs.
-- Every JSONata field is `ExpressionEditor` (plan 10): CodeMirror with
-  `codemirror-lang-jsonata`, labelled by `aria-labelledby` (or
-  `aria-label`), its content carrying the field's id for the problem list
-  to focus. Completion asks `useFields` for a path's fields in what the
-  expression reads (`fieldsAt`), and `$const`'s names. Its tokens are
+- Every JSONata field is `ExpressionEditor` (plan 10,
+  `components/expression-editor.tsx`, as the library's New upstream uses
+  it too): CodeMirror with `codemirror-lang-jsonata`, labelled by
+  `aria-labelledby` (or `aria-label`), its content carrying the field's id
+  for the problem list to focus. Its id, label and validity follow its
+  props, as a row that moves up a list is renamed. Completion asks
+  `useFields` for a path's fields in what the expression reads
+  (`fieldsAt`), and `$const`'s names. With `template`, it edits text with
+  JSONata in `{{ }}`, a URL or a header's or query parameter's value, on
+  one line as an input is: a newline is dropped as it goes in, and Enter
+  submits its form. A template completes what the step's body reads, an
+  upstream's parameters on its page. Its tokens are
   `classHighlighter`'s classes, styled in `index.css`; CodeMirror's own
   `<style>` carries the page's CSP nonce (`lib/csp.ts`), which nginx puts
   in each page. It sets its own text colour, as a field group turns its

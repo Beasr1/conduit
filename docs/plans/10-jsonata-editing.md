@@ -115,7 +115,7 @@ the same way.
   - the grammar, with highlighting and bracket matching;
   - completion sources the editor fills in;
   - a syntax error placed where it is.
-- [ ] **C. The editor**: `MappingField` on CodeMirror, then the cases,
+- [x] **C. The editor**: `MappingField` on CodeMirror, then the cases,
   the parameter mappings, the templates (JSONata inside `{{ }}` in
   text), and a test's JSONata check; the test helper; read-only when
   archived.
@@ -210,10 +210,50 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
   completion offering `nodes.customer.body`'s fields, a syntax error
   marked, nothing in the console. The completion list can run past the
   side panel's edge: for the design pass.
-- **Still to do in C**: the templates, `{{ }}` in a URL, a header or a
-  query, which need a mixed language in the package (text with JSONata
-  inside the braces); the browser test for completion and the marks;
-  mutation checks; the rest of the docs.
+- **The templates**, the URL and a header's or a query parameter's value,
+  in the step's Request and on an upstream's page, and the URL in both
+  New upstream forms. The package has a second language for them,
+  `jsonataTemplate`: text, with JSONata mounted inside each `{{ }}` by
+  Lezer's `parseMixed`, "the resulting trees ... attached to the main
+  tree using NodeProp.mounted" ✓ [8]. Completion and the marks are the
+  expression's inside the braces, as CodeMirror looks up "values
+  associated with the language active at a given point" ✓ [9]. Its
+  grammar splits as `internal/transform/template.go` does: an
+  interpolation ends at the first `}}`, a string's too, and nothing
+  escapes a `{{`. It marks a `{{` nothing closes and a `{{ }}` with
+  nothing in it, the server's two template errors. Typing `{` closes
+  it, so `{{` makes `{{ }}`.
+- **A template is one line**, as the input it replaces was: a newline
+  typed or pasted is taken out in the same transaction, and Enter submits
+  its form, as an input's does (the library's New upstream). It's an
+  input's 32px high, and every field's text starts 10px in, as an
+  input's does, with the 6px CodeMirror gives a line counted in. It completes what the step's body reads: the run in
+  a step of its own, an upstream's parameters on its page.
+- **`ExpressionEditor` moved to `components/`**, as the library's New
+  upstream is a second feature to use it (web.md).
+- **Found in the tests**: the editor kept the id and label it mounted
+  with, so a header row that moved up when one above it was removed kept
+  its old name, as the input it replaced didn't. Both follow its props
+  now.
+- **Found running the package's tests**: pnpm run inside the package takes
+  it for a workspace of its own, as it has its own `pnpm-workspace.yaml`,
+  and installs a second CodeMirror there, which fails every editor in the
+  app with "multiple instances of @codemirror/state". Its tests run from
+  `web/` with `--filter` (CLAUDE.md).
+- **The browser test**, `web/e2e/expressions.spec.ts`: the upstream's URL
+  completing its parameter inside `{{ }}`, a header's empty `{{ }}`
+  marked, a transform's expression completing `nodes.user.body`'s fields
+  and `$const`'s names, and a stray `)` marked, each mark's message
+  read from its tooltip; no console errors. The server's check coming
+  back marks the field invalid, which can put a hover tooltip away as it
+  opens, so the test hovers again until it shows.
+- **Mutation checks**, each caught: the one-line filter gone, or its
+  deletions read as positions before the change; Enter not submitting;
+  the label fixed at mount; the template's own error said twice; no
+  mixed parse; inserting where the cursor is before the field has had
+  it. `$const`'s completion survived the web tests, so the browser test
+  checks it, and caught it.
+- **Step C is built.**
 
 ## Done means
 
@@ -246,3 +286,8 @@ Read 2026-12-19 ✓.
 6. https://nginx.org/en/docs/http/ngx_http_core_module.html#var_request_id
 7. https://nginx.org/en/docs/http/ngx_http_sub_module.html and
    https://nginx.org/en/docs/http/ngx_http_map_module.html
+
+Read 2026-12-21 ✓.
+
+8. https://lezer.codemirror.net/docs/guide/ (Grammar Nesting)
+9. https://codemirror.net/examples/mixed-language/
