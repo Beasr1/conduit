@@ -62,8 +62,7 @@ test("picking a step opens its settings, and Close puts them away", async () => 
     name: "HTTP step",
   });
   expect(within(panel).getByLabelText("Id")).toHaveProperty("value", "crm");
-  expect(within(panel).getByRole("textbox", { name: "URL" })).toHaveProperty(
-    "value",
+  expect(valueOf(within(panel).getByRole("textbox", { name: "URL" }))).toBe(
     "https://crm.example.com/v1/contacts",
   );
   fireEvent.click(within(panel).getByRole("button", { name: "Close" }));
@@ -299,7 +298,7 @@ test("removing a header row leaves the other rows as they were", async () => {
   fireEvent.click(await screen.findByRole("tab", { name: "Headers" }));
   fireEvent.click(screen.getByRole("button", { name: "Remove header 2" }));
   expect(screen.getByLabelText("Header 2 name")).toHaveProperty("value", "C");
-  expect(screen.getByLabelText("Header 2 value")).toHaveProperty("value", "3");
+  expect(valueOf(screen.getByLabelText("Header 2 value"))).toBe("3");
 
   fireEvent.click(screen.getByRole("button", { name: "Add header" }));
   type("Header 3 name", "D");
@@ -312,7 +311,7 @@ test("removing a header row leaves the other rows as they were", async () => {
     ["Header 3 name", "D"],
     ["Header 3 value", "4"],
   ] as const)
-    expect(screen.getByLabelText(label)).toHaveProperty("value", value);
+    expect(valueOf(screen.getByLabelText(label))).toBe(value);
   expect(screen.queryByLabelText("Header 4 name")).toBeNull();
 });
 
@@ -325,10 +324,7 @@ test("a repeated header name is marked, and the first one counts", async () => {
   type("Header 2 value", "2");
   expect(await screen.findByText("Another header has this name.")).toBeTruthy();
   await reopen("crm");
-  expect(await screen.findByLabelText("Header 1 value")).toHaveProperty(
-    "value",
-    "1",
-  );
+  expect(valueOf(await screen.findByLabelText("Header 1 value"))).toBe("1");
   expect(screen.queryByLabelText("Header 2 name")).toBeNull();
 });
 

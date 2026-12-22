@@ -8,6 +8,7 @@ import { Component as Page } from "@/routes/upstream";
 import { choose } from "@/test/choose";
 import { renderAt, renderRoutes } from "@/test/render";
 import { server } from "@/test/server";
+import { typeText } from "@/test/expression";
 
 type Upstream = components["schemas"]["Upstream"];
 type UpstreamVersion = components["schemas"]["UpstreamVersion"];
@@ -110,9 +111,10 @@ test("an upstream's page edits it, and saves its next version", async () => {
 
   const save = screen.getByRole("button", { name: "Save version 3" });
   expect(save.matches(":disabled")).toBe(true);
-  fireEvent.change(screen.getByRole("textbox", { name: "URL" }), {
-    target: { value: "https://users.example.com/v2/users/{{ user_id }}" },
-  });
+  typeText(
+    screen.getByRole("textbox", { name: "URL" }),
+    "https://users.example.com/v2/users/{{ user_id }}",
+  );
   // A key that names no parameter is said, and not taken: the sample saved
   // is the one before.
   fireEvent.change(input, { target: { value: '{ "usr": "8" }' } });
@@ -288,9 +290,10 @@ test("Save version says when a newer version was saved elsewhere", async () => {
   renderAt(<UpstreamPage version={version(users, 2)} />, {
     path: "/upstreams/u-1",
   });
-  fireEvent.change(await screen.findByRole("textbox", { name: "URL" }), {
-    target: { value: "https://users.example.com/v2/users/{{ user_id }}" },
-  });
+  typeText(
+    await screen.findByRole("textbox", { name: "URL" }),
+    "https://users.example.com/v2/users/{{ user_id }}",
+  );
   const save = screen.getByRole("button", { name: "Save version 3" });
   await waitFor(() => expect(save.matches(":disabled")).toBe(false));
   fireEvent.click(save);
@@ -350,10 +353,15 @@ test("Archive asks again, and the page stays, read-only, until it's restored", a
     expect(screen.queryByRole("dialog", { hidden: true })).toBeNull(),
   );
   // Nothing changes it, and what's on its tabs can still be read.
-  for (const name of ["Name of parameter user_id", "Add a parameter", "URL"])
+  for (const name of ["Name of parameter user_id", "Add a parameter"])
     expect(screen.getByRole("textbox", { name }).matches(":disabled")).toBe(
       true,
     );
+  expect(
+    screen
+      .getByRole("textbox", { name: "URL" })
+      .getAttribute("contenteditable"),
+  ).toBe("false");
   // Nor what it masks (plan 17).
   for (const name of ["Mask of parameter user_id", "Add a masked field"])
     expect(screen.getByRole("combobox", { name }).matches(":disabled")).toBe(
@@ -422,9 +430,10 @@ test("Archive waits for what's unsaved", async () => {
     name: "Archive Users API",
   });
   expect(archive.matches(":disabled")).toBe(false);
-  fireEvent.change(screen.getByRole("textbox", { name: "URL" }), {
-    target: { value: "https://users.example.com/v2/{{ user_id }}" },
-  });
+  typeText(
+    screen.getByRole("textbox", { name: "URL" }),
+    "https://users.example.com/v2/{{ user_id }}",
+  );
   expect(await screen.findByText(/Unsaved changes/)).toBeTruthy();
   expect(archive.matches(":disabled")).toBe(true);
 });

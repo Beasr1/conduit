@@ -7,7 +7,7 @@ import { DataTree } from "@/features/editor/components/data-tree";
 import {
   ExpressionEditor,
   type ExpressionHandle,
-} from "@/features/editor/components/expression-editor";
+} from "@/components/expression-editor";
 import { fieldsAt } from "@/features/editor/expressions";
 import { Where } from "@/features/editor/components/problem-list";
 import { outcomeTag } from "@/features/editor/flow";

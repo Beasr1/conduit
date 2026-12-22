@@ -141,7 +141,7 @@ test("archive: refused while in use, read-only, and restored", async ({
   await expect(restore).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "URL", exact: true }),
-  ).toBeDisabled();
+  ).toHaveAttribute("contenteditable", "false");
   // A select that's disabled doesn't open, even clicked.
   const method = page.getByRole("combobox", { name: "Method" });
   await expect(method).toBeDisabled();

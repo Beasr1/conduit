@@ -7,6 +7,7 @@ import { renderEditor } from "@/test/editor";
 import { specExample } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
 import { server } from "@/test/server";
+import { typeText } from "@/test/expression";
 
 type Definition = components["schemas"]["Definition"];
 type Validation = components["schemas"]["Validation"];
@@ -30,9 +31,9 @@ const urlRequired = {
 // type types into the field labelled label: a tab's panel is named by its
 // tab, so only fields count.
 function type(label: string, value: string) {
-  fireEvent.change(
-    screen.getByLabelText(label, { selector: "input, textarea" }),
-    { target: { value } },
+  typeText(
+    screen.getByLabelText(label, { selector: "input, textarea, .cm-content" }),
+    value,
   );
 }
 

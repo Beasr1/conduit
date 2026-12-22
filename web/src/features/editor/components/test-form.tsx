@@ -20,7 +20,7 @@ import {
   readValue,
   showValue,
 } from "@/features/editor/checks";
-import { ExpressionEditor } from "@/features/editor/components/expression-editor";
+import { ExpressionEditor } from "@/components/expression-editor";
 import { fieldsAt } from "@/features/editor/expressions";
 import { readJSON, showJSON } from "@/features/editor/fields";
 import { useSaved } from "@/features/editor/hooks/use-saved";

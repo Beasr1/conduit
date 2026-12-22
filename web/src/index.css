@@ -213,8 +213,18 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
   font-family: inherit;
   line-height: 1.5;
 }
+/* With the 6px CodeMirror gives each line, its text starts 10px in, as an
+   input's and a textarea's do. */
 [data-expression] .cm-content {
-  padding: 0.5rem 0.625rem;
+  padding: 0.5rem 0.25rem;
+}
+/* A template is one line, as high as an input: its line and padding make
+   the 32px with the border. */
+[data-expression][data-template] .cm-scroller {
+  line-height: 1.25rem;
+}
+[data-expression][data-template] .cm-content {
+  padding-block: 0.3125rem;
 }
 [data-expression] .cm-placeholder {
   color: var(--muted-foreground);
@@ -228,6 +238,10 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
 [data-expression] .tok-comment {
   color: var(--muted-foreground);
   font-style: italic;
+}
+/* A template's {{ }}, quieter than what's inside them. */
+[data-expression] .tok-meta {
+  color: var(--muted-foreground);
 }
 [data-expression] .tok-variableName {
   font-weight: 500;

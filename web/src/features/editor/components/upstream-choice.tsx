@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 
+import { ExpressionEditor } from "@/components/expression-editor";
 import { Hint } from "@/components/hint";
 import {
   checkSamples,
@@ -169,7 +170,7 @@ export function UpstreamChoice({
           </Field>
           <Field data-invalid={!!said.url}>
             <div className="flex items-center gap-1">
-              <FieldLabel htmlFor="new-http-upstream-url">URL</FieldLabel>
+              <FieldLabel id="new-http-upstream-url-label">URL</FieldLabel>
               <Hint about="URL">
                 Absolute, http or https. {"{{ }}"} holds JSONata over the run,
                 as <span className="font-mono">{"{{ input.user_id }}"}</span>:
@@ -195,15 +196,14 @@ export function UpstreamChoice({
                   ))}
                 </SelectContent>
               </Select>
-              <Input
+              <ExpressionEditor
                 id="new-http-upstream-url"
-                className="font-mono"
-                autoComplete="off"
-                spellCheck={false}
+                labelledBy="new-http-upstream-url-label"
+                template
                 placeholder="https://api.example.com/v1/users/{{ input.user_id }}"
-                aria-invalid={!!said.url}
+                invalid={!!said.url}
                 value={choice.url}
-                onChange={(e) => onChange({ ...choice, url: e.target.value })}
+                onChange={(url) => onChange({ ...choice, url })}
               />
             </div>
             {said.url && <FieldError>{said.url}</FieldError>}

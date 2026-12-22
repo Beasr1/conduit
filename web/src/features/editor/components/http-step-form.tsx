@@ -30,6 +30,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ExpressionEditor } from "@/components/expression-editor";
+import { useFields } from "@/features/editor/components/mapping-field";
 import { Marked } from "@/features/editor/components/problem-mark";
 import { StepBody } from "@/features/editor/components/step-body";
 import { updateNode } from "@/features/editor/edits";
@@ -48,6 +50,7 @@ import {
   atStep,
   useProblems,
 } from "@/features/editor/hooks/use-problems";
+import { usePreview } from "@/features/editor/hooks/use-preview";
 import type { Place } from "@/features/editor/problems";
 import { useEditor, useEditorStore } from "@/features/editor/store";
 
@@ -56,12 +59,19 @@ import { useEditor, useEditorStore } from "@/features/editor/store";
 // canvas follows. The body isn't this form's: StepBody edits it, beside the
 // data it reads, so each field is edited in one place. Its parts are a tab
 // each (plan 13), the open one the editor's, so the problem list can open
-// a field's; each stays mounted, so what's typed survives a switch.
+// a field's; each stays mounted, so what's typed survives a switch. Its
+// templates, the URL and each header's and parameter's value, complete
+// what the body reads: the run, or an upstream's parameters.
 export function HttpStepForm({ index }: { index: number }) {
   const editor = useEditorStore();
   const edit = useEditor((s) => s.edit);
   const tab = useEditor((s) => s.requestTab);
   const setTab = useEditor((s) => s.setRequestTab);
+  const uses = useEditor((s) => s.draft.nodes[index]?.uses !== undefined);
+  const preview = usePreview({ step: index }).data?.preview;
+  const fields = useFields(
+    preview && (uses ? (preview.parameters ?? {}) : preview.reads),
+  );
   const [defaultValues] = useState(() =>
     toRequestValues(editor.getState().draft.nodes[index]?.request),
   );
@@ -139,7 +149,7 @@ export function HttpStepForm({ index }: { index: number }) {
       <TabsContent value="url" keepMounted>
         <Field data-invalid={said.url.length > 0}>
           <div className="flex items-center gap-1">
-            <FieldLabel htmlFor="step-url">URL</FieldLabel>
+            <FieldLabel id="step-url-label">URL</FieldLabel>
             <Hint about="URL">
               Absolute, http or https. {"{{ }}"} holds JSONata, in the path and
               query only.
@@ -172,14 +182,21 @@ export function HttpStepForm({ index }: { index: number }) {
                 </Select>
               )}
             />
-            <Input
-              id="step-url"
-              className="font-mono"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://api.example.com/v1/users"
-              aria-invalid={found.url.length > 0}
-              {...form.register("url")}
+            <Controller
+              control={form.control}
+              name="url"
+              render={({ field }) => (
+                <ExpressionEditor
+                  id="step-url"
+                  labelledBy="step-url-label"
+                  template
+                  placeholder="https://api.example.com/v1/users"
+                  invalid={found.url.length > 0}
+                  value={field.value}
+                  onChange={field.onChange}
+                  fields={fields}
+                />
+              )}
             />
           </div>
           <FieldError errors={said.url} />
@@ -192,6 +209,7 @@ export function HttpStepForm({ index }: { index: number }) {
           name="headers"
           noun="Header"
           legend="Headers"
+          complete={fields}
         />
       </TabsContent>
       <TabsContent value="query" keepMounted>
@@ -201,6 +219,7 @@ export function HttpStepForm({ index }: { index: number }) {
           name="query"
           noun="Parameter"
           legend="Query"
+          complete={fields}
         />
       </TabsContent>
       <TabsContent value="body" keepMounted className="flex flex-col gap-5">
@@ -275,18 +294,21 @@ export function HttpStepForm({ index }: { index: number }) {
 // it, not its place, so removing one leaves the others' text alone. The
 // server names a header or parameter by its name, so its problems go under
 // the first row with that name, and under the legend when no row has it.
+// A value is a template, completing what complete gives.
 function Rows({
   form,
   index,
   name,
   noun,
   legend,
+  complete,
 }: {
   form: UseFormReturn<RequestValues>;
   index: number;
   name: "headers" | "query";
   noun: string;
   legend: string;
+  complete: ReturnType<typeof useFields>;
 }) {
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -328,17 +350,21 @@ function Rows({
                 aria-invalid={badName}
                 {...form.register(`${name}.${i}.name`)}
               />
-              <Input
-                id={`step-${name}-${i}-value`}
-                aria-label={`${noun} ${i + 1} value`}
-                placeholder="Value"
-                className="font-mono"
-                autoComplete="off"
-                spellCheck={false}
-                aria-invalid={mine.some(
-                  (f) => f.code !== "invalid_header_name",
+              <Controller
+                control={form.control}
+                name={`${name}.${i}.value`}
+                render={({ field }) => (
+                  <ExpressionEditor
+                    id={`step-${name}-${i}-value`}
+                    label={`${noun} ${i + 1} value`}
+                    template
+                    placeholder="Value"
+                    invalid={mine.some((f) => f.code !== "invalid_header_name")}
+                    value={field.value}
+                    onChange={field.onChange}
+                    fields={complete}
+                  />
                 )}
-                {...form.register(`${name}.${i}.value`)}
               />
               <Button
                 type="button"

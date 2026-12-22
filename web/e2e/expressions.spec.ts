@@ -1,0 +1,137 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { signIn, step } from "./editor";
+import { stack } from "./stack";
+
+// Plan 10's fields, in a browser, as typed: an upstream's URL completes
+// its parameters inside its {{ }}, and an expression the fields of what it
+// reads and the constants; a syntax error is marked where it is, and says what's wrong. The
+// upstream's page comes first, as the editor asks before leaving a draft.
+test("jsonata fields: completed and marked as they're typed", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  const tag = Date.now().toString(36);
+  const auth = { Authorization: `Bearer ${stack.token}` };
+  const greeting = `greeting_${tag}`;
+  const constant = await page.request.post("/api/v1/constants", {
+    headers: auth,
+    data: { name: greeting, value: "Hello" },
+  });
+  expect(constant.status()).toBe(201);
+  const up = await page.request.post("/api/v1/upstreams", {
+    headers: auth,
+    data: {
+      name: `Users ${tag}`,
+      definition: {
+        parameters: [{ name: "user_id", sample: "7" }],
+        request: {
+          method: "GET",
+          url: `${stack.upstream}/users/{{ user_id }}`,
+        },
+        sample: {
+          body: { id: "7", name: "User 7", email: "user7@example.com" },
+        },
+      },
+    },
+  });
+  expect(up.status()).toBe(201);
+  const upstream = ((await up.json()) as { upstream: { id: string } }).upstream
+    .id;
+  const made = await page.request.post("/api/v1/workflows", {
+    headers: auth,
+    data: {
+      slug: `greet-${tag}`,
+      name: `Greet ${tag}`,
+      definition: {
+        nodes: [
+          {
+            id: "user",
+            kind: "http",
+            uses: { upstream, version: 1 },
+            with: { user_id: "input.user_id" },
+          },
+          { id: "greet", kind: "transform", expr: '"Hello"' },
+        ],
+        edges: [{ from: "user", to: "greet" }],
+        sample_input: { user_id: "7" },
+        response: { answers: [{ status: 200, lines: [{ from: "greet" }] }] },
+      },
+    },
+  });
+  expect(made.status()).toBe(201);
+  const { workflow } = (await made.json()) as { workflow: { id: string } };
+  await signIn(page);
+
+  // On the upstream's page, its URL offers the parameters inside {{ }},
+  // and typing { twice makes the braces.
+  await page.goto(`/upstreams/${upstream}`);
+  const url = page.getByRole("textbox", { name: "URL", exact: true });
+  await expect(url).toHaveText(`${stack.upstream}/users/{{ user_id }}`);
+  await url.click();
+  await url.press("End");
+  await url.pressSequentially("?q={{ us");
+  await page.getByRole("option", { name: "user_id", exact: true }).click();
+  await expect(url).toHaveText(
+    `${stack.upstream}/users/{{ user_id }}?q={{ user_id}}`,
+  );
+
+  // A header's value is a template too: an empty {{ }} is marked.
+  await page.getByRole("tab", { name: "Headers" }).click();
+  await page.getByRole("button", { name: "Add header" }).click();
+  await page.getByLabel("Header 1 name", { exact: true }).fill("Authorization");
+  await page
+    .getByRole("textbox", { name: "Header 1 value", exact: true })
+    .fill("Bearer {{ }}");
+  await expectMark(page, "Nothing's between these braces.");
+
+  // A transform's expression offers the fields of the step it reads.
+  await page.goto(`/workflows/${workflow.id}`);
+  await page.getByRole("button", { name: "Fit View" }).click();
+  await step(page, "greet").getByText("greet", { exact: true }).click();
+  const expression = page
+    .getByRole("complementary", { name: "Transform step" })
+    .getByLabel("Expression", { exact: true });
+  await expression.fill("");
+  await expression.pressSequentially("nodes.user.body.");
+  await expect(
+    page.getByRole("option", { name: "email", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("option", { name: "name", exact: true }).click();
+  await expect(expression).toHaveText("nodes.user.body.name");
+
+  // After $const., the constants.
+  await expression.press("End");
+  await expression.pressSequentially(" & $const.");
+  await page.getByRole("option", { name: greeting, exact: true }).click();
+  await expect(expression).toHaveText(
+    `nodes.user.body.name & $const.${greeting}`,
+  );
+
+  // What doesn't fit is marked where it is, and says so.
+  await expression.press("End");
+  await expression.pressSequentially(" )");
+  await expectMark(page, '")" doesn\'t fit here.');
+
+  expect(errors).toEqual([]);
+});
+
+// expectMark waits for a syntax error's mark, and hovers it for what it
+// says. The server's check coming back marks the field invalid, which can
+// put a tooltip away as it opens, so the mouse comes again until it shows.
+async function expectMark(page: Page, message: string) {
+  const mark = page.locator(".cm-lintRange-error").last();
+  await expect(mark).toBeVisible();
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await mark.hover();
+    await expect(page.locator(".cm-tooltip-lint")).toHaveText(message, {
+      timeout: 1000,
+    });
+  }).toPass();
+}

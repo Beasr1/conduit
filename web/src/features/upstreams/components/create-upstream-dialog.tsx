@@ -4,6 +4,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 
+import { ExpressionEditor } from "@/components/expression-editor";
 import { Button } from "@/components/ui/button";
 import {
   checkSamples,
@@ -171,7 +172,7 @@ export function CreateUpstreamDialog() {
               <FieldError errors={[errors.name]} />
             </Field>
             <Field data-invalid={!!errors.url}>
-              <FieldLabel htmlFor="upstream-url">URL</FieldLabel>
+              <FieldLabel id="upstream-url-label">URL</FieldLabel>
               <div className="flex gap-2">
                 <Controller
                   control={form.control}
@@ -194,14 +195,20 @@ export function CreateUpstreamDialog() {
                     </Select>
                   )}
                 />
-                <Input
-                  id="upstream-url"
-                  className="font-mono"
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="https://api.example.com/v1/users/{{ user_id }}"
-                  aria-invalid={!!errors.url}
-                  {...form.register("url")}
+                <Controller
+                  control={form.control}
+                  name="url"
+                  render={({ field }) => (
+                    <ExpressionEditor
+                      id="upstream-url"
+                      labelledBy="upstream-url-label"
+                      template
+                      placeholder="https://api.example.com/v1/users/{{ user_id }}"
+                      invalid={!!errors.url}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
                 />
               </div>
               <FieldError errors={[errors.url, errors.method]} />

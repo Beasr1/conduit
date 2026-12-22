@@ -7,6 +7,7 @@ import { UpstreamList } from "@/features/upstreams/components/upstream-list";
 import type { components } from "@/gen/schema";
 import { renderAt } from "@/test/render";
 import { server } from "@/test/server";
+import { typeText } from "@/test/expression";
 
 type Upstream = components["schemas"]["Upstream"];
 type UpstreamVersion = components["schemas"]["UpstreamVersion"];
@@ -91,9 +92,10 @@ test("New upstream makes one from a name and its call, and opens it", async () =
   fireEvent.change(await screen.findByLabelText("Name"), {
     target: { value: "Users API" },
   });
-  fireEvent.change(screen.getByLabelText("URL"), {
-    target: { value: "https://users.example.com/v1/users/{{ user_id }}" },
-  });
+  typeText(
+    screen.getByLabelText("URL"),
+    "https://users.example.com/v1/users/{{ user_id }}",
+  );
   fireEvent.click(screen.getByRole("button", { name: "Make" }));
   await waitFor(() =>
     expect(router.state.location.pathname).toBe("/upstreams/u-1"),
@@ -127,9 +129,7 @@ test("New upstream says when the name is taken", async () => {
   fireEvent.change(await screen.findByLabelText("Name"), {
     target: { value: "Users API" },
   });
-  fireEvent.change(screen.getByLabelText("URL"), {
-    target: { value: "https://users.example.com/v1/users" },
-  });
+  typeText(screen.getByLabelText("URL"), "https://users.example.com/v1/users");
   fireEvent.click(screen.getByRole("button", { name: "Make" }));
   expect(
     await screen.findByText("An upstream already has that name."),
@@ -160,9 +160,10 @@ test("New upstream makes one with its sample input and each response", async () 
   fireEvent.change(await screen.findByLabelText("Name"), {
     target: { value: "Users API" },
   });
-  fireEvent.change(screen.getByLabelText("URL"), {
-    target: { value: "https://users.example.com/v1/users/{{ user_id }}" },
-  });
+  typeText(
+    screen.getByLabelText("URL"),
+    "https://users.example.com/v1/users/{{ user_id }}",
+  );
   const input = screen.getByLabelText("Sample input");
   fireEvent.change(input, { target: { value: '{ "usr": "7" }' } });
   fireEvent.click(screen.getByRole("button", { name: "Add a response" }));

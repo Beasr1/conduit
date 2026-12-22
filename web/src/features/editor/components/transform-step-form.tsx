@@ -16,7 +16,7 @@ import {
 import {
   ExpressionEditor,
   type ExpressionHandle,
-} from "@/features/editor/components/expression-editor";
+} from "@/components/expression-editor";
 import { useFields } from "@/features/editor/components/mapping-field";
 import { Marked } from "@/features/editor/components/problem-mark";
 import { StepConnections } from "@/features/editor/components/step-connections";

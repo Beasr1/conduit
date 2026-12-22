@@ -452,9 +452,10 @@ test("Add HTTP step makes a new upstream from a call, each placeholder a paramet
   fireEvent.change(within(dialog).getByLabelText("Name"), {
     target: { value: "Users API" },
   });
-  fireEvent.change(within(dialog).getByLabelText("URL"), {
-    target: { value: "https://users.example.com/v1/users/{{ input.user_id }}" },
-  });
+  typeText(
+    within(dialog).getByLabelText("URL"),
+    "https://users.example.com/v1/users/{{ input.user_id }}",
+  );
   // Its samples: the parameter's, and a 409 besides its 2xx.
   fireEvent.change(within(dialog).getByLabelText("Sample input"), {
     target: { value: '{ "user_id": "7" }' },
@@ -541,9 +542,7 @@ test("New upstream says what's missing, and what the server refuses, under its f
   fireEvent.change(within(dialog).getByLabelText("Name"), {
     target: { value: "Users API" },
   });
-  fireEvent.change(within(dialog).getByLabelText("URL"), {
-    target: { value: "https://{{ input.host }}/v1" },
-  });
+  typeText(within(dialog).getByLabelText("URL"), "https://{{ input.host }}/v1");
   fireEvent.click(within(dialog).getByRole("button", { name: "Add" }));
   expect(
     await within(dialog).findByText("An upstream already has that name."),

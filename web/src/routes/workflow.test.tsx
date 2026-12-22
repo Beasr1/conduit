@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 
 import type { components } from "@/gen/schema";
 import { Component as WorkflowPage } from "@/routes/workflow";
-import { typeText } from "@/test/expression";
+import { typeText, valueOf } from "@/test/expression";
 import { specExample, workflowRevision } from "@/test/fixtures";
 import { shimReactFlow } from "@/test/react-flow";
 import { renderAt } from "@/test/render";
@@ -169,8 +169,7 @@ test("a save names the revision it builds on, and the editor stays as it was", a
   );
   // Still on crm, with what was typed.
   const panel = screen.getByRole("complementary", { name: "HTTP step" });
-  expect(within(panel).getByRole("textbox", { name: "URL" })).toHaveProperty(
-    "value",
+  expect(valueOf(within(panel).getByRole("textbox", { name: "URL" }))).toBe(
     "https://crm.example.com/v2/contacts",
   );
 
@@ -242,8 +241,7 @@ test("after a newer revision is saved elsewhere, nothing is saved over it", asyn
       true,
     );
   fireEvent.keyDown(window, { key: "s", ctrlKey: true });
-  expect(screen.getByRole("textbox", { name: "URL" })).toHaveProperty(
-    "value",
+  expect(valueOf(screen.getByRole("textbox", { name: "URL" }))).toBe(
     "https://crm.example.com/v2/contacts",
   );
   expect(server.saves.map((s) => s.ifMatch)).toEqual(['"1"']);
@@ -538,7 +536,7 @@ test("Archive leaves it open, read-only, until Restore", async () => {
   await pick("crm");
   const panel = await screen.findByRole("complementary", { name: "HTTP step" });
   const url = await within(panel).findByRole("textbox", { name: "URL" });
-  expect(url.matches(":disabled")).toBe(true);
+  expect(url.getAttribute("contenteditable")).toBe("false");
   expect(
     within(panel).getByRole("textbox", { name: "Id" }).matches(":disabled"),
   ).toBe(true);

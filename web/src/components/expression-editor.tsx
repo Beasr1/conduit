@@ -6,14 +6,14 @@ import {
 } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { bracketMatching, syntaxHighlighting } from "@codemirror/language";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
 import {
   EditorView,
   keymap,
   placeholder as placeholderText,
 } from "@codemirror/view";
 import { classHighlighter } from "@lezer/highlight";
-import { jsonata } from "codemirror-lang-jsonata";
+import { jsonata, jsonataTemplate } from "codemirror-lang-jsonata";
 import {
   type Ref,
   useEffect,
@@ -24,6 +24,47 @@ import {
 
 import { useReadOnly } from "@/components/read-only";
 import { cspNonce } from "@/lib/csp";
+
+// oneLine keeps a template on one line, as an input is: a newline that
+// would go in is taken out again, in the same transaction, and Enter
+// submits the form it's in.
+const oneLine = [
+  EditorState.transactionFilter.of((tr) => {
+    if (!tr.docChanged || tr.newDoc.lines === 1) return tr;
+    const text = tr.newDoc.toString();
+    const breaks = [];
+    for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1))
+      breaks.push({ from: i, to: i + 1 });
+    return [tr, { changes: breaks, sequential: true }];
+  }),
+  Prec.high(
+    keymap.of([
+      {
+        key: "Enter",
+        run: (view) => {
+          view.dom.closest("form")?.requestSubmit();
+          return true;
+        },
+      },
+    ]),
+  ),
+];
+
+// What labels the content and says whether it's valid, which change as a
+// row moves up a list or a check comes back.
+const attributesOf = (a: {
+  id: string;
+  label?: string;
+  labelledBy?: string;
+  invalid: boolean;
+}) =>
+  EditorView.contentAttributes.of({
+    id: a.id,
+    ...(a.label
+      ? { "aria-label": a.label }
+      : { "aria-labelledby": a.labelledBy ?? "" }),
+    "aria-invalid": String(a.invalid),
+  });
 
 export interface ExpressionHandle {
   // insert puts text where the cursor is, or at the end before the field
@@ -44,12 +85,16 @@ interface Latest {
 // typed. Tab leaves it, as from any field; Mod-] and Mod-[ indent. Its
 // content carries id, for the problem list to focus, and is labelled by
 // the element labelledBy names, or by label where none shows. Compact, it
-// starts one line high. Read-only when what's open is archived.
+// starts one line high. A template is text with JSONata in {{ }}, as a
+// URL or a header value is, on one line as an input is: a newline typed or
+// pasted is dropped, and Enter submits its form. Read-only when what's
+// open is archived.
 export function ExpressionEditor({
   id,
   labelledBy,
   label,
   compact = false,
+  template = false,
   variables = ["const"],
   value,
   onChange,
@@ -63,6 +108,7 @@ export function ExpressionEditor({
   labelledBy?: string;
   label?: string;
   compact?: boolean;
+  template?: boolean;
   // Variables offered beside the functions, without their $.
   variables?: readonly string[];
   value: string;
@@ -80,13 +126,12 @@ export function ExpressionEditor({
   const readOnly = useReadOnly();
   const [mount] = useState(() => ({
     doc: value,
-    id,
-    labelledBy,
-    label,
+    attributes: attributesOf({ id, label, labelledBy, invalid }),
+    template,
     variables,
     placeholder,
     editable: new Compartment(),
-    invalid: new Compartment(),
+    labelled: new Compartment(),
   }));
 
   useEffect(() => {
@@ -99,10 +144,11 @@ export function ExpressionEditor({
       state: EditorState.create({
         doc: mount.doc,
         extensions: [
-          jsonata({
+          (mount.template ? jsonataTemplate : jsonata)({
             fields: (path) => latest.current.fields?.(path),
             variables: mount.variables,
           }),
+          ...(mount.template ? oneLine : []),
           syntaxHighlighting(classHighlighter),
           history(),
           closeBrackets(),
@@ -117,13 +163,10 @@ export function ExpressionEditor({
           EditorView.lineWrapping,
           ...(mount.placeholder ? [placeholderText(mount.placeholder)] : []),
           EditorView.contentAttributes.of({
-            id: mount.id,
-            ...(mount.label
-              ? { "aria-label": mount.label }
-              : { "aria-labelledby": mount.labelledBy ?? "" }),
             spellcheck: "false",
+            ...(mount.template && { "aria-multiline": "false" }),
           }),
-          mount.invalid.of([]),
+          mount.labelled.of(mount.attributes),
           mount.editable.of([]),
           ...(cspNonce ? [EditorView.cspNonce.of(cspNonce)] : []),
           EditorView.updateListener.of((u) => {
@@ -156,11 +199,11 @@ export function ExpressionEditor({
 
   useEffect(() => {
     view.current?.dispatch({
-      effects: mount.invalid.reconfigure(
-        EditorView.contentAttributes.of({ "aria-invalid": String(invalid) }),
+      effects: mount.labelled.reconfigure(
+        attributesOf({ id, label, labelledBy, invalid }),
       ),
     });
-  }, [mount, invalid]);
+  }, [mount, id, label, labelledBy, invalid]);
 
   // A value set from outside, rather than typed, replaces the text.
   useEffect(() => {
@@ -196,7 +239,8 @@ export function ExpressionEditor({
       ref={host}
       data-expression
       data-invalid={invalid || undefined}
-      className={`${compact ? "min-h-9" : "min-h-24"} w-full rounded-lg border border-input bg-transparent font-mono text-sm text-foreground transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 dark:bg-input/30`}
+      data-template={template || undefined}
+      className={`${template ? "min-w-0" : compact ? "min-h-9" : "min-h-24"} w-full rounded-lg border border-input bg-transparent font-mono text-sm text-foreground transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 dark:bg-input/30`}
     />
   );
 }
