@@ -87,8 +87,8 @@ interface Latest {
 // the element labelledBy names, or by label where none shows. Compact, it
 // starts one line high. A template is text with JSONata in {{ }}, as a
 // URL or a header value is, on one line as an input is: a newline typed or
-// pasted is dropped, and Enter submits its form. Read-only when what's
-// open is archived.
+// pasted is dropped, Enter submits its form, and a long one scrolls rather
+// than wrapping. Read-only when what's open is archived.
 export function ExpressionEditor({
   id,
   labelledBy,
@@ -160,7 +160,7 @@ export function ExpressionEditor({
             ...historyKeymap,
             ...completionKeymap,
           ]),
-          EditorView.lineWrapping,
+          ...(mount.template ? [] : [EditorView.lineWrapping]),
           ...(mount.placeholder ? [placeholderText(mount.placeholder)] : []),
           EditorView.contentAttributes.of({
             spellcheck: "false",

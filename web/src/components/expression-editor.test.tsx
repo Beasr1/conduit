@@ -64,10 +64,20 @@ test("Enter in a template submits its form, as in an input", () => {
   expect(valueOf(field)).toBe("https://x/");
 });
 
-test("an expression keeps its lines", () => {
+// A long URL scrolls in its field, as in an input, rather than wrapping
+// onto a second line that splits a {{ and grows the field past the method
+// beside it.
+test("a template doesn't wrap", () => {
+  render(<Editor template initial="https://x/" />);
+  const field = screen.getByRole("textbox", { name: "Field" });
+  expect(field.classList.contains("cm-lineWrapping")).toBe(false);
+});
+
+test("an expression keeps its lines, and wraps them", () => {
   render(<Editor initial="a" />);
   const field = screen.getByRole("textbox", { name: "Field" });
   expect(field.getAttribute("aria-multiline")).toBe("true");
+  expect(field.classList.contains("cm-lineWrapping")).toBe(true);
   paste(field, "\n& b");
   expect(valueOf(field)).toBe("a\n& b");
 });

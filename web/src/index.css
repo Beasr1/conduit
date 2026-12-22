@@ -219,9 +219,11 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
   padding: 0.5rem 0.25rem;
 }
 /* A template is one line, as high as an input: its line and padding make
-   the 32px with the border. */
+   the 32px with the border. A long one scrolls with the cursor, as an
+   input does, with no scrollbar to take from those 32px. */
 [data-expression][data-template] .cm-scroller {
   line-height: 1.25rem;
+  scrollbar-width: none;
 }
 [data-expression][data-template] .cm-content {
   padding-block: 0.3125rem;
