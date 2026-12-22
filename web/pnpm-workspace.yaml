@@ -9,3 +9,9 @@ saveExact: true
 # the young version anyway, and an exact pin never has anything older that
 # fits. Setting it here makes it strict.
 minimumReleaseAge: 1440
+# style-mod, CodeMirror's style sheets, gives its <style> the page's CSP
+# nonce through .nonce, not setAttribute, which a second editor put back into
+# the markup after the browser hid it (plan 10). Drop it once style-mod does
+# the same; a new style-mod fails install until then.
+patchedDependencies:
+  style-mod@4.1.5: patches/style-mod@4.1.5.patch

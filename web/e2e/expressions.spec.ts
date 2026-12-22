@@ -179,6 +179,81 @@ test("jsonata fields: completed and marked as they're typed", async ({
   expect(errors).toEqual([]);
 });
 
+// Under the page's style policy, as nginx sends it with a nonce in the page:
+// CodeMirror's styles carry the nonce and apply, nothing is refused, and the
+// nonce shows in no attribute, where a selector could read it out, even once
+// a second editor has mounted. jsdom can't tell: it puts a .nonce set into
+// the attribute, which a browser doesn't.
+test("jsonata fields: styled under the page's nonce, which stays hidden", async ({
+  page,
+}) => {
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.fallback();
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: (await response.text()).replace("__CSP_NONCE__", nonce),
+      headers: {
+        ...response.headers(),
+        "content-security-policy": `style-src 'self' 'nonce-${nonce}'`,
+      },
+    });
+  });
+  await page.addInitScript(() => {
+    const refused: string[] = [];
+    Object.assign(window, { refused });
+    document.addEventListener("securitypolicyviolation", (e) =>
+      refused.push(e.violatedDirective),
+    );
+  });
+
+  const up = await page.request.post("/api/v1/upstreams", {
+    headers: { Authorization: `Bearer ${stack.token}` },
+    data: {
+      name: `Nonce ${Date.now().toString(36)}`,
+      definition: {
+        request: { method: "GET", url: `${stack.upstream}/users/7` },
+        sample: { body: { id: "7" } },
+      },
+    },
+  });
+  expect(up.status()).toBe(201);
+  const { upstream } = (await up.json()) as { upstream: { id: string } };
+  await signIn(page);
+  await page.goto(`/upstreams/${upstream.id}`);
+  await expect(
+    page.getByRole("textbox", { name: "URL", exact: true }),
+  ).toHaveText(`${stack.upstream}/users/7`);
+  await page.getByRole("tab", { name: "Headers" }).click();
+  await page.getByRole("button", { name: "Add header" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Header 1 value", exact: true }),
+  ).toBeVisible();
+
+  const seen = await page.evaluate((nonce) => {
+    const styles = [...document.querySelectorAll("style")];
+    return {
+      editors: document.querySelectorAll(".cm-editor").length > 1,
+      styled: getComputedStyle(document.querySelector(".cm-editor")!).display,
+      nonced: styles.filter((s) => s.nonce === nonce).length,
+      shown: [...document.querySelectorAll("[nonce]")]
+        .filter((e) => e.getAttribute("nonce") !== "")
+        .map((e) => e.tagName),
+      refused: (window as unknown as { refused: string[] }).refused,
+    };
+  }, nonce);
+  expect(seen).toEqual({
+    editors: true,
+    styled: "flex",
+    nonced: 1,
+    shown: [],
+    refused: [],
+  });
+});
+
 // expectMark waits for a syntax error's mark, and hovers it for what it
 // says. The server's check coming back marks the field invalid, which can
 // put a tooltip away as it opens, so the mouse comes again until it shows.

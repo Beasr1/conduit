@@ -162,6 +162,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  style-mod@4.1.5: adc38be80b89dddb9b51658202e91b78fc5aae4c969cbc9880e90fc8c0558fb1
+
 importers:
 
   .:
@@ -4044,7 +4047,7 @@ snapshots:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.14
-      style-mod: 4.1.5
+      style-mod: 4.1.5(patch_hash=adc38be80b89dddb9b51658202e91b78fc5aae4c969cbc9880e90fc8c0558fb1)
 
   '@codemirror/lint@6.9.8':
     dependencies:
@@ -4062,7 +4065,7 @@ snapshots:
     dependencies:
       '@codemirror/state': 6.7.6
       crelt: 1.0.7
-      style-mod: 4.1.5
+      style-mod: 4.1.5(patch_hash=adc38be80b89dddb9b51658202e91b78fc5aae4c969cbc9880e90fc8c0558fb1)
       w3c-keyname: 2.2.8
 
   '@csstools/color-helpers@6.1.2': {}
@@ -6556,7 +6559,7 @@ snapshots:
 
   strip-json-comments@5.1.0: {}
 
-  style-mod@4.1.5: {}
+  style-mod@4.1.5(patch_hash=adc38be80b89dddb9b51658202e91b78fc5aae4c969cbc9880e90fc8c0558fb1): {}
 
   supports-color@10.2.2: {}
 

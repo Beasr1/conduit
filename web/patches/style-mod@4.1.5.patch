@@ -1,0 +1,48 @@
+diff --git a/dist/style-mod.cjs b/dist/style-mod.cjs
+index 1eada38d6598bb759b9f6f90c9e6e5f0a8949f2e..a98facf74e15427ea9e5e7ef4bd9cf4e110c885a 100644
+--- a/dist/style-mod.cjs
++++ b/dist/style-mod.cjs
+@@ -116,7 +116,7 @@ var StyleSet = function StyleSet(root, nonce) {
+     adoptedSet.set(doc, this)
+   } else {
+     this.styleTag = doc.createElement("style")
+-    if (nonce) { this.styleTag.setAttribute("nonce", nonce) }
++    if (nonce) { this.styleTag.nonce = nonce }
+   }
+   this.modules = []
+   root[SET] = this
+@@ -163,8 +163,8 @@ StyleSet.prototype.mount = function mount (modules, root) {
+ };
+ 
+ StyleSet.prototype.setNonce = function setNonce (nonce) {
+-  if (this.styleTag && this.styleTag.getAttribute("nonce") != nonce)
+-    { this.styleTag.setAttribute("nonce", nonce) }
++  if (this.styleTag && this.styleTag.nonce != nonce)
++    { this.styleTag.nonce = nonce }
+ };
+ 
+ // Style::Object<union<Style,string>>
+diff --git a/src/style-mod.js b/src/style-mod.js
+index 6e94ce619fcf14114bd881aa2f08968a8f3287d7..85330bedb6ccaef5ffdd37f975c835fd168a6ec5 100644
+--- a/src/style-mod.js
++++ b/src/style-mod.js
+@@ -123,7 +123,7 @@ class StyleSet {
+       adoptedSet.set(doc, this)
+     } else {
+       this.styleTag = doc.createElement("style")
+-      if (nonce) this.styleTag.setAttribute("nonce", nonce)
++      if (nonce) this.styleTag.nonce = nonce
+     }
+     this.modules = []
+     root[SET] = this
+@@ -170,8 +170,8 @@ class StyleSet {
+   }
+ 
+   setNonce(nonce) {
+-    if (this.styleTag && this.styleTag.getAttribute("nonce") != nonce)
+-      this.styleTag.setAttribute("nonce", nonce)
++    if (this.styleTag && this.styleTag.nonce != nonce)
++      this.styleTag.nonce = nonce
+   }
+ }
+ 

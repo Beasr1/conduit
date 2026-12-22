@@ -343,8 +343,12 @@ the API is `/api` on the page's own origin.
   tokens are `classHighlighter`'s classes, styled in `index.css`;
   CodeMirror's own `<style>` carries the page's CSP nonce (`lib/csp.ts`),
   which nginx puts in each page in a `<meta>`'s `nonce` attribute, hidden
-  from the page's markup, so read through `.nonce`. It sets its own text colour, as a field group turns its
-  text red when invalid and a div, unlike a textarea, inherits it.
+  from the page's markup, so read through `.nonce`. An element given a
+  nonce from script takes it through `.nonce` too: `setAttribute` on one
+  already in the page puts it back in the markup, which is why style-mod
+  is patched (`web/patches/`). The editor sets its own text colour, as a field
+  group turns its text red when invalid and a div, unlike a textarea,
+  inherits it.
 - A browser test's `getByLabel` matches a field's ⓘ hint too ("About
   Name"), so it takes `{ exact: true }`; Testing Library's
   `getByLabelText` is exact already.

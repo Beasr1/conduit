@@ -264,6 +264,11 @@ CI (`.github/workflows/ci.yml`) runs `just setup` and `just check`, and
   workspace of its own and installs a second CodeMirror, and every editor
   then fails with "multiple instances of @codemirror/state". `rm -rf` its
   `node_modules` and install in `web/` again to undo that.
+- style-mod, CodeMirror's style sheets, is patched (`web/patches/`) to
+  give its `<style>` the page's nonce through `.nonce`, so the nonce never
+  shows in the markup (plan 10). A CodeMirror update that brings another
+  style-mod fails `pnpm install` until the patch is dropped, if style-mod
+  now does the same, or made again with `pnpm patch`.
 - A script's click reaches a disabled button, which a person's doesn't, so
   jsdom can't show a disabled control stays shut; `just e2e` can.
 - The page's CSP (nginx) refuses inline styles and eval, and jsdom has no

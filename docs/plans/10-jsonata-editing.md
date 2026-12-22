@@ -285,7 +285,11 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
   expression language in the browser.
 - **The nonce moved** into the `<meta>`'s `nonce` attribute, which the
   browser hides from the page's markup (open questions);
-  `web/src/lib/csp.test.ts` failed on it first.
+  `web/src/lib/csp.test.ts` failed on it first. CodeMirror's `<style>`
+  still showed it, so style-mod is patched to set `.nonce`; a browser
+  test serves the built page under a `style-src` with a nonce, as nginx
+  does, and failed on that first: the nonce styles every editor, nothing
+  is refused, and no attribute shows it.
 
 ## Done means
 
@@ -313,18 +317,21 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
   that would give the nonce away again. Plain HTML wants one of `name`,
   `http-equiv`, `charset` or `itemprop` on a `<meta>` [12], so a validator
   flags it; no browser minds. Found writing the learning chapter.
-- Still in the markup, found moving it: CodeMirror's own `<style>`.
-  style-mod 4.1.5 sets its `nonce` before inserting it, which hides it,
-  then again as each further editor mounts (`setNonce`), comparing with
-  `getAttribute("nonce")`, which the hiding emptied; an attribute set on
-  an element already in the page isn't hidden. Measured in Chromium 156.
-  Setting and comparing `.nonce` instead would fix it, in style-mod: its
-  setter "does not update the corresponding content attribute" [13], and
-  a `<style>` given only `.nonce` passed the policy with no attribute at
-  all, measured. A patch here or a report there is open. Low risk
-  meanwhile: `img-src`, `font-src` and
-  `style-src` are `'self'`, so CSS that matched on it couldn't fetch from
-  anywhere else to tell.
+- Answered 2026-12-22, patched: CodeMirror's own `<style>` was still in
+  the markup with the nonce. style-mod 4.1.5 set its `nonce` before
+  inserting it, which hid it, then again as each further editor mounted
+  (`setNonce`), comparing with `getAttribute("nonce")`, which the hiding
+  emptied; an attribute set on an element already in the page isn't
+  hidden. Measured in Chromium 156. `web/patches/style-mod@4.1.5.patch`
+  sets and compares `.nonce` instead, whose setter "does not update the
+  corresponding content attribute" [13]; a `<style>` given only `.nonce`
+  passed the policy with no attribute at all. pnpm applies it as it
+  installs, the web image too, and refuses to install once style-mod is
+  another version ("The following patches were not used", measured), so
+  it's looked at again then. Reporting it to style-mod is still to do.
+  The risk was low before it: `img-src`, `font-src` and `style-src` are
+  `'self'`, so CSS that matched on it couldn't fetch from anywhere else to
+  tell.
 - Checked then too, and fine: a page with a validator can come back as a
   304 whose fresh nonce doesn't match the stored body's, as RFC 9111 has a
   304 update the stored headers [11], and that unstyled a test page in
