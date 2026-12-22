@@ -43,6 +43,7 @@ web/src/
   lib/                   api.ts, query-client.ts, query-keys.ts, problems.ts
   gen/                   generated from schema/, never edited
   components/ui/         shadcn components (our code, edit freely)
+  themes/                sage.css, orchid.css, cobalt.css: one is imported (plan 11)
   components/            app-wide composites
   features/<feature>/    components/, hooks/, store.ts, pure *.ts
   routes/<segment>.tsx   pages, loaded lazily; thin, they compose features
@@ -197,6 +198,11 @@ the API is `/api` on the page's own origin.
   Enforce it with `@shadcn/lint`. Its token rules are off in
   `components/ui`, which the shadcn CLI writes.
 - Dark mode follows the system (`prefers-color-scheme`); there's no toggle.
+- A theme is a file in `src/themes/` setting the same roles, colours light
+  and dark, fonts and radius; one `@import` in `index.css` picks it, as
+  Tailwind 4 keeps its config in CSS (plan 11). A new role goes in every
+  theme, light and dark, measured against the floor (design.md): text
+  4.5:1 on the page and on a card, a line you need to see 3:1.
 - The page's CSP refuses inline styles and eval. Base UI's own `<style>`
   elements are off (`CSPProvider disableStyleElements` in `main.tsx`), so a
   rule one of its parts needs goes in `index.css`; zod runs `jitless`.

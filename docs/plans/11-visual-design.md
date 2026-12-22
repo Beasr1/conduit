@@ -1,9 +1,11 @@
 # 11 — Visual design
 
-Status: brief taken 2026-10-28. The pass itself starts once 04 is done,
-before 05 and 10, so page mode and the expression editor are built in the
-new look. Written before its milestone starts because the brief already
-decides what the editor shows and says.
+Status: brief taken 2026-10-28; style tiles made and picked 2026-12-22,
+Sage first, and tokens begun. The pass was to start once 04 was done,
+before 05 and 10, so page mode and the expression editor would be built in
+the new look; 10 was built first, so its fields take the new tokens with
+everything else. Written before its milestone starts because the brief
+already decides what the editor shows and says.
 
 ## Goal
 
@@ -62,7 +64,7 @@ My reading, for the style tiles to confirm or overturn:
 - Cute touches in two places at most, chosen from the style tiles.
   Candidates: the empty workflow list, and the first run that succeeds.
 
-## Palettes to try (2026-11-01, your note; not picked yet)
+## Palettes to try (2026-11-01, your note; picked below)
 
 Three combinations you saw, for the style tiles to try:
 - Black, cobalt blue and acid lime.
@@ -78,14 +80,54 @@ Mine, for the tiles to settle, not to rule any out:
 - The third is the calmest, nearest "calm and precise".
 - Each has to meet the floor's contrast in both modes (design.md).
 
+## Picked (2026-12-22)
+
+Sage first, then Orchid and Cobalt level. And all three stay, switchable
+from config, so each can be tried on the real app:
+
+- **A theme is one file** in `web/src/themes/`: `sage.css`, `orchid.css`,
+  `cobalt.css`. Each sets the same roles, the shadcn names the components
+  already use (`--background`, `--card`, `--primary`, `--muted-foreground`,
+  `--destructive`, `--input`, `--ring` and the rest), its colours light and
+  dark, its fonts (`--font-ui`, `--font-display`, `--font-code`), its
+  `--radius`, and three code colours for expressions.
+- **The switch is one line**, `@import "./themes/sage.css"` in
+  `web/src/index.css`. Tailwind 4 has no `tailwind.config.js`: theme
+  values are CSS variables in `@theme`, which is what makes the utilities
+  [1], and "JavaScript config files are still supported for backward
+  compatibility, but they are no longer detected automatically in v4"
+  [2]. So that line is the config, and a build carries only its theme's
+  fonts.
+- **Why roles, not colours**: nothing in the app names a colour (one
+  `bg-black` backdrop aside), so a theme changes every screen without a
+  component changing.
+- **Each theme's pairs measured** against the floor, light and dark: text
+  4.5:1 on the page and on a card, an input's edge and the focus ring
+  3:1. All pass; the closest is a code string at 4.65:1.
+- **The canvas follows the theme**: React Flow's own greys are mapped to
+  the roles, its lines and points at the input's 3:1, where its `#b1b1b7`
+  on white was 2.1:1.
+- My push: three themes kept means every new role is set six times and
+  measured six times, against "few of everything" (design.md). Keep them
+  while you try them in the app; once one is chosen, delete the others
+  and their fonts.
+
 ## Steps
 
-- [ ] Style tiles: two or three directions as rendered pages (colours,
+- [x] Style tiles: two or three directions as rendered pages (colours,
       type, a step on the canvas, the detail panel, the workflow list),
       light and dark, as PNGs, the palettes above among them. You pick.
+      Made 2026-12-22: `docs/plans/11-style-tiles.html`, one direction per
+      palette, A · Cobalt, B · Orchid and C · Sage, each a frame at 1440 px
+      in light and in dark, showing a run on the canvas. Every frame
+      measures its contrast pairs against the floor and all pass; the
+      lowest is a connection at 3.3:1 against 3:1. Picked: Sage first.
 - [ ] Tokens in `web/src/index.css`: colours, a type scale, radii,
       spacing, focus. Fonts are bundled, since the CSP only allows fonts
       from our own origin (`font-src 'self'`).
+      So far (2026-12-22): colours, fonts, radius and the focus ring, as a
+      theme file each (Picked, above). Still to do: a type scale and
+      spacing.
 - [ ] The canvas: steps, edges, handles of at least 24 px, selection,
       problems, run status.
 - [ ] The detail panel, the workflow list, sign-in, errors and empty
@@ -98,3 +140,10 @@ Mine, for the tiles to settle, not to rule any out:
 ## Open questions
 
 1. **Where do the cute touches go?** Decided from the style tiles.
+
+## Sources
+
+Read 2026-12-22 ✓.
+
+1. https://tailwindcss.com/docs/theme
+2. https://tailwindcss.com/docs/upgrade-guide#using-a-javascript-config-file

@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conduit style tiles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Plan 11's style tiles. The page around them is plain and follows the
+   viewer's theme; each frame carries its own direction and mode, light or
+   dark, whatever the viewer's is, so both can be judged side by side. */
+:root {
+  --page: #f5f5f4;
+  --page-ink: #1c1c1a;
+  --page-quiet: #5c5c57;
+  --page-line: #dedcd7;
+  --page-card: #ffffff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #161615;
+    --page-ink: #ebeae6;
+    --page-quiet: #a3a29c;
+    --page-line: #2e2e2b;
+    --page-card: #1e1e1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #161615;
+  --page-ink: #ebeae6;
+  --page-quiet: #a3a29c;
+  --page-line: #2e2e2b;
+  --page-card: #1e1e1c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--page-ink);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 56px;
+}
+.intro { display: grid; gap: 12px; max-width: 70ch; }
+.intro h1 { margin: 0; font-size: 28px; line-height: 1.2; text-wrap: balance; }
+.intro p { margin: 0; color: var(--page-quiet); }
+.intro nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 4px; }
+.intro a, .direction a { color: inherit; }
+.direction { display: grid; gap: 20px; scroll-margin-top: 16px; }
+.direction > header { display: grid; gap: 10px; max-width: 80ch; }
+.direction h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.direction h2 small { font-weight: 400; color: var(--page-quiet); font-size: 15px; }
+.direction ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.mode-label { margin: 0 0 8px; font-size: 13px; color: var(--page-quiet); letter-spacing: 0.04em; text-transform: uppercase; }
+/* A frame is a picture of a screen at 1440 px: on a narrow screen it
+   scrolls in its own box, as a diagram does. */
+.frame-scroll { overflow-x: auto; border: 1px solid var(--page-line); border-radius: 6px; }
+
+/* ---------- The frame: one direction in one mode ---------- */
+.frame {
+  width: 1440px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.frame code, .frame .code { font-family: var(--font-code); font-size: 12px; }
+
+/* ---------- Directions: tokens ---------- */
+/* A · Cobalt. Cobalt is what you can act on, and the selected step; lime is
+   only the path a run took, as a fill under dark ink, never as text. */
+.frame.a {
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-code: "IBM Plex Mono", ui-monospace, monospace;
+  --display-weight: 600;
+  --r-card: 3px; --r-control: 3px; --r-chip: 2px;
+}
+.frame.a.light {
+  --ground: #f3f5f9; --surface: #ffffff; --sunken: #edf0f6;
+  --ink: #0e1322; --quiet: #4a5268; --line: #d8dde7; --wire: #7d869c; --dot: #c9d0dd;
+  --act: #1242c4; --act-ink: #ffffff; --act-soft: #e5ebfb;
+  --path: #4f7a00; --path-soft: #d9f78a; --path-ink: #0e1322;
+  --fail: #c0261d; --fail-soft: #fdeceb;
+  --t-key: #1242c4; --t-str: #4f7a00; --t-const: #8a3ab8; --t-brace: #7d869c;
+}
+.frame.a.dark {
+  --ground: #0b0e16; --surface: #131826; --sunken: #0f1420;
+  --ink: #e8ecf5; --quiet: #9aa3b8; --line: #252c3d; --wire: #6b748c; --dot: #1f2535;
+  --act: #7894ff; --act-ink: #0b0e16; --act-soft: #1b2650;
+  --path: #b9ea3a; --path-soft: #b9ea3a; --path-ink: #0b0e16;
+  --fail: #ff7a6e; --fail-soft: #33171a;
+  --t-key: #8fa6ff; --t-str: #b9ea3a; --t-const: #d59cf5; --t-brace: #6b748c;
+}
+
+/* B · Orchid. Each colour means one thing: violet, what you act on;
+   orchid, the path data took; orange, what needs you. */
+.frame.b {
+  --font-ui: "Figtree", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, monospace;
+  --display-weight: 650;
+  --r-card: 12px; --r-control: 8px; --r-chip: 999px;
+}
+.frame.b.light {
+  --ground: #f5f2f7; --surface: #ffffff; --sunken: #f2edf5;
+  --ink: #1e1726; --quiet: #5d5468; --line: #e4dde9; --wire: #8a8096; --dot: #ddd3e4;
+  --act: #5a2bc8; --act-ink: #ffffff; --act-soft: #eee8fc;
+  --path: #a8338f; --path-soft: #f9e3f3; --path-ink: #6e1c5c;
+  --fail: #b8430a; --fail-soft: #fdeadb;
+  --t-key: #5a2bc8; --t-str: #a8338f; --t-const: #b8430a; --t-brace: #8a8096;
+}
+.frame.b.dark {
+  --ground: #141119; --surface: #1d1924; --sunken: #18141e;
+  --ink: #efe9f5; --quiet: #a99fb5; --line: #2f2838; --wire: #74697f; --dot: #2a2432;
+  --act: #a98cff; --act-ink: #141119; --act-soft: #2b2348;
+  --path: #e586d6; --path-soft: #3b1d37; --path-ink: #f3b8ea;
+  --fail: #ff9d5c; --fail-soft: #3a2415;
+  --t-key: #b9a1ff; --t-str: #e586d6; --t-const: #ffb37f; --t-brace: #74697f;
+}
+
+/* C · Sage. Sage is the room, beige the paper the data is on; the ink does
+   the acting, and burgundy appears only where something needs you. */
+.frame.c {
+  --font-ui: "Hanken Grotesk", system-ui, sans-serif;
+  --font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --font-code: "DM Mono", ui-monospace, monospace;
+  --display-weight: 650;
+  --r-card: 6px; --r-control: 5px; --r-chip: 3px;
+}
+.frame.c.light {
+  --ground: #e8ece6; --surface: #fbf8f1; --sunken: #f1ede3;
+  --ink: #1d2420; --quiet: #535e57; --line: #d5d8ce; --wire: #737d75; --dot: #cfd5cc;
+  --act: #26302a; --act-ink: #fbf8f1; --act-soft: #e2e6dd;
+  --path: #3f7350; --path-soft: #dbe9de; --path-ink: #234a31;
+  --fail: #8c1c3a; --fail-soft: #f4e0e5;
+  --t-key: #3f5a8c; --t-str: #3f7350; --t-const: #8c1c3a; --t-brace: #7f8981;
+}
+.frame.c.dark {
+  --ground: #131715; --surface: #1d1f1b; --sunken: #181a17;
+  --ink: #ece8dd; --quiet: #a4aa9f; --line: #2d312c; --wire: #6f786f; --dot: #232823;
+  --act: #e6e0d0; --act-ink: #1d1f1b; --act-soft: #2b302b;
+  --path: #8fc29c; --path-soft: #1f3025; --path-ink: #b7dcbf;
+  --fail: #e88aa1; --fail-soft: #3a1d25;
+  --t-key: #9db4e0; --t-str: #8fc29c; --t-const: #e88aa1; --t-brace: #6f786f;
+}
+
+/* ---------- Pieces of the app ---------- */
+.appbar {
+  display: flex; align-items: center; gap: 28px;
+  height: 52px; padding: 0 24px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16px; letter-spacing: -0.01em; }
+.appbar nav { display: flex; gap: 20px; color: var(--quiet); }
+.appbar nav .here { color: var(--ink); font-weight: 500; }
+.appbar .end { margin-left: auto; color: var(--quiet); }
+
+.body { padding: 20px 24px 24px; display: grid; gap: 16px; }
+.wf-head { display: flex; align-items: flex-end; gap: 16px; }
+.wf-head h3 {
+  margin: 0; font-family: var(--font-display); font-weight: var(--display-weight);
+  font-size: 22px; line-height: 28px; letter-spacing: -0.015em;
+}
+.wf-head p { margin: 2px 0 0; color: var(--quiet); }
+.wf-head .actions { margin-left: auto; display: flex; gap: 8px; }
+
+.btn {
+  font: inherit; font-weight: 500; height: 32px; padding: 0 12px;
+  border-radius: var(--r-control); border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn.primary { background: var(--act); border-color: var(--act); color: var(--act-ink); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--quiet); }
+.btn[disabled] { color: var(--quiet); opacity: 0.55; }
+.btn .count {
+  font-family: var(--font-code); font-size: 11px; padding: 0 5px; border-radius: var(--r-chip);
+  background: var(--fail-soft); color: var(--fail);
+}
+
+.work { display: grid; gap: 16px; }
+
+/* The canvas excerpt: steps placed as React Flow places them, connections
+   drawn by the script between their points. */
+.canvas {
+  position: relative; height: 352px;
+  border: 1px solid var(--line); border-radius: var(--r-card);
+  background-color: var(--ground);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  overflow: hidden;
+}
+.toolbar { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; z-index: 2; }
+.toolbar .btn { height: 28px; padding: 0 10px; font-size: 12px; }
+.canvas svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wires path { fill: none; stroke: var(--wire); stroke-width: 1.25; }
+.wires path.taken { stroke: var(--path); stroke-width: 2.25; }
+.wires path.failed { stroke: var(--fail); stroke-width: 2.25; stroke-dasharray: 5 4; }
+
+.step {
+  position: absolute; width: 200px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+  display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr 24px;
+}
+.step.selected { outline: 2px solid var(--act); outline-offset: 2px; }
+.step.response { border-style: dashed; grid-template-columns: auto 1fr; }
+.step-main { padding: 8px 10px; display: grid; align-content: center; gap: 3px; min-width: 0; }
+.step-name { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame.b .step-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+.step-calls { color: var(--quiet); font-size: 11.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step-calls .method { font-family: var(--font-code); font-size: 10.5px; font-weight: 500; color: var(--ink); }
+.step-time { font-family: var(--font-code); font-size: 10.5px; color: var(--quiet); }
+.kind {
+  width: 18px; height: 18px; flex: none; display: grid; place-items: center;
+  border-radius: var(--r-chip); border: 1px solid var(--line); color: var(--quiet);
+}
+.frame.b .kind { border: 0; background: var(--sunken); border-radius: 6px; width: 20px; height: 20px; }
+.kind svg { width: 12px; height: 12px; }
+svg.i { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.outs { display: flex; flex-direction: column; border-left: 1px solid var(--line); font-family: var(--font-code); font-size: 11px; }
+.response .outs { border-left: 0; border-right: 1px dashed var(--line); }
+.out { position: relative; flex: 1; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.out:last-child { border-bottom: 0; }
+.out.add { color: var(--quiet); }
+.out svg { width: 11px; height: 11px; }
+.out.taken { background: var(--path-soft); color: var(--path-ink); font-weight: 500; }
+.unhandled {
+  grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 5px;
+  padding: 0 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--quiet); white-space: nowrap;
+}
+.response .unhandled { border-top-style: dashed; }
+.unhandled .code { font-size: 11px; color: var(--ink); }
+.unhandled.taken { background: var(--fail-soft); color: var(--fail); font-weight: 500; }
+.unhandled.taken .code { color: var(--fail); }
+.unhandled svg { width: 11px; height: 11px; }
+.step:not(.response) .unhandled { border-bottom-left-radius: var(--r-card); border-bottom-right-radius: var(--r-card); }
+
+/* A point a connection leaves from or comes into: drawn 8 px, with a 24 px
+   target around it (the floor). */
+.pt {
+  position: absolute; width: 24px; height: 24px; top: 50%; translate: 0 -50%;
+  display: grid; place-items: center;
+}
+.pt::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--wire); }
+.pt.right { right: -12px; }
+.pt.left { left: -12px; }
+.taken > .pt::after { border-color: var(--path); background: var(--path); }
+.unhandled.taken > .pt::after { border-color: var(--fail); background: var(--fail); }
+
+/* The panel excerpt: a selected HTTP step, its request open. */
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: 14px 16px 16px; display: grid; gap: 12px; align-content: start;
+}
+.panel-head { display: flex; align-items: center; gap: 8px; }
+.panel-head h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.panel-head .x { margin-left: auto; color: var(--quiet); }
+.panel-head .x svg { width: 14px; height: 14px; }
+.field { display: grid; grid-template-columns: 84px 1fr; gap: 4px 10px; align-items: center; }
+.field > label { color: var(--quiet); font-size: 12px; }
+.input {
+  height: 30px; border: 1px solid var(--line); border-radius: var(--r-control);
+  background: var(--surface); padding: 0 9px; display: flex; align-items: center; min-width: 0;
+  white-space: nowrap; overflow: hidden;
+}
+.input.code { font-size: 12px; }
+.input b { font-weight: 500; }
+.input.read { background: var(--sunken); }
+.input.focus { border-color: var(--act); box-shadow: 0 0 0 2px var(--act-soft); }
+.hint { grid-column: 2; color: var(--quiet); font-size: 11.5px; }
+.field.stack { grid-template-columns: 1fr; }
+.field.stack .hint { grid-column: 1; }
+.uses { display: flex; align-items: center; gap: 8px; }
+.uses a { margin-left: auto; color: var(--act); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; font-weight: 500; }
+.uses a svg { width: 12px; height: 12px; }
+.frame.c .uses a { text-decoration: underline; text-underline-offset: 3px; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.tab { padding: 6px 9px; color: var(--quiet); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tab.here { color: var(--ink); border-bottom-color: var(--act); font-weight: 500; }
+.tab .code { font-size: 11.5px; }
+.tok-brace { color: var(--t-brace); }
+.tok-key { color: var(--t-key); }
+.tok-str { color: var(--t-str); }
+.tok-const { color: var(--t-const); }
+.tree {
+  background: var(--sunken); border-radius: var(--r-control); padding: 8px 10px;
+  font-family: var(--font-code); font-size: 11.5px; line-height: 18px; color: var(--quiet);
+}
+.tree b { font-weight: 500; color: var(--ink); }
+.tree .in1 { padding-left: 14px; }
+.masked { color: var(--ink); }
+
+/* The list excerpt. */
+.below { display: grid; grid-template-columns: 440px 1fr; gap: 16px; align-items: start; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.below > .panel { grid-row: 1 / span 2; }
+.list-head { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.list-head h4 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16px; }
+.list-head .seg { display: flex; gap: 2px; padding: 2px; background: var(--sunken); border-radius: var(--r-control); font-size: 12px; }
+.list-head .seg span { padding: 3px 10px; border-radius: var(--r-control); color: var(--quiet); }
+.list-head .seg .here { background: var(--surface); color: var(--ink); font-weight: 500; }
+.list-head .btn { margin-left: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; color: var(--quiet); font-size: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+td { padding: 9px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.name { font-weight: 500; }
+td .chip { font-family: var(--font-code); font-size: 11px; padding: 1px 6px; border-radius: var(--r-chip); background: var(--fail-soft); color: var(--fail); }
+td .served { display: inline-flex; align-items: center; gap: 5px; }
+td .served i { width: 7px; height: 7px; border-radius: 50%; background: var(--path); }
+td.none { color: var(--quiet); }
+
+/* Colour and type, with the contrast each pair measures. */
+.spec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px 16px; display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 28px; align-items: start; }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sw { display: grid; gap: 4px; font-size: 11px; color: var(--quiet); }
+.sw i { height: 34px; border-radius: var(--r-control); border: 1px solid var(--line); }
+.sw b { color: var(--ink); font-weight: 500; font-size: 11.5px; }
+.sw .code { font-size: 10.5px; }
+.ratios { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 12px; font-size: 11.5px; }
+.ratios span:nth-child(3n+2) { font-family: var(--font-code); font-size: 11px; text-align: right; }
+.ratios span:nth-child(3n) { color: var(--quiet); font-size: 11px; }
+.ratios .low { color: var(--fail); font-weight: 600; }
+.type { display: grid; gap: 6px; }
+.type .t1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 22px; line-height: 28px; letter-spacing: -0.015em; }
+.type .t2 { font-size: 14px; line-height: 20px; }
+.type .t3 { font-size: 12px; color: var(--quiet); }
+.type .t4 { font-family: var(--font-code); font-size: 12px; }
+.type small { color: var(--quiet); font-family: var(--font-code); font-size: 10.5px; margin-left: 6px; font-weight: 400; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="intro">
+    <h1>Conduit style tiles</h1>
+    <p>Plan 11's first step. The brief: calm and precise, nothing loud, the emphasis on the canvas and the data. One direction for each palette you liked on 2026-11-01. Every frame shows the same pieces at 1440 px: a workflow's header, a run on the canvas, a selected step's panel, the workflow list, and the colours and type with the contrast they measure.</p>
+    <p>The run shown: the customer was found, orders listed, preferences timed out and were handled, and the profile answered 200. Pick one, or say which parts to take from which.</p>
+    <nav><a href="#cobalt">A · Cobalt</a><a href="#orchid">B · Orchid</a><a href="#sage">C · Sage</a></nav>
+  </section>
+
+  <section class="direction" id="cobalt">
+    <header>
+      <h2>A · Cobalt <small>black, cobalt blue and acid lime</small></h2>
+      <ul>
+        <li>Cobalt is everything you can act on, and the step that's selected: one colour for "you can do something here" on a canvas full of connections.</li>
+        <li>Lime is only the path a run took, as a fill under dark ink and as the connection's line. It never sets text, so it stays a signal rather than the hacker look the brief rules out; dark mode is blue-black, not black.</li>
+        <li>IBM Plex Sans with Plex Mono: a sans and a mono drawn as one family, so a URL sits on the same line as its label, and Plex Mono tells <code>0</code> from <code>O</code> and <code>1</code> from <code>l</code> in ids.</li>
+        <li>Square corners, 3 px, and no shadows: a precise instrument.</li>
+      </ul>
+    </header>
+    <div><p class="mode-label">Light</p><div class="frame-scroll"><div class="frame a light" data-frame="a-light"></div></div></div>
+    <div><p class="mode-label">Dark</p><div class="frame-scroll"><div class="frame a dark" data-frame="a-dark"></div></div></div>
+  </section>
+
+  <section class="direction" id="orchid">
+    <header>
+      <h2>B · Orchid <small>orchid pink, violet and orange</small></h2>
+      <ul>
+        <li>Each colour means one thing: violet is what you act on, orchid the path data took through the graph, orange whatever needs you, a failure or a problem. None of them fills a surface.</li>
+        <li>The friendliest canvas: step names in Bricolage Grotesque, rounder steps, and a lilac-grey ground; the panel stays compact and plain in Figtree, with JetBrains Mono for code.</li>
+        <li>The loudest palette, held down by using it only where it means something.</li>
+      </ul>
+    </header>
+    <div><p class="mode-label">Light</p><div class="frame-scroll"><div class="frame b light" data-frame="b-light"></div></div></div>
+    <div><p class="mode-label">Dark</p><div class="frame-scroll"><div class="frame b dark" data-frame="b-dark"></div></div></div>
+  </section>
+
+  <section class="direction" id="sage">
+    <header>
+      <h2>C · Sage <small>sage grey, beige and burgundy</small></h2>
+      <ul>
+        <li>The calmest, nearest "calm and precise". Sage grey is the room, the canvas and the page; beige is the paper the data sits on, the steps, the panel and the list.</li>
+        <li>The ink does the acting, buttons and selection, so nothing coloured competes with the graph. A run's path is a deeper sage.</li>
+        <li>Burgundy appears only where something needs you: a failure, a problem, a change to deal with. Kept that rare, it's the one thing that catches the eye.</li>
+        <li>Hanken Grotesk with DM Mono: plain and even, with a quieter code face.</li>
+      </ul>
+    </header>
+    <div><p class="mode-label">Light</p><div class="frame-scroll"><div class="frame c light" data-frame="c-light"></div></div></div>
+    <div><p class="mode-label">Dark</p><div class="frame-scroll"><div class="frame c dark" data-frame="c-dark"></div></div></div>
+  </section>
+</main>
+
+<template id="frame">
+  <div class="appbar">
+    <span class="wordmark">Conduit</span>
+    <nav><span class="here">Workflows</span><span>Upstreams</span><span>Constants</span></nav>
+    <span class="end">Sign out</span>
+  </div>
+  <div class="body">
+    <div class="wf-head">
+      <div>
+        <h3>Customer profile</h3>
+        <p>Revision 3 · revision 2 is served at <code>/serve/customer-profile</code></p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost">Archive</button>
+        <button class="btn" disabled>Save</button>
+        <button class="btn">Run</button>
+        <button class="btn primary">Publish</button>
+      </div>
+    </div>
+    <div class="work">
+      <div class="canvas">
+        <div class="toolbar">
+          <button class="btn">Add HTTP step</button>
+          <button class="btn">Add transform step</button>
+          <button class="btn">Runs</button>
+          <button class="btn">Tests</button>
+          <button class="btn">Changes <span class="count">3</span></button>
+        </div>
+        <svg class="wires" aria-hidden="true"></svg>
+
+        <div class="step selected" style="left:40px; top:150px; width:250px">
+          <div class="step-main">
+            <span class="step-name"><span class="kind"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span>Find the customer</span>
+            <span class="step-calls"><span class="method">GET</span> Find customer · v1</span>
+            <span class="step-time">212 ms</span>
+          </div>
+          <div class="outs">
+            <span class="out taken" data-pt="find-2xx">2xx <svg class="i" viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7"/></svg><span class="pt right"></span></span>
+            <span class="out" data-pt="find-404">404<span class="pt right"></span></span>
+            <span class="out add">+ Add</span>
+          </div>
+          <div class="unhandled"><span class="code">Unhandled</span> · fails the run<span class="pt right"></span></div>
+          <span class="pt left" data-pt="find-in"></span>
+        </div>
+
+        <div class="step" style="left:380px; top:60px; width:240px">
+          <div class="step-main">
+            <span class="step-name"><span class="kind"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span>List orders</span>
+            <span class="step-calls"><span class="method">GET</span> List orders · v1</span>
+            <span class="step-time">88 ms</span>
+          </div>
+          <div class="outs">
+            <span class="out taken" data-pt="list-2xx">2xx <svg class="i" viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7"/></svg><span class="pt right"></span></span>
+            <span class="out add">+ Add</span>
+          </div>
+          <div class="unhandled"><span class="code">Unhandled</span> · fails the run<span class="pt right"></span></div>
+          <span class="pt left" data-pt="list-in"></span>
+        </div>
+
+        <div class="step" style="left:380px; top:246px; width:240px">
+          <div class="step-main">
+            <span class="step-name"><span class="kind"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span>Get preferences</span>
+            <span class="step-calls"><span class="method">GET</span> Get preferences · v1</span>
+            <span class="step-time">2.00 s</span>
+          </div>
+          <div class="outs">
+            <span class="out" data-pt="prefs-2xx">2xx<span class="pt right"></span></span>
+            <span class="out add">+ Add</span>
+          </div>
+          <div class="unhandled taken" data-pt="prefs-unh"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span class="code">Unhandled</span> · timed out<span class="pt right"></span></div>
+          <span class="pt left" data-pt="prefs-in"></span>
+        </div>
+
+        <div class="step" style="left:720px; top:44px; width:300px">
+          <div class="step-main">
+            <span class="step-name"><span class="kind"><svg class="i" viewBox="0 0 16 16"><path d="M5.5 2.5c-2 0-2 2-2 3.5S2 8 2 8s1.5 0 1.5 2-0 3.5 2 3.5M10.5 2.5c2 0 2 2 2 3.5S14 8 14 8s-1.5 0-1.5 2 0 3.5-2 3.5"/></svg></span>Build the profile</span>
+            <span class="step-calls">Transform · 2 cases</span>
+            <span class="step-time">1 ms</span>
+          </div>
+          <div class="outs">
+            <span class="out" data-pt="build-vip">VIP · 202<span class="pt right"></span></span>
+            <span class="out taken" data-pt="build-std">Standard · 200 <svg class="i" viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7"/></svg><span class="pt right"></span></span>
+            <span class="out add">+ Case</span>
+          </div>
+          <div class="unhandled"><span class="code">Unhandled</span> · fails the run<span class="pt right"></span></div>
+          <span class="pt left" data-pt="build-in"></span>
+        </div>
+
+        <div class="step response" style="left:1080px; top:150px; width:210px">
+          <div class="outs">
+            <span class="out taken" data-pt="resp-200"><span class="pt left"></span>200 <svg class="i" viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7"/></svg></span>
+            <span class="out" data-pt="resp-202"><span class="pt left"></span>202</span>
+            <span class="out" data-pt="resp-404"><span class="pt left"></span>404</span>
+          </div>
+          <div class="step-main">
+            <span class="step-name"><span class="kind"><svg class="i" viewBox="0 0 16 16"><path d="M13 3v4a3 3 0 0 1-3 3H3M6 7l-3 3 3 3"/></svg></span>Response</span>
+            <span class="step-calls">also 4xx · 5xx</span>
+          </div>
+          <div class="unhandled"><span class="code">Unhandled</span> · problem details</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="below">
+      <div class="panel">
+        <div class="panel-head">
+          <span class="kind"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg></span>
+          <h4>HTTP step</h4>
+          <span class="x"><svg class="i" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+        </div>
+        <div class="field">
+          <label>Name</label><span class="input focus"><span>Find the customer</span></span>
+          <span class="hint">Expressions read it as <code>nodes.customer</code></span>
+        </div>
+        <div class="field">
+          <label>Upstream</label>
+          <span class="uses">Find customer · v1 <a>Open <svg class="i" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5"/></svg></a></span>
+        </div>
+        <div class="tabs"><span class="tab here">Request</span><span class="tab">When it answers <span class="code">2xx</span></span><span class="tab"><span class="code">404</span></span><span class="tab">Unhandled</span></div>
+        <div class="field">
+          <label class="code">user_id</label>
+          <span class="input code"><span><span class="tok-key">input</span>.<span class="tok-key">user_id</span></span></span>
+        </div>
+        <div class="field stack">
+          <label>URL</label>
+          <span class="input code read"><span><b>GET</b>&nbsp; https://api.example.com/users/<span class="tok-brace">{{</span> user_id <span class="tok-brace">}}</span></span></span>
+        </div>
+        <div class="field stack">
+          <label>Header · Authorization</label>
+          <span class="input code read"><span>Bearer <span class="tok-brace">{{</span> <span class="tok-const">$const</span>.crm_token <span class="tok-brace">}}</span></span></span>
+        </div>
+        <div class="tree">
+          <div><b>input</b> <span>· sample</span></div>
+          <div class="in1">user_id <span class="tok-str">"7"</span></div>
+          <div class="in1">national_id <span class="masked">"***********67-1"</span></div>
+          <div class="in1">slow_prefs <span class="tok-key">true</span></div>
+        </div>
+      </div>
+
+      <div class="list">
+        <div class="list-head">
+          <h4>Workflows</h4>
+          <span class="seg"><span class="here">In use</span><span>Archived</span></span>
+          <button class="btn primary">New workflow</button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Slug</th><th>Revision</th><th>Published</th><th>Changes</th><th>Created</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Customer profile</td><td><code>customer-profile</code></td><td>3</td><td><span class="served"><i></i>2</span></td><td><span class="chip">3</span></td><td>22 Dec 2026, 09:14</td></tr>
+            <tr><td class="name">Find customer</td><td><code>find-customer</code></td><td>1</td><td><span class="served"><i></i>1</span></td><td class="none">—</td><td>21 Dec 2026, 17:02</td></tr>
+            <tr><td class="name">Order digest</td><td><code>order-digest</code></td><td>2</td><td class="none">—</td><td><span class="chip">1</span></td><td>18 Dec 2026, 11:40</td></tr>
+            <tr><td class="name">Lead router</td><td><code>lead-router</code></td><td>5</td><td><span class="served"><i></i>4</span></td><td class="none">—</td><td>9 Dec 2026, 16:25</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    <div class="spec">
+        <div class="swatches">
+          <span class="sw"><i style="background:var(--ground)"></i><b>Ground</b><span class="code" data-hex="--ground"></span></span>
+          <span class="sw"><i style="background:var(--surface)"></i><b>Surface</b><span class="code" data-hex="--surface"></span></span>
+          <span class="sw"><i style="background:var(--ink)"></i><b>Ink</b><span class="code" data-hex="--ink"></span></span>
+          <span class="sw"><i style="background:var(--act)"></i><b>Act</b><span class="code" data-hex="--act"></span></span>
+          <span class="sw"><i style="background:var(--path)"></i><b>Run path</b><span class="code" data-hex="--path"></span></span>
+          <span class="sw"><i style="background:var(--path-soft)"></i><b>Block taken</b><span class="code" data-hex="--path-soft"></span></span>
+          <span class="sw"><i style="background:var(--fail)"></i><b>Needs you</b><span class="code" data-hex="--fail"></span></span>
+          <span class="sw"><i style="background:var(--quiet)"></i><b>Quiet</b><span class="code" data-hex="--quiet"></span></span>
+        </div>
+        <div class="ratios" data-ratios></div>
+        <div class="type">
+          <span class="t1">Customer profile<small>22/28</small></span>
+          <span class="t2">Runs after Find the customer, and reads its body.<small>14/20</small></span>
+          <span class="t3">Created 22 Dec 2026 · 3 changes<small>12/16</small></span>
+          <span class="t4">nodes.customer.body.email<small>12/18</small></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+// Each frame is the same template; the script places it, then draws the
+// connections between points and measures contrast from the frame's tokens.
+const wires = [
+  ["find-2xx", "list-in", "taken"],
+  ["find-2xx", "prefs-in", "taken"],
+  ["find-404", "resp-404", ""],
+  ["list-2xx", "build-in", "taken"],
+  ["prefs-2xx", "build-in", ""],
+  ["prefs-unh", "build-in", "failed"],
+  ["build-vip", "resp-202", ""],
+  ["build-std", "resp-200", "taken"],
+];
+// Pairs the floor asks for: text 4.5:1, a line or mark you need to see 3:1.
+const pairs = [
+  ["Ink on surface", "--ink", "--surface", 4.5],
+  ["Quiet on ground", "--quiet", "--ground", 4.5],
+  ["Button text on act", "--act-ink", "--act", 4.5],
+  ["Act as a link", "--act", "--surface", 4.5],
+  ["Taken block text", "--path-ink", "--path-soft", 4.5],
+  ["Needs you, text", "--fail", "--fail-soft", 4.5],
+  ["Run path on ground", "--path", "--ground", 3],
+  ["Connection on ground", "--wire", "--ground", 3],
+];
+
+function hex(frame, name) {
+  return getComputedStyle(frame).getPropertyValue(name).trim();
+}
+function luminance(h) {
+  const n = parseInt(h.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function ratio(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+function point(canvas, name) {
+  const el = canvas.querySelector(`[data-pt="${name}"]`);
+  const pt = el.classList.contains("pt") ? el : el.querySelector(":scope > .pt");
+  const r = pt.getBoundingClientRect();
+  const c = canvas.getBoundingClientRect();
+  return [r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top];
+}
+function draw(frame) {
+  const canvas = frame.querySelector(".canvas");
+  const svg = canvas.querySelector("svg.wires");
+  svg.innerHTML = "";
+  for (const [from, to, kind] of wires) {
+    const [x1, y1] = point(canvas, from);
+    const [x2, y2] = point(canvas, to);
+    const d = Math.max(40, (x2 - x1) / 2);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M${x1},${y1} C${x1 + d},${y1} ${x2 - d},${y2} ${x2},${y2}`);
+    if (kind) path.setAttribute("class", kind);
+    svg.append(path);
+  }
+}
+function measure(frame) {
+  for (const el of frame.querySelectorAll("[data-hex]")) el.textContent = hex(frame, el.dataset.hex);
+  const box = frame.querySelector("[data-ratios]");
+  box.innerHTML = "";
+  for (const [label, fg, bg, need] of pairs) {
+    const r = ratio(hex(frame, fg), hex(frame, bg));
+    const cells = [label, `${r.toFixed(1)}:1`, `needs ${need}`];
+    cells.forEach((t, i) => {
+      const s = document.createElement("span");
+      s.textContent = t;
+      if (i === 1 && r < need) s.className = "low";
+      box.append(s);
+    });
+  }
+}
+
+const template = document.getElementById("frame");
+const frames = [...document.querySelectorAll(".frame")];
+for (const f of frames) f.append(template.content.cloneNode(true));
+for (const f of frames) measure(f);
+document.fonts.ready.then(() => frames.forEach(draw));
+frames.forEach(draw);
+</script>
+</body>
+</html>
