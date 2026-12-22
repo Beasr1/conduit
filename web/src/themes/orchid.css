@@ -1,0 +1,64 @@
+/* Orchid (plan 11): each colour means one thing. Violet is what you act
+   on, orange whatever needs you, and orchid is kept for the path a run
+   took. Figtree, Bricolage Grotesque for headings, JetBrains Mono for
+   code. */
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --font-ui: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-code: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius: 0.625rem;
+
+  --background: #f5f2f7;
+  --foreground: #1e1726;
+  --card: #ffffff;
+  --card-foreground: #1e1726;
+  --popover: #ffffff;
+  --popover-foreground: #1e1726;
+  --primary: #5a2bc8;
+  --primary-foreground: #ffffff;
+  --secondary: #f2edf5;
+  --secondary-foreground: #1e1726;
+  --muted: #f2edf5;
+  --muted-foreground: #5d5468;
+  --accent: #eee8fc;
+  --accent-foreground: #1e1726;
+  --destructive: #b8430a;
+  --border: #e4dde9;
+  --input: #8a8096;
+  --ring: #5a2bc8;
+
+  --code-name: #5a2bc8;
+  --code-variable: #a8338f;
+  --code-string: #2f6b62;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #141119;
+    --foreground: #efe9f5;
+    --card: #1d1924;
+    --card-foreground: #efe9f5;
+    --popover: #1d1924;
+    --popover-foreground: #efe9f5;
+    --primary: #a98cff;
+    --primary-foreground: #141119;
+    --secondary: #241f2c;
+    --secondary-foreground: #efe9f5;
+    --muted: #241f2c;
+    --muted-foreground: #a99fb5;
+    --accent: #2b2348;
+    --accent-foreground: #efe9f5;
+    --destructive: #ff9d5c;
+    --border: #2f2838;
+    --input: #74697f;
+    --ring: #a98cff;
+
+    --code-name: #b9a1ff;
+    --code-variable: #e586d6;
+    --code-string: #7cc7b9;
+  }
+}

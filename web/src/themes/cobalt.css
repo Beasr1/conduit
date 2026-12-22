@@ -1,0 +1,63 @@
+/* Cobalt (plan 11): cobalt is everything you can act on, and lime is kept
+   for the path a run took, never as text; dark mode is blue-black, not
+   black. IBM Plex Sans, with Plex Mono for code. */
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+:root {
+  --font-ui: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --font-code: "IBM Plex Mono", ui-monospace, monospace;
+  --radius: 0.25rem;
+
+  --background: #f3f5f9;
+  --foreground: #0e1322;
+  --card: #ffffff;
+  --card-foreground: #0e1322;
+  --popover: #ffffff;
+  --popover-foreground: #0e1322;
+  --primary: #1242c4;
+  --primary-foreground: #ffffff;
+  --secondary: #edf0f6;
+  --secondary-foreground: #0e1322;
+  --muted: #edf0f6;
+  --muted-foreground: #4a5268;
+  --accent: #e5ebfb;
+  --accent-foreground: #0e1322;
+  --destructive: #c0261d;
+  --border: #d8dde7;
+  --input: #7d869c;
+  --ring: #1242c4;
+
+  --code-name: #1242c4;
+  --code-variable: #8a3ab8;
+  --code-string: #4f7a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b0e16;
+    --foreground: #e8ecf5;
+    --card: #131826;
+    --card-foreground: #e8ecf5;
+    --popover: #131826;
+    --popover-foreground: #e8ecf5;
+    --primary: #7894ff;
+    --primary-foreground: #0b0e16;
+    --secondary: #1a2030;
+    --secondary-foreground: #e8ecf5;
+    --muted: #1a2030;
+    --muted-foreground: #9aa3b8;
+    --accent: #1b2650;
+    --accent-foreground: #e8ecf5;
+    --destructive: #ff7a6e;
+    --border: #252c3d;
+    --input: #6b748c;
+    --ring: #7894ff;
+
+    --code-name: #8fa6ff;
+    --code-variable: #d59cf5;
+    --code-string: #b9ea3a;
+  }
+}

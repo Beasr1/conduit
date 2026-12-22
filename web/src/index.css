@@ -4,27 +4,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+/* The theme (plan 11): sage, orchid or cobalt. Each sets the same roles,
+   its colours light and dark, its fonts and its radius, and nothing else,
+   so this line switches the whole app. */
+@import "./themes/sage.css";
 
 /* Dark mode follows the system, as Tailwind 4's own dark: variant does, so
    shadcn's class-based override (.dark on an ancestor) is left out. */
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-code);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -52,77 +43,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-  }
-}
-
 @layer base {
   /* Base UI's select hides its list's scrollbar while its scroll arrows
      show. It would add this rule as an inline <style>, which the page's CSP
@@ -132,6 +52,28 @@
   }
   .base-ui-disable-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /* The canvas in the theme's colours, rather than React Flow's own greys:
+     the page behind it, lines and points at the 3:1 of an input's edge,
+     which React Flow's #b1b1b7 on white isn't. */
+  .react-flow {
+    --xy-background-color: var(--background);
+    --xy-background-pattern-dots-color: var(--border);
+    --xy-edge-stroke: var(--input);
+    --xy-edge-stroke-selected: var(--ring);
+    --xy-connectionline-stroke: var(--ring);
+    --xy-edge-label-background-color: var(--background);
+    --xy-edge-label-color: var(--muted-foreground);
+    --xy-handle-background-color: var(--card);
+    --xy-handle-border-color: var(--input);
+    --xy-node-background-color: var(--card);
+    --xy-node-color: var(--card-foreground);
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-background-color-hover: var(--accent);
+    --xy-controls-button-color: var(--foreground);
+    --xy-controls-button-color-hover: var(--accent-foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-attribution-background-color: transparent;
   }
   /* A connection with problems takes the problem colour. Its label says
      "problem" too, since colour alone isn't a signal. */
@@ -200,9 +142,9 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
 /* The expression editor (plan 10): CodeMirror in a field that looks like
    the others, the field's own border and ring around it. Tokens are
    classHighlighter's classes, set here rather than in a theme CodeMirror
-   injects. Weight and the theme's own greys, which keep their contrast in
-   both modes, tell them apart until the design pass (plan 11) gives them
-   colours. Its completions and its errors' tooltips are popovers. */
+   injects, in the theme's code colours: a path's names, a $variable, a
+   string, each 4.5:1 on the page and on a card in both modes (plan 11).
+   Its completions and its errors' tooltips are popovers. */
 [data-expression] .cm-editor {
   min-height: inherit;
 }
@@ -234,8 +176,14 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
 [data-expression] .tok-keyword {
   font-weight: 600;
 }
+[data-expression] .tok-propertyName {
+  color: var(--code-name);
+}
+[data-expression] :is(.tok-variableName, .tok-variableName2) {
+  color: var(--code-variable);
+}
 [data-expression] :is(.tok-string, .tok-regexp) {
-  color: var(--muted-foreground);
+  color: var(--code-string);
 }
 [data-expression] .tok-comment {
   color: var(--muted-foreground);
@@ -244,9 +192,6 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
 /* A template's {{ }}, quieter than what's inside them. */
 [data-expression] .tok-meta {
   color: var(--muted-foreground);
-}
-[data-expression] .tok-variableName {
-  font-weight: 500;
 }
 [data-expression] .cm-tooltip {
   background: var(--popover);

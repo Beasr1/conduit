@@ -1,0 +1,63 @@
+/* Sage (plan 11): sage grey is the room, beige the paper the data sits on,
+   the ink does the acting, and burgundy appears only where something needs
+   you. Hanken Grotesk, with DM Mono for code. */
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource/dm-mono/400.css";
+@import "@fontsource/dm-mono/500.css";
+
+:root {
+  --font-ui: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: var(--font-ui);
+  --font-code: "DM Mono", ui-monospace, monospace;
+  --radius: 0.375rem;
+
+  --background: #e8ece6;
+  --foreground: #1d2420;
+  --card: #fbf8f1;
+  --card-foreground: #1d2420;
+  --popover: #fbf8f1;
+  --popover-foreground: #1d2420;
+  --primary: #26302a;
+  --primary-foreground: #fbf8f1;
+  --secondary: #f1ede3;
+  --secondary-foreground: #1d2420;
+  --muted: #f1ede3;
+  --muted-foreground: #535e57;
+  --accent: #e2e6dd;
+  --accent-foreground: #1d2420;
+  --destructive: #8c1c3a;
+  --border: #d5d8ce;
+  --input: #737d75;
+  --ring: #26302a;
+
+  --code-name: #3f5a8c;
+  --code-variable: #7d5512;
+  --code-string: #3f7350;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #131715;
+    --foreground: #ece8dd;
+    --card: #1d1f1b;
+    --card-foreground: #ece8dd;
+    --popover: #1d1f1b;
+    --popover-foreground: #ece8dd;
+    --primary: #e6e0d0;
+    --primary-foreground: #1d1f1b;
+    --secondary: #252823;
+    --secondary-foreground: #ece8dd;
+    --muted: #252823;
+    --muted-foreground: #a4aa9f;
+    --accent: #2b302b;
+    --accent-foreground: #ece8dd;
+    --destructive: #e88aa1;
+    --border: #2d312c;
+    --input: #6f786f;
+    --ring: #e6e0d0;
+
+    --code-name: #9db4e0;
+    --code-variable: #d9b36b;
+    --code-string: #8fc29c;
+  }
+}
