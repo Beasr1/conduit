@@ -338,11 +338,12 @@ the API is `/api` on the page's own origin.
   JSONata in `{{ }}`, a URL or a header's or query parameter's value, on
   one line as an input is: a newline is dropped as it goes in, Enter
   submits its form, and a long one scrolls with the cursor rather than
-  wrapping, which split a `{{` and grew the field. A template completes what the step's body reads, an
-  upstream's parameters on its page. Its tokens are
-  `classHighlighter`'s classes, styled in `index.css`; CodeMirror's own
-  `<style>` carries the page's CSP nonce (`lib/csp.ts`), which nginx puts
-  in each page. It sets its own text colour, as a field group turns its
+  wrapping, which split a `{{` and grew the field. A template completes
+  what the step's body reads, an upstream's parameters on its page. Its
+  tokens are `classHighlighter`'s classes, styled in `index.css`;
+  CodeMirror's own `<style>` carries the page's CSP nonce (`lib/csp.ts`),
+  which nginx puts in each page in a `<meta>`'s `nonce` attribute, hidden
+  from the page's markup, so read through `.nonce`. It sets its own text colour, as a field group turns its
   text red when invalid and a div, unlike a textarea, inherits it.
 - A browser test's `getByLabel` matches a field's ⓘ hint too ("About
   Name"), so it takes `{ exact: true }`; Testing Library's

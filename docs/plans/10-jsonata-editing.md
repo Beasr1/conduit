@@ -283,6 +283,9 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
   2026-11-03).
 - **The learning chapter**: the course's file 14, on editing an engine's
   expression language in the browser.
+- **The nonce moved** into the `<meta>`'s `nonce` attribute, which the
+  browser hides from the page's markup (open questions);
+  `web/src/lib/csp.test.ts` failed on it first.
 
 ## Done means
 
@@ -298,14 +301,30 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
 
 - What "formatted in your style" means: indentation, where lines break,
   spacing around operators.
-- Whether the page's nonce moves from `<meta name="csp-nonce">`'s
-  `content` to its `nonce` attribute, read through `.nonce`. Browsers hide
-  a `nonce` attribute, "an empty string will be returned" [10], so markup
-  can't read it out; a `content` attribute isn't hidden. Measured in
-  Chromium 156: `getAttribute("nonce")` gave `""`, `.nonce` and
-  `getAttribute("content")` the whole value. Low risk as it stands, since
-  only CSS the policy already admits could read it. Found writing the
-  learning chapter, 2026-12-22.
+- Answered 2026-12-22, moved: the page's nonce was in
+  `<meta name="csp-nonce">`'s `content`, which isn't hidden, and is now
+  in `<meta property="csp-nonce">`'s `nonce` attribute, read through
+  `.nonce`. Browsers hide a `nonce` attribute, "an empty string will be
+  returned" [10], so markup can't read it out. Measured in Chromium 156:
+  `getAttribute("nonce")` gave `""`, `.nonce` and
+  `getAttribute("content")` the whole value. `property`, as Vite's own
+  client reads it (`meta[property=csp-nonce]`, then `.nonce`), since a
+  `name` "then the content attribute must also be specified" [12], and
+  that would give the nonce away again. Plain HTML wants one of `name`,
+  `http-equiv`, `charset` or `itemprop` on a `<meta>` [12], so a validator
+  flags it; no browser minds. Found writing the learning chapter.
+- Still in the markup, found moving it: CodeMirror's own `<style>`.
+  style-mod 4.1.5 sets its `nonce` before inserting it, which hides it,
+  then again as each further editor mounts (`setNonce`), comparing with
+  `getAttribute("nonce")`, which the hiding emptied; an attribute set on
+  an element already in the page isn't hidden. Measured in Chromium 156.
+  Setting and comparing `.nonce` instead would fix it, in style-mod: its
+  setter "does not update the corresponding content attribute" [13], and
+  a `<style>` given only `.nonce` passed the policy with no attribute at
+  all, measured. A patch here or a report there is open. Low risk
+  meanwhile: `img-src`, `font-src` and
+  `style-src` are `'self'`, so CSS that matched on it couldn't fetch from
+  anywhere else to tell.
 - Checked then too, and fine: a page with a validator can come back as a
   304 whose fresh nonce doesn't match the stored body's, as RFC 9111 has a
   304 update the stored headers [11], and that unstyled a test page in
@@ -339,3 +358,5 @@ Read 2026-12-22 ✓.
 
 10. https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/nonce
 11. https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4
+12. https://html.spec.whatwg.org/multipage/semantics.html#the-meta-element
+13. https://html.spec.whatwg.org/multipage/urls-and-fetching.html#nonce-attributes
