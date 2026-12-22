@@ -10,6 +10,12 @@ const api = process.env.CONDUIT_API_ORIGIN ?? "http://127.0.0.1:8080";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    // A font is always a file of its own: the page's CSP takes fonts only
+    // from its origin (font-src 'self'), and refuses one inlined as a
+    // data: URI, which Vite does to any file under 4 KiB.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

@@ -179,11 +179,12 @@ test("jsonata fields: completed and marked as they're typed", async ({
   expect(errors).toEqual([]);
 });
 
-// Under the page's style policy, as nginx sends it with a nonce in the page:
-// CodeMirror's styles carry the nonce and apply, nothing is refused, and the
-// nonce shows in no attribute, where a selector could read it out, even once
-// a second editor has mounted. jsdom can't tell: it puts a .nonce set into
-// the attribute, which a browser doesn't.
+// Under the page's style and font policy, as nginx sends it with a nonce in
+// the page: CodeMirror's styles carry the nonce and apply, nothing is
+// refused, a font inlined as a data: URI included, and the nonce shows in no
+// attribute, where a selector could read it out, even once a second editor
+// has mounted. jsdom can't tell: it puts a .nonce set into the attribute,
+// which a browser doesn't.
 test("jsonata fields: styled under the page's nonce, which stays hidden", async ({
   page,
 }) => {
@@ -198,7 +199,7 @@ test("jsonata fields: styled under the page's nonce, which stays hidden", async 
       body: (await response.text()).replace("__CSP_NONCE__", nonce),
       headers: {
         ...response.headers(),
-        "content-security-policy": `style-src 'self' 'nonce-${nonce}'`,
+        "content-security-policy": `style-src 'self' 'nonce-${nonce}'; font-src 'self'`,
       },
     });
   });
