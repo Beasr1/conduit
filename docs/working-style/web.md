@@ -336,8 +336,9 @@ the API is `/api` on the page's own origin.
   `useFields` for a path's fields in what the expression reads
   (`fieldsAt`), and `$const`'s names. With `template`, it edits text with
   JSONata in `{{ }}`, a URL or a header's or query parameter's value, on
-  one line as an input is: a newline is dropped as it goes in, and Enter
-  submits its form. A template completes what the step's body reads, an
+  one line as an input is: a newline is dropped as it goes in, Enter
+  submits its form, and a long one scrolls with the cursor rather than
+  wrapping, which split a `{{` and grew the field. A template completes what the step's body reads, an
   upstream's parameters on its page. Its tokens are
   `classHighlighter`'s classes, styled in `index.css`; CodeMirror's own
   `<style>` carries the page's CSP nonce (`lib/csp.ts`), which nginx puts

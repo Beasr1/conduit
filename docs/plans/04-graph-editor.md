@@ -1550,7 +1550,8 @@ overruling:
 - Deliberate TODO for plan 10's JSONata editor. Since phase D, one field
   edits a request body, a transform's expression, a connection's condition
   and the output, so one TODO covers all four:
-  - `web/src/features/editor/components/mapping-field.tsx:96`
+  - `web/src/features/editor/components/mapping-field.tsx:96`, done on
+    2026-12-21: plan 10's step C put every one on CodeMirror.
 - Deliberate TODO for exact taken lines in a run (Phase C, decided while
   drafting, 2), done on 2026-11-01: the engine records them.
 

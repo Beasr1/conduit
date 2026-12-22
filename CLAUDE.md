@@ -29,7 +29,9 @@ input field, is kept as stars wherever a run keeps it, all of it or with
 its start, its end or both kept, and answered as it is. Plan 18 is built
 (2026-12-03): QA's tests sit beside each workflow, each an input and
 checks on the answer, run live on a revision as real runs and kept, and
-Publish needs the revision's last whole suite run passed.**
+Publish needs the revision's last whole suite run passed. Plan 10 is built
+(2026-12-22): every JSONata field, and every `{{ }}` template, is a code
+editor, highlighted, completed and marked where it's wrong as it's typed.**
 The web app signs in with a session cookie, which sign-out or 30 minutes
 unused ends, lists workflows and creates them, and edits, checks, saves
 and publishes one in graph mode, previewing what each step reads and sends
@@ -102,12 +104,16 @@ suite runs them one after another on the revision open, saving first,
 each as `/serve` would, calling the APIs for real, as a run of its own;
 each check says what it found, and the run opens on the canvas. A test
 changes without a revision, and Publish refuses a revision whose last
-whole suite run didn't pass every test as it stands now. What was built,
-and why, is in
+whole suite run didn't pass every test as it stands now. Every JSONata
+field, and the `{{ }}` in a URL, a header's or a query's value, is a
+CodeMirror editor on a language package of our own: it offers the fields
+of what the expression reads, `$const`'s names and the functions, and
+marks a syntax error where it is, splitting a template where the server
+does; Tab leaves it. What was built, and why, is in
 docs/plans/04-graph-editor.md, 12-strengthening.md, 13-minimal-editor.md,
 14-the-response-picks.md, 06-hardening.md, 07-tests-and-catalogue.md,
-15-archive.md, 16-changes.md, 17-masked-fields.md and
-18-workflow-tests.md; the bigger picture
+15-archive.md, 16-changes.md, 17-masked-fields.md,
+18-workflow-tests.md and 10-jsonata-editing.md; the bigger picture
 is docs/plans/README.md.
 
 ## Read before working

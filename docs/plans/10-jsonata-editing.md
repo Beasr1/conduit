@@ -1,6 +1,6 @@
 # 10. JSONata editing
 
-Proposed and answered 2026-12-19. The queue's item 6, and the roadmap's
+Proposed and answered 2026-12-19, **built** 2026-12-22. The queue's item 6, and the roadmap's
 plan 10: the expression fields become a code editor for JSONata,
 CodeMirror 6, in place of the textareas plan 04 left (its answer 3,
 2026-10-28).
@@ -119,7 +119,7 @@ the same way.
   the parameter mappings, the templates (JSONata inside `{{ }}` in
   text), and a test's JSONata check; the test helper; read-only when
   archived.
-- [ ] **D. The rest**: the browser tests, mutation checks, docs, the
+- [x] **D. The rest**: the browser tests, mutation checks, docs, the
   learning chapter, and a walk through nginx, light and dark, desktop and
   phone.
 
@@ -255,6 +255,35 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
   checks it, and caught it.
 - **Step C is built.**
 
+## Built (2026-12-22), step D
+
+- **The browser test covers the rest of Done means**: Tab leaves a
+  template and an expression, and puts nothing in either; Mod-] and Mod-[
+  indent; the cursor beside a bracket marks it and its pair; and a test's
+  JSONata check, once the test has run, offers the fields of the body that
+  came back (`web/e2e/expressions.spec.ts`).
+- **Mutation checks**, each caught by it: Tab bound to indenting
+  (`indentWithTab`), the bracket matching gone, and a check given no
+  fields to complete.
+- **Walked through nginx** in Chromium, light and dark, at 1440×900 and at
+  a phone's 390×844 with touch: CodeMirror's one `<style>` nonced, no CSP
+  violation, nothing in the console, the page no wider than the screen.
+  Completion offered `nodes.customer.body`'s fields and an upstream's
+  parameter inside `{{ }}`; a mark's message showed on hover, and on a tap
+  on the phone.
+- **Found in the walk, and fixed**: a long URL wrapped onto a second line,
+  which split a `{{` and grew the field past the method beside it. A
+  template now scrolls with the cursor, as an input does, with no
+  scrollbar in its 32px; an expression still wraps.
+- **Looked at, and left**: the completion list overlaps the panel's edge,
+  as a popover does, and stays inside the window, clamped at its edge, so
+  step C's note is no fault. On a phone, the open panel is still wider
+  than the screen (36px now) and Fit View leaves part of a wide graph off
+  the canvas: the editor at phone width, put off until plan 05 (README,
+  2026-11-03).
+- **The learning chapter**: the course's file 14, on editing an engine's
+  expression language in the browser.
+
 ## Done means
 
 - Every expression field highlights JSONata, matches brackets, and offers
@@ -269,8 +298,22 @@ In `~/code/extra/codemirror-lang-jsonata`, on top of the template's
 
 - What "formatted in your style" means: indentation, where lines break,
   spacing around operators.
-- Whether a JSONata check in the Tests panel completes the answer's
-  fields, from the last result, or only `status`, `headers`, `body`, `ms`.
+- Whether the page's nonce moves from `<meta name="csp-nonce">`'s
+  `content` to its `nonce` attribute, read through `.nonce`. Browsers hide
+  a `nonce` attribute, "an empty string will be returned" [10], so markup
+  can't read it out; a `content` attribute isn't hidden. Measured in
+  Chromium 156: `getAttribute("nonce")` gave `""`, `.nonce` and
+  `getAttribute("content")` the whole value. Low risk as it stands, since
+  only CSS the policy already admits could read it. Found writing the
+  learning chapter, 2026-12-22.
+- Checked then too, and fine: a page with a validator can come back as a
+  304 whose fresh nonce doesn't match the stored body's, as RFC 9111 has a
+  304 update the stored headers [11], and that unstyled a test page in
+  Chromium. Ours is sent `no-cache` with no `ETag` or `Last-Modified`, so
+  each visit is a 200 with its own nonce.
+- Answered in building C: a JSONata check in the Tests panel completes
+  `status`, `headers`, `body` and `ms`, and the last answer's headers and
+  body below them.
 
 ## Sources
 
@@ -291,3 +334,8 @@ Read 2026-12-21 ✓.
 
 8. https://lezer.codemirror.net/docs/guide/ (Grammar Nesting)
 9. https://codemirror.net/examples/mixed-language/
+
+Read 2026-12-22 ✓.
+
+10. https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/nonce
+11. https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4
