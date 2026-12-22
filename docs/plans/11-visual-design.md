@@ -130,6 +130,19 @@ from config, so each can be tried on the real app:
       spacing.
 - [ ] The canvas: steps, edges, handles of at least 24 px, selection,
       problems, run status.
+      So far (2026-12-22): a mark of its kind on each step (a call, a
+      workflow it uses, a transform, the response); while a run is shown,
+      the lines it took in the run path colour (a role of its own in each
+      theme, `--path`), a line that carried a failure from an Unhandled in
+      the failure colour, and the blocks it took filled, their marks and
+      words saying so too; points drawn 8 px and grabbed 24 px; the
+      picked step ringed in the focus colour; no shadows. Found through
+      nginx and fixed: Vite inlined a font under 4 KiB as a `data:` URI,
+      which `font-src 'self'` refuses, so `vite.config.ts` keeps fonts as
+      files, and the browser test serving the page under a policy now
+      holds `font-src 'self'` too. Still to do: step names, first on the
+      card, which need a field in the definition (What follows, above),
+      and the sizes, with the type scale.
 - [ ] The detail panel, the workflow list, sign-in, errors and empty
       states.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
