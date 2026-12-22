@@ -4,9 +4,11 @@ import { signIn, step } from "./editor";
 import { stack } from "./stack";
 
 // Plan 10's fields, in a browser, as typed: an upstream's URL completes
-// its parameters inside its {{ }}, and an expression the fields of what it
-// reads and the constants; a syntax error is marked where it is, and says what's wrong. The
-// upstream's page comes first, as the editor asks before leaving a draft.
+// its parameters inside its {{ }}, an expression the fields of what it
+// reads and the constants, and a test's check the last answer's; a syntax
+// error is marked where it is, and says what's wrong; brackets are matched,
+// and Tab leaves every field. The upstream's page comes first, as the
+// editor asks before leaving a draft.
 test("jsonata fields: completed and marked as they're typed", async ({
   page,
 }) => {
@@ -55,8 +57,14 @@ test("jsonata fields: completed and marked as they're typed", async ({
             kind: "http",
             uses: { upstream, version: 1 },
             with: { user_id: "input.user_id" },
+            unhandled: { fail: true },
           },
-          { id: "greet", kind: "transform", expr: '"Hello"' },
+          {
+            id: "greet",
+            kind: "transform",
+            expr: "nodes.user.body",
+            unhandled: { fail: true },
+          },
         ],
         edges: [{ from: "user", to: "greet" }],
         sample_input: { user_id: "7" },
@@ -81,6 +89,13 @@ test("jsonata fields: completed and marked as they're typed", async ({
     `${stack.upstream}/users/{{ user_id }}?q={{ user_id}}`,
   );
 
+  // Tab leaves it, as it leaves an input, and puts nothing in it.
+  await url.press("Tab");
+  await expect(url).not.toBeFocused();
+  await expect(url).toHaveText(
+    `${stack.upstream}/users/{{ user_id }}?q={{ user_id}}`,
+  );
+
   // A header's value is a template too: an empty {{ }} is marked.
   await page.getByRole("tab", { name: "Headers" }).click();
   await page.getByRole("button", { name: "Add header" }).click();
@@ -90,8 +105,27 @@ test("jsonata fields: completed and marked as they're typed", async ({
     .fill("Bearer {{ }}");
   await expectMark(page, "Nothing's between these braces.");
 
-  // A transform's expression offers the fields of the step it reads.
+  // QA's check reads the answer: once the test has run, it offers the
+  // fields of the body that came back.
   await page.goto(`/workflows/${workflow.id}`);
+  await page.getByRole("button", { name: "Tests" }).click();
+  const tests = page.getByRole("complementary", { name: "Tests" });
+  await tests.getByRole("button", { name: "Add test" }).click();
+  await tests.getByLabel("Name", { exact: true }).fill("user 7");
+  await tests.getByRole("button", { name: "Run this test" }).click();
+  await expect(
+    tests.getByRole("heading", { name: "Passed on revision 1" }),
+  ).toBeVisible();
+  await tests.getByRole("button", { name: "Add check" }).click();
+  await tests.getByRole("combobox", { name: "Check 2 matcher" }).click();
+  await page.getByRole("option", { name: "JSONata", exact: true }).click();
+  const check = tests.getByRole("textbox", { name: "Check 2 expression" });
+  await check.click();
+  await check.pressSequentially("body.");
+  await page.getByRole("option", { name: "email", exact: true }).click();
+  await expect(check).toHaveText("body.email");
+
+  // A transform's expression offers the fields of the step it reads.
   await page.getByRole("button", { name: "Fit View" }).click();
   await step(page, "greet").getByText("greet", { exact: true }).click();
   const expression = page
@@ -112,6 +146,30 @@ test("jsonata fields: completed and marked as they're typed", async ({
   await expect(expression).toHaveText(
     `nodes.user.body.name & $const.${greeting}`,
   );
+
+  // Tab leaves an expression too; Mod-] and Mod-[ indent its line.
+  await expression.press("Tab");
+  await expect(expression).not.toBeFocused();
+  await expect(expression).toHaveText(
+    `nodes.user.body.name & $const.${greeting}`,
+  );
+  await expression.click();
+  await expression.press("ControlOrMeta+BracketRight");
+  await expect(expression).toHaveText(
+    `  nodes.user.body.name & $const.${greeting}`,
+  );
+  await expression.press("ControlOrMeta+BracketLeft");
+  await expect(expression).toHaveText(
+    `nodes.user.body.name & $const.${greeting}`,
+  );
+
+  // The cursor beside a bracket marks it and the one it pairs with.
+  await expression.fill("$string(nodes.user.body.name)");
+  await expression.press("End");
+  await expect(expression.locator(".cm-matchingBracket")).toHaveText([
+    "(",
+    ")",
+  ]);
 
   // What doesn't fit is marked where it is, and says so.
   await expression.press("End");
