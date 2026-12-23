@@ -1,5 +1,6 @@
+import { BesideField } from "@/components/beside-field";
 import { Hint } from "@/components/hint";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { updateNode } from "@/features/editor/edits";
 import {
@@ -21,14 +22,18 @@ export function StepNameField({ index }: { index: number }) {
   const name = useEditor((s) => s.draft.nodes[index]?.name ?? "");
   const said = asErrors(useProblems(atStep(index, "name")));
   return (
-    <Field data-invalid={said.length > 0}>
-      <div className="flex items-center gap-1">
-        <FieldLabel htmlFor="step-name">Name</FieldLabel>
-        <Hint about="Name">
-          What the canvas calls this step, in place of its id. Expressions read
-          it by its id.
-        </Hint>
-      </div>
+    <BesideField
+      invalid={said.length > 0}
+      label={
+        <>
+          <FieldLabel htmlFor="step-name">Name</FieldLabel>
+          <Hint about="Name">
+            What the canvas calls this step, in place of its id. Expressions
+            read it by its id.
+          </Hint>
+        </>
+      }
+    >
       <Input
         id="step-name"
         autoComplete="off"
@@ -47,6 +52,6 @@ export function StepNameField({ index }: { index: number }) {
         }}
       />
       <FieldError errors={said} />
-    </Field>
+    </BesideField>
   );
 }

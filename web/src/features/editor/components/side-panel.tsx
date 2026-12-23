@@ -1,4 +1,4 @@
-import { XIcon } from "lucide-react";
+import { CornerDownLeftIcon, type LucideIcon, XIcon } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 
 import { Fields } from "@/components/read-only";
@@ -8,6 +8,7 @@ import { ConnectionForm } from "@/features/editor/components/connection-form";
 import { JsonField } from "@/features/editor/components/json-field";
 import { KeysPanel } from "@/features/editor/components/keys-panel";
 import { MaskedInput } from "@/features/editor/components/masked-input";
+import { Kind, kindIcon } from "@/features/editor/components/nodes";
 import { ProblemList } from "@/features/editor/components/problem-list";
 import { ResponseForm } from "@/features/editor/components/response-form";
 import { RunList } from "@/features/editor/components/run-list";
@@ -50,6 +51,8 @@ export function SidePanel({ workflow }: { workflow: string }) {
   let title: string;
   let body: ReactNode;
   let close: () => void;
+  // A step's kind, marked as on its card.
+  let icon: LucideIcon | undefined;
   if (panel === "settings") {
     title = "Workflow settings";
     body = (
@@ -92,6 +95,7 @@ export function SidePanel({ workflow }: { workflow: string }) {
     close = closePanel;
   } else if (node === RESPONSE || answering) {
     title = "Response";
+    icon = CornerDownLeftIcon;
     body = (
       <Fields>
         <ResponseForm />
@@ -105,6 +109,7 @@ export function SidePanel({ workflow }: { workflow: string }) {
     const index = flow.nodes.find((n) => n.id === node)?.data.index;
     if (index === undefined) return null;
     title = stepTitles[draft.nodes[index]?.kind ?? ""] ?? "Step";
+    icon = kindIcon(draft.nodes[index]);
     body = (
       <Fields>
         <StepSettings index={index} />
@@ -131,10 +136,14 @@ export function SidePanel({ workflow }: { workflow: string }) {
   return (
     <aside
       aria-labelledby="panel-title"
-      className="nokey flex w-96 shrink-0 flex-col gap-4 overflow-y-auto rounded-lg border p-4"
+      className="nokey flex w-96 shrink-0 flex-col gap-4 overflow-y-auto rounded-lg border bg-card p-4 text-card-foreground"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id="panel-title" className="font-heading text-base font-semibold">
+        <h2
+          id="panel-title"
+          className="flex items-center gap-2 font-heading text-base font-semibold"
+        >
+          {icon && <Kind icon={icon} />}
           {title}
         </h2>
         <Button

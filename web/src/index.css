@@ -253,6 +253,11 @@ fieldset:disabled :is(input, textarea, [data-slot="select-trigger"]):disabled {
 [data-expression][data-template] .cm-content {
   padding-block: 0.3125rem;
 }
+/* A compact one starts as high as an input, 32px with its border, beside
+   its label in the detail panel, and grows as lines are added. */
+[data-expression][data-compact] .cm-content {
+  padding-block: 0.375rem;
+}
 [data-expression] .cm-placeholder {
   color: var(--muted-foreground);
 }

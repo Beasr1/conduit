@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { BesideField } from "@/components/beside-field";
 import { Hint } from "@/components/hint";
 import {
-  Field,
   FieldDescription,
   FieldError,
   FieldLabel,
@@ -75,17 +75,21 @@ export function StepIdField({ index }: { index: number }) {
   }
 
   return (
-    <Field data-invalid={said.length > 0}>
-      <div className="flex items-center gap-1">
-        <FieldLabel htmlFor="step-id">Id</FieldLabel>
-        <Hint about="Id">
-          Expressions read this step as{" "}
-          <span className="font-mono text-xs">{`nodes.${id}`}</span>: its{" "}
-          <span className="font-mono text-xs">status</span>,{" "}
-          <span className="font-mono text-xs">headers</span>, with names in
-          lower case, and <span className="font-mono text-xs">body</span>.
-        </Hint>
-      </div>
+    <BesideField
+      invalid={said.length > 0}
+      label={
+        <>
+          <FieldLabel htmlFor="step-id">Id</FieldLabel>
+          <Hint about="Id">
+            Expressions read this step as{" "}
+            <span className="font-mono text-xs">{`nodes.${id}`}</span>: its{" "}
+            <span className="font-mono text-xs">status</span>,{" "}
+            <span className="font-mono text-xs">headers</span>, with names in
+            lower case, and <span className="font-mono text-xs">body</span>.
+          </Hint>
+        </>
+      }
+    >
       <Input
         id="step-id"
         className="font-mono md:text-xs"
@@ -107,6 +111,6 @@ export function StepIdField({ index }: { index: number }) {
           <span className="font-mono text-xs">nodes.{id}</span>.
         </p>
       ))}
-    </Field>
+    </BesideField>
   );
 }

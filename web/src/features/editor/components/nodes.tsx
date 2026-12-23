@@ -34,6 +34,14 @@ import { versionKey } from "@/features/editor/upstreams";
 import type { components } from "@/gen/schema";
 
 type Uses = components["schemas"]["Uses"];
+type DefinitionNode = components["schemas"]["Node"];
+
+// kindIcon marks what kind of step a node is: a call, a workflow it uses,
+// or a transform, on its card and over its settings.
+export function kindIcon(node: DefinitionNode | undefined): LucideIcon {
+  if (node?.kind === "transform") return BracesIcon;
+  return node?.uses?.workflow !== undefined ? WorkflowIcon : ArrowRightIcon;
+}
 
 // TAKEN fills a block the run shown took in the run path colour, its mark
 // and words saying so too, since colour alone isn't a signal.
@@ -89,7 +97,7 @@ function Frame({
 
 // Kind marks what kind of step a card is: a call, a workflow it uses, a
 // transform, or the response. Its words are the card's own.
-function Kind({ icon: Icon }: { icon: LucideIcon }) {
+export function Kind({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span
       aria-hidden
@@ -225,7 +233,7 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
       <Frame
         id={node.id}
         name={node.name}
-        kind={node.uses?.workflow !== undefined ? WorkflowIcon : ArrowRightIcon}
+        kind={kindIcon(node)}
         problems={problems}
         part="request"
       >

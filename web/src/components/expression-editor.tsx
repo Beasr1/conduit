@@ -240,7 +240,8 @@ export function ExpressionEditor({
       data-expression
       data-invalid={invalid || undefined}
       data-template={template || undefined}
-      className={`${template ? "min-w-0" : compact ? "min-h-9" : "min-h-24"} w-full rounded-lg border border-input bg-transparent font-mono text-base text-foreground transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 md:text-xs dark:bg-input/30`}
+      data-compact={compact || undefined}
+      className={`${template ? "min-w-0" : compact ? "min-h-8" : "min-h-24"} w-full rounded-lg border border-input bg-transparent font-mono text-base text-foreground transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 md:text-xs dark:bg-input/30`}
     />
   );
 }

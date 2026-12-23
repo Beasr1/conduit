@@ -3,6 +3,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { BesideField } from "@/components/beside-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import {
@@ -78,45 +79,52 @@ export function UpstreamLine({ index }: { index: number }) {
       aria-label="Upstream"
       // The problem list takes the cursor here.
       tabIndex={-1}
-      className="flex flex-col gap-2 rounded-md border p-3 text-sm"
+      className="text-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p>
-          <span className="font-medium">{name}</span>{" "}
-          <span className="text-muted-foreground">· v{version}</span>
-        </p>
-        <div className="flex gap-1">
-          {newer && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void take(latest)}
+      <BesideField
+        invalid={problems.length > 0 || failed.length > 0}
+        label={<span className="font-medium">Upstream</span>}
+      >
+        {/* Its name on a line as high as the label beside it, the buttons
+            under it. */}
+        <div className="flex flex-col items-start gap-2">
+          <p className="leading-8">
+            <span className="font-medium">{name}</span>{" "}
+            <span className="text-muted-foreground">· v{version}</span>
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {newer && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void take(latest)}
+              >
+                Use v{latest}
+              </Button>
+            )}
+            <Link
+              to={routes.upstream(upstream)}
+              target="_blank"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
-              Use v{latest}
-            </Button>
-          )}
-          <Link
-            to={routes.upstream(upstream)}
-            target="_blank"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Open upstream
-            <ExternalLinkIcon aria-hidden />
-            <span className="sr-only">, opens in a new tab</span>
-          </Link>
+              Open upstream
+              <ExternalLinkIcon aria-hidden />
+              <span className="sr-only">, opens in a new tab</span>
+            </Link>
+          </div>
         </div>
-      </div>
-      {pinned && (
-        <p className="font-mono text-xs break-all text-muted-foreground">
-          {pinned.request.method} {pinned.request.url}
-        </p>
-      )}
-      <FieldError
-        errors={[
-          ...asErrors(problems),
-          ...failed.map((message) => ({ message })),
-        ]}
-      />
+        {pinned && (
+          <p className="font-mono text-xs break-all text-muted-foreground">
+            {pinned.request.method} {pinned.request.url}
+          </p>
+        )}
+        <FieldError
+          errors={[
+            ...asErrors(problems),
+            ...failed.map((message) => ({ message })),
+          ]}
+        />
+      </BesideField>
     </section>
   );
 }
@@ -156,40 +164,47 @@ export function WorkflowLine({ index }: { index: number }) {
       aria-label="Workflow"
       // The problem list takes the cursor here.
       tabIndex={-1}
-      className="flex flex-col gap-2 rounded-md border p-3 text-sm"
+      className="text-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p>
-          <span className="font-medium">{name}</span>{" "}
-          <span className="text-muted-foreground">· r{revision}</span>
-        </p>
-        <div className="flex gap-1">
-          {served !== undefined && served > revision && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void take(served)}
+      <BesideField
+        invalid={problems.length > 0 || failed.length > 0}
+        label={<span className="font-medium">Workflow</span>}
+      >
+        {/* Its name on a line as high as the label beside it, the buttons
+            under it. */}
+        <div className="flex flex-col items-start gap-2">
+          <p className="leading-8">
+            <span className="font-medium">{name}</span>{" "}
+            <span className="text-muted-foreground">· r{revision}</span>
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {served !== undefined && served > revision && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void take(served)}
+              >
+                Use r{served}
+              </Button>
+            )}
+            <Link
+              to={routes.workflow(workflow)}
+              target="_blank"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
-              Use r{served}
-            </Button>
-          )}
-          <Link
-            to={routes.workflow(workflow)}
-            target="_blank"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Open workflow
-            <ExternalLinkIcon aria-hidden />
-            <span className="sr-only">, opens in a new tab</span>
-          </Link>
+              Open workflow
+              <ExternalLinkIcon aria-hidden />
+              <span className="sr-only">, opens in a new tab</span>
+            </Link>
+          </div>
         </div>
-      </div>
-      <FieldError
-        errors={[
-          ...asErrors(problems),
-          ...failed.map((message) => ({ message })),
-        ]}
-      />
+        <FieldError
+          errors={[
+            ...asErrors(problems),
+            ...failed.map((message) => ({ message })),
+          ]}
+        />
+      </BesideField>
     </section>
   );
 }
@@ -263,6 +278,7 @@ function InputField({
     <MappingField
       id={`step-with-${name}`}
       label={name}
+      beside
       hint={
         <>
           JSONata over the input. The workflow reads it as{" "}
@@ -356,6 +372,7 @@ function ParameterField({ index, name }: { index: number; name: string }) {
     <MappingField
       id={`step-with-${name}`}
       label={name}
+      beside
       hint={
         <>
           JSONata over the input. The upstream&apos;s request reads it as{" "}

@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 
+import { BesideField } from "@/components/beside-field";
 import { Hint } from "@/components/hint";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { ConstantPicks } from "@/features/editor/components/constant-picks";
@@ -44,6 +45,7 @@ export function MappingField({
   reads = (p) => p.reads,
   source,
   folded = false,
+  beside = false,
 }: {
   id: string;
   label: string;
@@ -62,6 +64,9 @@ export function MappingField({
   reads?: (preview: Preview) => unknown;
   source?: Source;
   folded?: boolean;
+  // A value for a field named in code, a parameter or an input field: its
+  // name beside it, in the code face, and the editor one line high.
+  beside?: boolean;
 }) {
   const [text, setText] = useState(initial);
   // A pick goes where the cursor is, or at the end before the field has
@@ -76,6 +81,23 @@ export function MappingField({
     apply(next);
   }
 
+  const field = (compact: boolean) => (
+    <>
+      <ExpressionEditor
+        id={id}
+        labelledBy={`${id}-label`}
+        ref={editor}
+        compact={compact}
+        placeholder={placeholder}
+        invalid={problems.length > 0}
+        value={text}
+        onChange={change}
+        fields={fields}
+      />
+      <FieldError errors={asErrors(problems)} />
+    </>
+  );
+
   return (
     <>
       <Reads
@@ -87,23 +109,33 @@ export function MappingField({
         source={source}
         folded={folded}
       />
-      <Field data-invalid={problems.length > 0}>
-        <div className="flex items-center gap-1">
-          <FieldLabel id={`${id}-label`}>{label}</FieldLabel>
-          <Hint about={label}>{hint}</Hint>
-        </div>
-        <ExpressionEditor
-          id={id}
-          labelledBy={`${id}-label`}
-          ref={editor}
-          placeholder={placeholder}
+      {beside ? (
+        <BesideField
           invalid={problems.length > 0}
-          value={text}
-          onChange={change}
-          fields={fields}
-        />
-        <FieldError errors={asErrors(problems)} />
-      </Field>
+          label={
+            <>
+              <FieldLabel
+                id={`${id}-label`}
+                title={label}
+                className="block min-w-0 truncate font-mono text-xs"
+              >
+                {label}
+              </FieldLabel>
+              <Hint about={label}>{hint}</Hint>
+            </>
+          }
+        >
+          {field(true)}
+        </BesideField>
+      ) : (
+        <Field data-invalid={problems.length > 0}>
+          <div className="flex items-center gap-1">
+            <FieldLabel id={`${id}-label`}>{label}</FieldLabel>
+            <Hint about={label}>{hint}</Hint>
+          </div>
+          {field(false)}
+        </Field>
+      )}
       {preview.data !== undefined && (
         <section className="flex flex-col gap-2 text-sm">
           {result(preview.data.preview, preview.data.of)}
