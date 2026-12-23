@@ -11,12 +11,16 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // MaxNodes caps a workflow's size; schema/workflow.yaml says the same.
 const MaxNodes = 200
 
 const maxTimeoutMS = 300_000
+
+// maxName caps a node's name, in characters, as schema/workflow.yaml does.
+const maxName = 200
 
 // maxSample caps a sample's body and the sample input, so a definition with
 // several stays under the API's 1 MiB request limit.
@@ -74,6 +78,12 @@ func Validate(d *Definition) Problems {
 			} else {
 				index[n.ID] = i
 			}
+		}
+		switch {
+		case n.Name != "" && strings.TrimSpace(n.Name) == "":
+			v.add(p+"/name", "blank", "a name needs more than spaces; leave it out to show the id")
+		case utf8.RuneCountInString(n.Name) > maxName:
+			v.add(p+"/name", "too_long", "a name is at most %d characters; this one is %d", maxName, utf8.RuneCountInString(n.Name))
 		}
 		v.checkNode(p, n)
 	}

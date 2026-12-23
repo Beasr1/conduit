@@ -1707,6 +1707,8 @@ export interface components {
         Node: {
             /** @description Unique in the workflow. Expressions read the node's result as nodes.<id>. */
             id: string;
+            /** @description What people call the node, shown first on the canvas in place of its id (plan 11). Not blank. Runs ignore it, and expressions read the node by its id. */
+            name?: string;
             kind: components["schemas"]["NodeKind"];
             /** @description The call an http node makes, unless it uses an upstream. */
             request?: components["schemas"]["HTTPRequest"];

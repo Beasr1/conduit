@@ -46,6 +46,16 @@ func TestValidate_AcceptsSpecExample(t *testing.T) {
 	}
 }
 
+// A step's name is for people (plan 11): any text up to 200 characters,
+// counted as characters, not bytes, and the engine never reads it.
+func TestValidate_AcceptsNames(t *testing.T) {
+	t.Parallel()
+	def := `{"nodes": [{"id": "a", "name": "` + strings.Repeat("é", 200) + `", "kind": "transform", "expr": "1"}]}`
+	if ps := Validate(decode(t, def)); len(ps) > 0 {
+		t.Fatalf("Validate() = %v, want no problems", ps)
+	}
+}
+
 // A sample stands in for a response that can be anything, an empty one
 // included, so a null body and a status-less sample are fine.
 func TestValidate_AcceptsSamples(t *testing.T) {
@@ -431,6 +441,16 @@ func TestValidate_ReportsEachProblem(t *testing.T) {
 			name: "id starting with a digit",
 			def:  `{"nodes": [{"id": "1user", "kind": "http", ` + get + `}]}`,
 			want: []string{"/nodes/0/id invalid_id"},
+		},
+		{
+			name: "blank step name",
+			def:  `{"nodes": [{"id": "a", "name": "  ", "kind": "http", ` + get + `}]}`,
+			want: []string{"/nodes/0/name blank"},
+		},
+		{
+			name: "step name longer than 200",
+			def:  `{"nodes": [{"id": "a", "name": "` + strings.Repeat("é", 201) + `", "kind": "http", ` + get + `}]}`,
+			want: []string{"/nodes/0/name too_long"},
 		},
 		{
 			name: "id longer than 64",

@@ -197,6 +197,9 @@ type Node struct {
 	// Kind An http node calls an upstream, once every edge into it was taken. A transform node gives what its JSONata does, once every required edge into it was and, with none required, any was, reading whichever nodes came; one with no edge into it runs first.
 	Kind NodeKind `json:"kind"`
 
+	// Name What people call the node, shown first on the canvas in place of its id (plan 11). Not blank. Runs ignore it, and expressions read the node by its id.
+	Name string `json:"name,omitempty"`
+
 	// Outputs An http node's answers besides 2xx, which is every http node's first output. A run takes a status listed here as the node's answer, and only the edges on its output can be taken; any other status outside 2xx fails the node, and its Unhandled block takes that as it takes every failure of the node's.
 	Outputs []Output `json:"outputs,omitempty"`
 

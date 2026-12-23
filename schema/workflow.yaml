@@ -86,6 +86,10 @@ components:
           type: string
           pattern: "^[a-z][a-z0-9_]{0,63}$"
           description: Unique in the workflow. Expressions read the node's result as nodes.<id>.
+        name:
+          type: string
+          maxLength: 200
+          description: What people call the node, shown first on the canvas in place of its id (plan 11). Not blank. Runs ignore it, and expressions read the node by its id.
         kind:
           $ref: "#/components/schemas/NodeKind"
         request:
