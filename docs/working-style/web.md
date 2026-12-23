@@ -222,6 +222,11 @@ the API is `/api` on the page's own origin.
 - In the detail panel, a one-line field is a `BesideField`, its label in
   the column beside it; an editor that runs to several lines, an
   expression, JSON or a tree, keeps its label above (plan 11).
+- A dialog is on the panel's paper over a plain dim, its buttons in a
+  `DialogFooter` at its foot, with no band (plan 11). It's `sm:max-w-lg`
+  when it takes code or several fields, else the 384 px it has. Its
+  parts are 16 apart, its own gap, so a footer that's one of them takes
+  no margin, and one inside a `form` takes `mt-4`.
 - A padding, margin or gap is one of five steps, `1`, `2`, `3`, `4` or `6`,
   each with its job in `index.css` (plan 11), and lint refuses the rest
   outside `components/ui`: Tailwind makes every multiple of its 4 px, so

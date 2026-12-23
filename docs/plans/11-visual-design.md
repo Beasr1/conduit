@@ -203,9 +203,20 @@ from config, so each can be tried on the real app:
       one; as a mark it needs 3:1, which it clears in all six. The
       failure colour as text is 4.74:1 at the least. A moment in the
       editor's lists is its day and time to the minute, "Dec 3, 6:06 PM",
-      where it was "12/3/2026, 6:06:35 PM". Still to do: the dialogs; a
-      test's checks, a bordered box each; and the toast that repeats a
-      missing page's words.
+      where it was "12/3/2026, 6:06:35 PM". The dialogs, 2026-12-23: each
+      on the panel's paper, with its edge and radius, where it had the
+      kit's look, a blur over the page, a ring, a larger radius and a grey
+      band for its buttons, which for most is one. The page behind is
+      dimmed plainly, 20% black in light and 50% in dark, where the kit's
+      10% didn't show in dark and the blur did the work. Its title is the
+      panel's, 600 on the scale's 24 px line, where it had no leading, so
+      one that wraps no longer touches. A dialog that takes code or
+      several fields is 512 wide, Run's JSON now among them; a question
+      or a short field, 384. None is taller than the screen less 16 px
+      at each edge; a taller one scrolls inside. In New upstream, a lone
+      response's body takes its row, where a column waited for a Remove
+      it can't have. Still to do: a test's checks, a bordered box each;
+      and the toast that repeats a missing page's words.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
       `just check` green.
 - [ ] design.md gains the rules this pass settles: the tokens, the type
