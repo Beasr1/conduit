@@ -9,10 +9,9 @@ import {
 } from "@/features/editor/components/key-dialogs";
 import { useKeys } from "@/features/editor/hooks/use-keys";
 import type { components } from "@/gen/schema";
+import { when } from "@/lib/when";
 
 type CallerKey = components["schemas"]["CallerKey"];
-
-const at = (t: string) => new Date(t).toLocaleString();
 
 // which names a key by its caller and its first characters, as a rotated
 // key and its new one share a name.
@@ -22,13 +21,13 @@ const which = (k: CallerKey) => `${k.name} (${k.prefix}…)`;
 // was last used.
 function stateOf(k: CallerKey): string {
   const state = {
-    active: `made ${at(k.created_at)}`,
-    expiring: `rotated, works until ${at(k.expires_at ?? "")}`,
-    expired: `rotated, stopped ${at(k.expires_at ?? "")}`,
-    revoked: `revoked ${at(k.revoked_at ?? "")}`,
+    active: `made ${when(k.created_at)}`,
+    expiring: `rotated, works until ${when(k.expires_at ?? "")}`,
+    expired: `rotated, stopped ${when(k.expires_at ?? "")}`,
+    revoked: `revoked ${when(k.revoked_at ?? "")}`,
   }[k.status];
   const used = k.last_used_at
-    ? `last used ${at(k.last_used_at)}`
+    ? `last used ${when(k.last_used_at)}`
     : "never used";
   return `${state} · ${used}`;
 }

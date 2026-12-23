@@ -1,4 +1,5 @@
 import type { components } from "@/gen/schema";
+import { when } from "@/lib/when";
 
 type Change = components["schemas"]["Change"];
 
@@ -8,8 +9,6 @@ export interface Words {
   code?: string;
   text: string;
 }
-
-const when = (t: string) => new Date(t).toLocaleString();
 
 const constantHow = {
   set: "has a new value",

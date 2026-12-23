@@ -1,3 +1,4 @@
+import { When } from "@/components/when";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { plainOf, usedIn, wordsOf } from "@/features/editor/changes";
@@ -7,8 +8,6 @@ import { useEditor, useEditorStore } from "@/features/editor/store";
 import type { components } from "@/gen/schema";
 
 type Change = components["schemas"]["Change"];
-
-const when = (t: string) => new Date(t).toLocaleString();
 
 // ChangesButton opens the changes list (plan 16), saying how many are
 // active.
@@ -149,10 +148,13 @@ function Line({ workflow, change: c }: { workflow: string; change: Change }) {
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        {when(c.created_at)}
-        {c.state === "dismissed" && c.dismissed_at
-          ? ` · dismissed ${when(c.dismissed_at)}`
-          : ""}
+        <When at={c.created_at} />
+        {c.state === "dismissed" && c.dismissed_at && (
+          <>
+            {" "}
+            · dismissed <When at={c.dismissed_at} />
+          </>
+        )}
       </p>
     </li>
   );

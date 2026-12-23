@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import { plainOf, usedIn, wordsOf } from "@/features/editor/changes";
 import type { components } from "@/gen/schema";
+import { when } from "@/lib/when";
 
 type Change = components["schemas"]["Change"];
 
@@ -20,7 +21,7 @@ const change = (c: Partial<Change> & Pick<Change, "kind">): Change => ({
 // Each kind of change in a line, an expression in the code font, and what
 // still waits said only while it does (plan 16).
 test("each change is said in a line", () => {
-  const until = new Date(at).toLocaleString();
+  const until = when(at);
   const cases: [Change, string, string?][] = [
     [
       change({
