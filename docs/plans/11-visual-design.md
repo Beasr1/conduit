@@ -44,6 +44,12 @@ Decided by the answers:
 - A step gets an optional name, shown first on the canvas. The id stays,
   since expressions use it. It's a new field in the definition, which the
   engine ignores, added in this plan; until then the canvas shows ids.
+  Added 2026-12-23: `name` on a node in `schema/workflow.yaml`, not
+  blank and at most 200 characters, checked in `workflow.Validate`; a
+  Name field above Id in the step's panel, which goes in as it's typed;
+  and the canvas showing the name in place of the id, or the id in the
+  code font while there's none. Adding a step still asks for its id only,
+  and the showcase names its main workflow's steps.
 - The canvas stays pointer-first: edges are drawn by dragging or by
   clicking two handles. Page mode is the keyboard way to build. WCAG
   accepts that only if page mode provides "all of the same information and
@@ -140,9 +146,10 @@ from config, so each can be tried on the real app:
       nginx and fixed: Vite inlined a font under 4 KiB as a `data:` URI,
       which `font-src 'self'` refuses, so `vite.config.ts` keeps fonts as
       files, and the browser test serving the page under a policy now
-      holds `font-src 'self'` too. Still to do: step names, first on the
-      card, which need a field in the definition (What follows, above),
-      and the sizes, with the type scale.
+      holds `font-src 'self'` too. Step names, first on the card, added
+      2026-12-23 (What follows, above). Still to do: the sizes, with the
+      type scale; and a connection's spoken name, which says its steps by
+      id (`canvas.tsx`).
 - [ ] The detail panel, the workflow list, sign-in, errors and empty
       states.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
