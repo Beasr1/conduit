@@ -30,14 +30,18 @@ export function UpstreamList({ archived = false }: { archived?: boolean }) {
   } = useUpstreams(archived);
 
   if (isPending)
-    return <p className="text-sm text-muted-foreground">Loading upstreams…</p>;
+    return (
+      <p className="p-4 text-sm text-muted-foreground">Loading upstreams…</p>
+    );
   if (isError)
-    return <p className="text-sm text-destructive">Couldn't load upstreams.</p>;
+    return (
+      <p className="p-4 text-sm text-destructive">Couldn't load upstreams.</p>
+    );
 
   const upstreams = data.pages.flatMap((page) => page.upstreams);
   if (upstreams.length === 0)
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-4 text-sm text-muted-foreground">
         {archived
           ? "Nothing archived. Archive an upstream nothing uses from its page."
           : "No upstreams yet. Make one, or save a step's request as one in the editor."}
@@ -76,7 +80,7 @@ export function UpstreamList({ archived = false }: { archived?: boolean }) {
       {hasNextPage && (
         <Button
           variant="outline"
-          className="self-center"
+          className="mb-4 self-center"
           onClick={() => void fetchNextPage()}
           disabled={isFetchingNextPage}
         >

@@ -52,7 +52,10 @@ test("says when there are none", async () => {
     ),
   );
   renderAt(<WorkflowList />, { path: "/workflows" });
-  expect(await screen.findByText(/No workflows yet/)).toBeTruthy();
+  expect(
+    await screen.findByRole("heading", { name: "No workflows yet" }),
+  ).toBeTruthy();
+  expect(screen.getByText(/Start one with New workflow\./)).toBeTruthy();
 });
 
 // The Archived tab lists what's archived, asked for by name, with when it

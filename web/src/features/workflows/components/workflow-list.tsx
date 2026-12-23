@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { NoWorkflows } from "@/features/workflows/components/no-workflows";
 import { useWorkflows } from "@/lib/workflows";
 import { routes } from "@/router";
 
@@ -30,18 +31,22 @@ export function WorkflowList({ archived = false }: { archived?: boolean }) {
   } = useWorkflows(archived);
 
   if (isPending)
-    return <p className="text-sm text-muted-foreground">Loading workflows…</p>;
+    return (
+      <p className="p-4 text-sm text-muted-foreground">Loading workflows…</p>
+    );
   if (isError)
-    return <p className="text-sm text-destructive">Couldn't load workflows.</p>;
+    return (
+      <p className="p-4 text-sm text-destructive">Couldn't load workflows.</p>
+    );
 
   const workflows = data.pages.flatMap((page) => page.workflows);
   if (workflows.length === 0)
-    return (
-      <p className="text-sm text-muted-foreground">
-        {archived
-          ? "Nothing archived. Archive a workflow nothing uses from its page."
-          : "No workflows yet. Create one to start."}
+    return archived ? (
+      <p className="p-4 text-sm text-muted-foreground">
+        Nothing archived. Archive a workflow nothing uses from its page.
       </p>
+    ) : (
+      <NoWorkflows />
     );
 
   return (
@@ -86,7 +91,7 @@ export function WorkflowList({ archived = false }: { archived?: boolean }) {
       {hasNextPage && (
         <Button
           variant="outline"
-          className="self-center"
+          className="mb-4 self-center"
           onClick={() => void fetchNextPage()}
           disabled={isFetchingNextPage}
         >

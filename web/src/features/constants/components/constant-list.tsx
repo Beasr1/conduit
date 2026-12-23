@@ -33,18 +33,22 @@ export function ConstantList({ archived = false }: { archived?: boolean }) {
   const { data, isPending, isError } = useConstants(archived);
 
   if (isPending)
-    return <p className="text-sm text-muted-foreground">Loading constants…</p>;
+    return (
+      <p className="p-4 text-sm text-muted-foreground">Loading constants…</p>
+    );
   if (isError)
-    return <p className="text-sm text-destructive">Couldn't load constants.</p>;
+    return (
+      <p className="p-4 text-sm text-destructive">Couldn't load constants.</p>
+    );
   if (archived && data.constants.length === 0)
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-4 text-sm text-muted-foreground">
         Nothing archived. Archive a constant nothing reads from its row.
       </p>
     );
   if (data.constants.length === 0)
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="p-4 text-sm text-muted-foreground">
         No constants yet. A constant is a value every workflow reads by its
         name, as <span className="font-mono text-xs">$const.crm_token</span>,
         changed here for every run at once: make one for an API key, an account
