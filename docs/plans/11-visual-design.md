@@ -215,8 +215,16 @@ from config, so each can be tried on the real app:
       or a short field, 384. None is taller than the screen less 16 px
       at each edge; a taller one scrolls inside. In New upstream, a lone
       response's body takes its row, where a column waited for a Remove
-      it can't have. Still to do: a test's checks, a bordered box each;
-      and the toast that repeats a missing page's words.
+      it can't have. A test's checks, 2026-12-23: each a row, read as
+      it's said, its path, its matcher, its value, then Remove, as plan 18
+      has them, where each was a bordered box with its matcher above,
+      reached first, and Remove before the path. Four take 152 px, from
+      384, so the last result shows without scrolling. Only the path
+      grows, so the matchers are in line; a value has 80 px, eight
+      characters, and a path about twelve, which scrolls past that as an
+      input does. An exists check leaves the value's place empty, and a
+      JSONata one takes the path's and the value's, wrapping as it grows.
+      Still to do: the toast that repeats a missing page's words.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
       `just check` green.
 - [ ] design.md gains the rules this pass settles: the tokens, the type

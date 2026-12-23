@@ -222,6 +222,13 @@ the API is `/api` on the page's own origin.
 - In the detail panel, a one-line field is a `BesideField`, its label in
   the column beside it; an editor that runs to several lines, an
   expression, JSON or a tree, keeps its label above (plan 11).
+- A list of rows to fill in, a header's or a test's checks, is a row of
+  fields, unboxed, in the order it's said, its Remove last, as a keyboard
+  reaches them. Its columns are in line from row to row: where a row can
+  go without a field, as an exists check has no value, one field grows,
+  the rest have widths of their own, and the missing one's place is kept
+  empty. A `fr` grid would do it, but it's an arbitrary value, which lint
+  refuses.
 - A dialog is on the panel's paper over a plain dim, its buttons in a
   `DialogFooter` at its foot, with no band (plan 11). It's `sm:max-w-lg`
   when it takes code or several fields, else the 384 px it has. Its
