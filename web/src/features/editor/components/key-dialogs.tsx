@@ -92,7 +92,7 @@ function ShownOnce({
           )}
         </Field>
       </FieldGroup>
-      <DialogFooter className="mt-4">
+      <DialogFooter>
         <Button onClick={onDone}>Done</Button>
       </DialogFooter>
     </>
@@ -276,7 +276,7 @@ export function RotateKeyDialog({
                 </p>
               )}
             </FieldGroup>
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <DialogClose render={<Button variant="outline" />}>
                 Cancel
               </DialogClose>

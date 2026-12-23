@@ -88,8 +88,9 @@ export function RunButton({
         Run
       </DialogTrigger>
       {/* nokey: Delete or Backspace on its buttons would otherwise reach
-          the canvas and delete what's selected behind the dialog. */}
-      <DialogContent className="nokey">
+          the canvas and delete what's selected behind the dialog. As wide
+          as the other dialogs that take code, for the JSON. */}
+      <DialogContent className="nokey sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Run</DialogTitle>
           <DialogDescription>

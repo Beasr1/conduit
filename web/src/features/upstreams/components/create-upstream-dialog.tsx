@@ -150,7 +150,7 @@ export function CreateUpstreamDialog() {
       }}
     >
       <DialogTrigger render={<Button />}>New upstream</DialogTrigger>
-      <DialogContent className="max-h-screen overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New upstream</DialogTitle>
           <DialogDescription>

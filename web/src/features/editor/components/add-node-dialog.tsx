@@ -124,11 +124,7 @@ export function AddNodeDialog({
       {/* nokey: Delete or Backspace on its buttons would otherwise reach
           the canvas and delete what's selected behind the dialog. */}
       <DialogContent
-        className={
-          kind === "http"
-            ? "nokey max-h-screen overflow-y-auto sm:max-w-lg"
-            : "nokey"
-        }
+        className={kind === "http" ? "nokey sm:max-w-lg" : "nokey"}
       >
         <DialogHeader>
           <DialogTitle>Add {label}</DialogTitle>
