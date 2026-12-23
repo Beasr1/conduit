@@ -268,20 +268,49 @@ export function TestForm({
                 long it took. A value is JSON, or text: 404, true, vip.
               </Hint>
             </div>
+            {/* A check is a row, read as it's said: what it reads, its
+                matcher, then its value, "status equals 200" (plan 18). Only
+                what it reads grows, so a matcher is in line from row to row,
+                and exists leaves the value's place empty; a value is short,
+                so it has 80 px, eight characters. JSONata takes what it
+                reads and its value's place, and wraps as it grows, so the
+                row's parts sit at its top. */}
             <ol className="flex flex-col gap-2">
               {rows.map((r, k) => (
-                <li
-                  key={r.key}
-                  className="flex flex-col gap-2 rounded-md border p-2"
-                >
-                  <div className="flex items-center gap-2">
+                <li key={r.key} className="flex flex-col gap-1">
+                  <div className="flex items-start gap-2">
+                    {r.is === "jsonata" ? (
+                      <div className="min-w-0 flex-1">
+                        <ExpressionEditor
+                          id={`test-check-${r.key}`}
+                          label={`Check ${k + 1} expression`}
+                          compact
+                          variables={[]}
+                          placeholder="body.count > 0"
+                          value={r.expr}
+                          onChange={(expr) => change(r.key, { expr })}
+                          fields={(path) => fieldsAt(answered, path)}
+                        />
+                      </div>
+                    ) : (
+                      <Input
+                        aria-label={`Check ${k + 1} path`}
+                        className="min-w-0 flex-1 font-mono md:text-xs"
+                        placeholder="status"
+                        spellCheck={false}
+                        value={r.path}
+                        onChange={(e) =>
+                          change(r.key, { path: e.target.value })
+                        }
+                      />
+                    )}
                     <Select<Matcher>
                       value={r.is}
                       onValueChange={(is) => is && change(r.key, { is })}
                     >
                       <SelectTrigger
                         aria-label={`Check ${k + 1} matcher`}
-                        className="w-32"
+                        className="w-25 shrink-0"
                       >
                         <SelectValue>
                           {matchers.find(([m]) => m === r.is)?.[1]}
@@ -295,11 +324,27 @@ export function TestForm({
                         ))}
                       </SelectContent>
                     </Select>
+                    {r.is === "exists" ? (
+                      <span className="w-20 shrink-0" />
+                    ) : (
+                      r.is !== "jsonata" && (
+                        <Input
+                          aria-label={`Check ${k + 1} value`}
+                          className="w-20 shrink-0 font-mono md:text-xs"
+                          placeholder="200"
+                          spellCheck={false}
+                          value={r.value}
+                          onChange={(e) =>
+                            change(r.key, { value: e.target.value })
+                          }
+                        />
+                      )
+                    )}
                     {!readOnly && (
                       <Button
                         variant="ghost"
-                        size="icon-sm"
-                        className="ml-auto"
+                        size="icon"
+                        className="shrink-0"
                         aria-label={`Remove check ${k + 1}`}
                         disabled={rows.length === 1}
                         onClick={() =>
@@ -310,43 +355,6 @@ export function TestForm({
                       </Button>
                     )}
                   </div>
-                  {r.is === "jsonata" ? (
-                    <ExpressionEditor
-                      id={`test-check-${r.key}`}
-                      label={`Check ${k + 1} expression`}
-                      compact
-                      variables={[]}
-                      placeholder="body.count > 0"
-                      value={r.expr}
-                      onChange={(expr) => change(r.key, { expr })}
-                      fields={(path) => fieldsAt(answered, path)}
-                    />
-                  ) : (
-                    <div className="flex gap-2">
-                      <Input
-                        aria-label={`Check ${k + 1} path`}
-                        className="font-mono md:text-xs"
-                        placeholder="status"
-                        spellCheck={false}
-                        value={r.path}
-                        onChange={(e) =>
-                          change(r.key, { path: e.target.value })
-                        }
-                      />
-                      {r.is !== "exists" && (
-                        <Input
-                          aria-label={`Check ${k + 1} value`}
-                          className="font-mono md:text-xs"
-                          placeholder="200"
-                          spellCheck={false}
-                          value={r.value}
-                          onChange={(e) =>
-                            change(r.key, { value: e.target.value })
-                          }
-                        />
-                      )}
-                    </div>
-                  )}
                   {(refused.checks.get(k) ?? []).map((message) => (
                     <p key={message} className="text-sm text-destructive">
                       {message}

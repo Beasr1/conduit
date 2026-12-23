@@ -310,6 +310,43 @@ test("Add test starts from the sample input, types each value as JSON or text, a
   ]);
 });
 
+test("a check reads as it's said, what it reads, its matcher, then its value, and Remove last", async () => {
+  serveTests([]);
+  renderEditor(lookup);
+  const panel = await openTests();
+  fireEvent.click(within(panel).getByRole("button", { name: "Add test" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "Add check" }));
+  fireEvent.click(within(panel).getByRole("button", { name: "Add check" }));
+  await choose("Check 2 matcher", "exists");
+  await choose("Check 3 matcher", "JSONata");
+  // What each row's controls are, in the order they're reached.
+  const reached = (n: number) =>
+    Array.from(
+      (
+        within(panel)
+          .getByLabelText(`Check ${n} matcher`)
+          .closest("li") as HTMLElement
+      ).querySelectorAll("[aria-label]"),
+      (e) => e.getAttribute("aria-label"),
+    );
+  expect(reached(1)).toEqual([
+    "Check 1 path",
+    "Check 1 matcher",
+    "Check 1 value",
+    "Remove check 1",
+  ]);
+  expect(reached(2)).toEqual([
+    "Check 2 path",
+    "Check 2 matcher",
+    "Remove check 2",
+  ]);
+  expect(reached(3)).toEqual([
+    "Check 3 expression",
+    "Check 3 matcher",
+    "Remove check 3",
+  ]);
+});
+
 test("a check the server refuses says why under its row", async () => {
   serveTests([]);
   server.use(
