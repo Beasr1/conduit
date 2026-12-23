@@ -189,9 +189,23 @@ from config, so each can be tried on the real app:
       says so under the header, with the way back, where it said
       "Couldn't load it." or, for an address, showed no header; one that
       couldn't load says why, with Try again. Sign-in sits under the
-      wordmark. Still to do: the Runs and Tests panels, a wall of text
-      each, where the brief asks a run's status to be a mark and a word;
-      the dialogs; and the toast that repeats a missing page's words.
+      wordmark. The Runs and Tests panels, 2026-12-23, each a wall of
+      text: a run leads with a mark and a word, "Failed in 11 ms,
+      Unhandled answered 502", then when, on which revision and where
+      from, then why it failed, cut to two lines; the run bar leads the
+      same, with why it failed in full and the trace, which the list
+      showed for every run. A test leads with its name, how it stands
+      under it beside its mark; a suite run and a test's outcome are
+      marked too. A failure is in the failure colour, mark and words; one
+      that passed has its mark in the run path's colour and its words in
+      the text's, as `--path` is under 4.5:1 as text on a picked row in
+      Cobalt's light theme (4.47) and its lime is never text in the dark
+      one; as a mark it needs 3:1, which it clears in all six. The
+      failure colour as text is 4.74:1 at the least. A moment in the
+      editor's lists is its day and time to the minute, "Dec 3, 6:06 PM",
+      where it was "12/3/2026, 6:06:35 PM". Still to do: the dialogs; a
+      test's checks, a bordered box each; and the toast that repeats a
+      missing page's words.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
       `just check` green.
 - [ ] design.md gains the rules this pass settles: the tokens, the type

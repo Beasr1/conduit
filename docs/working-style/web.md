@@ -188,6 +188,12 @@ the API is `/api` on the page's own origin.
 - The run the canvas shows is the store's, by its id; the run itself is the
   query cache's, and its stream is a query that ends with the run. How a
   step went is said in words with a mark, never by colour alone.
+- How a run, a suite run or a test went leads its row with a `WentMark`
+  and words beside it (plan 11): a failure in `text-destructive`, mark
+  and words; one that passed with its words in the text's colour and its
+  mark in `text-path`, which is for lines and marks at 3:1 and never
+  text; one that didn't run quiet. A moment in a list is `When`, its day
+  and its time to the minute, the exact one on hover.
 
 ## Components and styling
 
