@@ -200,6 +200,27 @@ test("New upstream makes one with its sample input and each response", async () 
   });
 });
 
+// The first response can't be removed, so while it's alone its body takes
+// the row, with no column kept for a Remove; with a second, each row has
+// one, so the bodies line up (plan 11).
+test("New upstream keeps a column for Remove only once one can be removed", async () => {
+  renderAt(<CreateUpstreamDialog />, { path: "/upstreams" });
+  fireEvent.click(screen.getByRole("button", { name: "New upstream" }));
+  const row = (k: number) =>
+    screen.getByLabelText(`Response ${k} body`).parentElement!;
+  expect((await screen.findByLabelText("Response 1 body")).nextSibling).toBe(
+    null,
+  );
+  expect(screen.queryByText("Status")?.parentElement?.children).toHaveLength(2);
+
+  fireEvent.click(screen.getByRole("button", { name: "Add a response" }));
+  expect(row(1).children).toHaveLength(3);
+  expect(row(2).lastElementChild).toBe(
+    screen.getByRole("button", { name: "Remove response 2" }),
+  );
+  expect(screen.getByText("Status").parentElement?.children).toHaveLength(3);
+});
+
 // The archived ones are asked for, and say when (plan 15).
 test("the library's Archived tab lists what's archived", async () => {
   const asked: (string | null)[] = [];

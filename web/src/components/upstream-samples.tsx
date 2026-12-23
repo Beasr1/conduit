@@ -220,6 +220,9 @@ export function UpstreamSamples({
         [part]: text,
       }),
     });
+  // The first response can't be removed, so a column is kept for Remove
+  // only once there's a second, in every row, so the bodies line up.
+  const removable = value.responses.length > 1;
   return (
     <>
       <SampleInputField
@@ -240,7 +243,7 @@ export function UpstreamSamples({
         <div className="flex gap-2 text-muted-foreground">
           <span className="w-20">Status</span>
           <span className="flex-1">Body</span>
-          <span className="w-16" />
+          {removable && <span className="w-16" />}
         </div>
         {value.responses.map((r, k) => {
           const mine = said.responses[k] ?? {};
@@ -266,7 +269,7 @@ export function UpstreamSamples({
                   value={r.body}
                   onChange={(e) => respond(k, "body", e.target.value)}
                 />
-                {k === 0 ? (
+                {!removable ? null : k === 0 ? (
                   <span className="w-16" />
                 ) : (
                   <Button
