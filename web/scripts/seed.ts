@@ -297,12 +297,15 @@ export async function seed(
       crm_contact: { type: "string" },
     },
   };
+  // Its steps have names, which the canvas shows first (plan 11); Find
+  // customer's one step has none, so shows its id.
   // Revision 1 has the bug its tests find: a VIP with no national_id fails
   // at the CRM step, as input.national_id gives no value.
   const profileDef = (nationalID: string): Definition => ({
     nodes: [
       {
         id: "customer",
+        name: "Find the customer",
         kind: "http",
         uses: { workflow: find, revision: 1 },
         with: { user_id: "input.user_id" },
@@ -310,6 +313,7 @@ export async function seed(
       },
       {
         id: "orders",
+        name: "List orders",
         kind: "http",
         uses: { upstream: orders, version: 1 },
         with: { user_id: "nodes.customer.body.id" },
@@ -319,6 +323,7 @@ export async function seed(
       },
       {
         id: "prefs",
+        name: "Get preferences",
         kind: "http",
         uses: { upstream: prefs, version: 1 },
         with: {
@@ -331,6 +336,7 @@ export async function seed(
       },
       {
         id: "profile",
+        name: "Build the profile",
         kind: "transform",
         expr: `{
   "id": nodes.customer.body.id,
@@ -346,6 +352,7 @@ export async function seed(
       },
       {
         id: "tier",
+        name: "Pick the tier",
         kind: "transform",
         switch: {
           cases: [
@@ -367,6 +374,7 @@ export async function seed(
       },
       {
         id: "crm",
+        name: "Add to the CRM",
         kind: "http",
         uses: { upstream: crm, version: 1 },
         with: {
@@ -379,6 +387,7 @@ export async function seed(
       },
       {
         id: "summary",
+        name: "Summarise",
         kind: "transform",
         expr: '$merge([nodes.tier.body, { "crm_contact": nodes.crm.body.id }])',
         unhandled: { fail: true },
