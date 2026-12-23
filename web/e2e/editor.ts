@@ -41,11 +41,12 @@ export async function serve(page: Page, slug: string, data: unknown) {
 export const step = (page: Page, id: string) =>
   page.getByTestId(`rf__node-${id}`);
 
-// said is a card's second line: what the step calls, or, while a run is
-// shown, how it went: "running", "200" as it streams, "200, 12 ms" once
-// recorded.
+// said is a card's second line, the muted one under its name: what the step
+// calls, or, while a run is shown, how it went: "running", "200" as it
+// streams, "200, 12 ms" once recorded. A step with no name shows its id in
+// the code font, at the same size, above it.
 export const said = (page: Page, id: string) =>
-  step(page, id).locator("span.text-xs").first();
+  step(page, id).locator("span.text-xs.text-muted-foreground").first();
 
 // inRun is the part of a step's panel that says how it went in the run
 // shown, beside what the preview says it would do.
