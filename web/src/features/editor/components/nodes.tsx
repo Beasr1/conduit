@@ -41,18 +41,21 @@ const TAKEN =
   "data-taken:bg-path-soft data-taken:font-medium data-taken:text-path-foreground";
 
 // Frame is a step's request block, and the inside of a step that has no
-// others: a mark of its kind and its id, a line saying what it does, and
-// the handle connections come in at, on the left. Each handle has an id, since an edge names the
+// others: a mark of its kind and its name, or its id while it has none
+// (plan 11), a line saying what it does, and the handle connections come in
+// at, on the left. Each handle has an id, since an edge names the
 // handle it uses. A step with problems is marked. part says which part of
 // the step the block is, for the canvas to open when it's clicked.
 function Frame({
   id,
+  name,
   kind,
   problems,
   part,
   children,
 }: {
   id: string;
+  name?: string;
   kind: LucideIcon;
   problems: number;
   part?: string;
@@ -66,9 +69,15 @@ function Frame({
       <Handle type="target" position={Position.Left} id="in" />
       <span className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
         <Kind icon={kind} />
-        <span className="truncate font-mono text-sm font-medium">
-          {id || "(no id)"}
-        </span>
+        {name ? (
+          <span className="truncate text-sm font-medium" title={name}>
+            {name}
+          </span>
+        ) : (
+          <span className="truncate font-mono text-sm font-medium">
+            {id || "(no id)"}
+          </span>
+        )}
         {problems > 0 && <ProblemMark count={problems} />}
       </span>
       <span className="truncate text-xs text-muted-foreground [&_svg]:size-3 [&_svg]:shrink-0">
@@ -215,6 +224,7 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
     <Card problems={problems} strip={<UnhandledStrip step={node.id} />}>
       <Frame
         id={node.id}
+        name={node.name}
         kind={node.uses?.workflow !== undefined ? WorkflowIcon : ArrowRightIcon}
         problems={problems}
         part="request"
@@ -297,7 +307,12 @@ const TransformNode = memo(function TransformNode({
   const took = run?.state === "succeeded" ? run.status : undefined;
   return (
     <Card problems={problems} strip={<UnhandledStrip step={node.id} />}>
-      <Frame id={node.id} kind={BracesIcon} problems={problems}>
+      <Frame
+        id={node.id}
+        name={node.name}
+        kind={BracesIcon}
+        problems={problems}
+      >
         {run ? (
           <RunMark run={run} />
         ) : node.switch ? (
@@ -354,7 +369,12 @@ const UnknownNode = memo(function UnknownNode({ data }: NodeProps<FlowNode>) {
   if (!node) return null;
   return (
     <Card problems={problems}>
-      <Frame id={node.id} kind={ArrowRightIcon} problems={problems}>
+      <Frame
+        id={node.id}
+        name={node.name}
+        kind={ArrowRightIcon}
+        problems={problems}
+      >
         Unknown kind: {node.kind}
       </Frame>
       <Handle type="source" position={Position.Right} id="out" />

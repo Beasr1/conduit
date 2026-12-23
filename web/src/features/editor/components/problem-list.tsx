@@ -19,6 +19,7 @@ type Definition = components["schemas"]["Definition"];
 
 const fieldNames: Record<StepField, string> = {
   id: "Id",
+  name: "Name",
   kind: "Kind",
   request: "Request",
   expr: "Expression",

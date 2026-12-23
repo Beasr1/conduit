@@ -242,6 +242,41 @@ test("the id says how expressions read the step, by the id it has now", async ()
   expect(await within(panel).findByText("nodes.contacts")).toBeTruthy();
 });
 
+// A step's name is for people (plan 11): the canvas shows it first, in
+// place of the id, which expressions go on reading it by.
+test("a step's name goes on the canvas in place of its id, as it's typed", async () => {
+  renderEditor({ nodes: [{ id: "merge", kind: "transform", expr: "1" }] });
+  await pick("merge");
+  await screen.findByRole("complementary", { name: "Transform step" });
+  type("Name", "Build the profile");
+  const card = screen.getByTestId("rf__node-merge");
+  expect(await within(card).findByText("Build the profile")).toBeTruthy();
+  expect(within(card).queryByText("merge")).toBeNull();
+  // Emptied, the step has no name, and the canvas shows its id again.
+  type("Name", "");
+  expect(await within(card).findByText("merge")).toBeTruthy();
+});
+
+test("a problem with a step's name shows on its field", async () => {
+  renderEditor(
+    { nodes: [{ id: "merge", name: "Merge", kind: "transform", expr: "1" }] },
+    [
+      {
+        pointer: "/nodes/0/name",
+        code: "too_long",
+        detail: "a name is at most 200 characters; this one is 201",
+      },
+    ],
+  );
+  await pick("Merge");
+  const name = await screen.findByRole("textbox", { name: "Name" });
+  expect(name.getAttribute("aria-invalid")).toBe("true");
+  // In the panel's words: the server's, as a sentence.
+  expect(
+    screen.getByText("A name is at most 200 characters; this one is 201."),
+  ).toBeTruthy();
+});
+
 test("the URL goes into the step as it's typed", async () => {
   renderEditor(specExample);
   await pick("crm");

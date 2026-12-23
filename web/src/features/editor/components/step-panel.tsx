@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HttpStepForm } from "@/features/editor/components/http-step-form";
 import { Marked } from "@/features/editor/components/problem-mark";
 import { StepIdField } from "@/features/editor/components/step-id-field";
+import { StepNameField } from "@/features/editor/components/step-name-field";
 import { SaveAsUpstream } from "@/features/editor/components/save-as-upstream";
 import { RunSent } from "@/features/editor/components/step-run";
 import {
@@ -34,6 +35,7 @@ import { versionKey } from "@/features/editor/upstreams";
 const fieldsOf: Record<string, ReadonlySet<StepField | undefined>> = {
   http: new Set([
     "id",
+    "name",
     // A request of its own, which Publish refuses, shows by Save as
     // upstream.
     "request",
@@ -43,9 +45,9 @@ const fieldsOf: Record<string, ReadonlySet<StepField | undefined>> = {
     "unhandled",
     "unhandled_body",
   ]),
-  transform: new Set(["id", "expr", "unhandled", "unhandled_body"]),
+  transform: new Set(["id", "name", "expr", "unhandled", "unhandled_body"]),
 };
-const unknownKind = new Set<StepField | undefined>(["id", "kind"]);
+const unknownKind = new Set<StepField | undefined>(["id", "name", "kind"]);
 
 // StepSettings edits one step: its id, then what its kind has. An HTTP step
 // has a tab per block it's drawn as: Request, the call and its body; 2xx and
@@ -88,6 +90,7 @@ export function StepSettings({ index }: { index: number }) {
   return (
     <>
       <FieldError errors={asErrors(elsewhere)} />
+      <StepNameField index={index} />
       <StepIdField key={`id-${index}`} index={index} />
       {kind === "http" &&
         uses &&

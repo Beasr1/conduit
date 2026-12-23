@@ -19,6 +19,7 @@ export interface Check {
 // for its failures (plan 12), and its body.
 export type StepField =
   | "id"
+  | "name"
   | "kind"
   | "request"
   | "expr"
@@ -59,6 +60,7 @@ export const REQUEST_FIELDS: ReadonlySet<StepField | undefined> = new Set([
 // (plan 07).
 const OWN_FIELDS: ReadonlySet<StepField> = new Set([
   "id",
+  "name",
   "with",
   "unhandled",
   "unhandled_body",
@@ -207,6 +209,7 @@ function stepPlace(index: number, [part, sub, name, end]: string[]): Place {
   const step = { on: "step", index } as const;
   if (
     part === "id" ||
+    part === "name" ||
     part === "kind" ||
     part === "expr" ||
     part === "sample" ||
@@ -338,6 +341,7 @@ function partOf(d: Definition, place: Place): unknown {
         case undefined:
           return n;
         case "id":
+        case "name":
         case "kind":
         case "expr":
           return n?.[place.field];
