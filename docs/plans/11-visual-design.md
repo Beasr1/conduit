@@ -128,7 +128,7 @@ from config, so each can be tried on the real app:
       in light and in dark, showing a run on the canvas. Every frame
       measures its contrast pairs against the floor and all pass; the
       lowest is a connection at 3.3:1 against 3:1. Picked: Sage first.
-- [ ] Tokens in `web/src/index.css`: colours, a type scale, radii,
+- [x] Tokens in `web/src/index.css`: colours, a type scale, radii,
       spacing, focus. Fonts are bundled, since the CSP only allows fonts
       from our own origin (`font-src 'self'`).
       So far (2026-12-22): colours, fonts, radius and the focus ring, as a
@@ -142,7 +142,15 @@ from config, so each can be tried on the real app:
       it sits level with 14 of the text. Measured through nginx, every
       text on the lists, the editor, the upstream page, a dialog and
       sign-in is on the scale; before, there were 12.8, 18 and 20 px, code
-      at 14, and a wordmark at the browser's 16. Still to do: spacing.
+      at 14, and a wordmark at the browser's 16. The spacing scale,
+      2026-12-23: five of Tailwind's 4 px steps, 4, 8, 12, 16 and 24, each
+      with a job, in `index.css`. Tailwind makes every multiple, so a lint
+      rule, ESLint's own `no-restricted-syntax`, refuses any other padding,
+      margin or gap outside `components/ui`. Our code had used nine steps,
+      2 to 24, with 52 classes off the five; the tile used thirteen, so it
+      set none. A panel's and a form's groups are 16 apart, from 20, for
+      the compact panel the brief asks for; an icon sits in its line's
+      middle, as tall as the line, rather than nudged 2 px.
 - [ ] The canvas: steps, edges, handles of at least 24 px, selection,
       problems, run status.
       So far (2026-12-22): a mark of its kind on each step (a call, a

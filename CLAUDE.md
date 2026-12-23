@@ -270,7 +270,8 @@ CI (`.github/workflows/ci.yml`) runs `just setup` and `just check`, and
   new colour role goes in all three, light and dark, measured against the
   floor. The type scale is four sizes in `index.css`'s `@theme`, with
   Tailwind's others taken out, so `text-lg` or `font-bold` is a class lint
-  refuses; code is `font-mono text-xs` (web.md).
+  refuses; code is `font-mono text-xs` (web.md). A padding, margin or gap
+  is `1`, `2`, `3`, `4` or `6`, which lint holds outside `components/ui`.
 - style-mod, CodeMirror's style sheets, is patched (`web/patches/`) to
   give its `<style>` the page's nonce through `.nonce`, so the nonce never
   shows in the markup (plan 10). A CodeMirror update that brings another

@@ -213,6 +213,12 @@ the API is `/api` on the page's own origin.
 - Code is `font-mono text-xs` wherever it sits, `leading-normal` too where
   it runs to several lines. A field of code is `md:text-xs`, keeping the
   input's 16 on a phone, which zooms in on a field with less.
+- A padding, margin or gap is one of five steps, `1`, `2`, `3`, `4` or `6`,
+  each with its job in `index.css` (plan 11), and lint refuses the rest
+  outside `components/ui`: Tailwind makes every multiple of its 4 px, so
+  the theme can't take them out as it does the type sizes. Pick the step
+  by the job, not by eye. An icon beside text is as tall as the line
+  (`h-5` beside `text-sm`), not nudged into place.
 - The page's CSP refuses inline styles and eval. Base UI's own `<style>`
   elements are off (`CSPProvider disableStyleElements` in `main.tsx`), so a
   rule one of its parts needs goes in `index.css`; zod runs `jitless`.
