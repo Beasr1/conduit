@@ -35,7 +35,7 @@ import {
   updateEdge,
   updateNode,
 } from "@/features/editor/edits";
-import { UNHANDLED } from "@/features/editor/flow";
+import { NODE_WIDTH, UNHANDLED } from "@/features/editor/flow";
 import type { components } from "@/gen/schema";
 import { specExample as spec } from "@/test/fixtures";
 
@@ -414,7 +414,10 @@ test("an output moves into a step, respond, joined to the response's one answer,
     ],
   });
   // After the rightmost step it reads, level with their middle.
-  expect(moved.ui?.positions?.respond).toEqual({ x: 600 + 240 + 80, y: 200 });
+  expect(moved.ui?.positions?.respond).toEqual({
+    x: 600 + NODE_WIDTH + 80,
+    y: 200,
+  });
   expect(draft).not.toHaveProperty("response");
 });
 

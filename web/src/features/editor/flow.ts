@@ -15,8 +15,9 @@ type DefinitionNode = components["schemas"]["Node"];
 type StepOutcome = components["schemas"]["StepOutcome"];
 
 // Every node is drawn at this size, or taller to fit its outputs, so placing
-// nodes and drawing them agree.
-export const NODE_WIDTH = 240;
+// nodes and drawing them agree. 272 fits a name of about 20 characters
+// beside a call's responses, and of 13 beside a transform's cases (plan 11).
+export const NODE_WIDTH = 272;
 export const NODE_HEIGHT = 72;
 // The room between one rank of the layout and the next.
 export const RANK_GAP = 80;

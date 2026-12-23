@@ -48,6 +48,10 @@ import { type Refused, useEditor } from "@/features/editor/store";
 // The room kept between a picked step and the canvas's edge.
 const MARGIN = 24;
 
+// Fitting the workflow in view never zooms past its own size, so a small one
+// keeps its text at the type scale's sizes rather than doubling them.
+const FIT = { maxZoom: 1 };
+
 // Canvas draws the draft of workflow and turns what's done on it into edits
 // of the draft: a drag, a new edge, a deletion. React Flow keeps nothing of
 // its own. Read-only, nothing on it moves, and what's picked opens to read.
@@ -293,9 +297,10 @@ export function Canvas({ workflow }: { workflow: string }) {
       selectNodesOnDrag={false}
       colorMode="system"
       fitView
+      fitViewOptions={FIT}
     >
       <Background />
-      <Controls showInteractive={false} />
+      <Controls showInteractive={false} fitViewOptions={FIT} />
       {/* nokey: Delete or Backspace on these buttons would otherwise delete
           what's selected on the canvas. */}
       <Panel position="top-left" className="nokey flex flex-wrap gap-2">
