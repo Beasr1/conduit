@@ -203,6 +203,16 @@ the API is `/api` on the page's own origin.
   Tailwind 4 keeps its config in CSS (plan 11). A new role goes in every
   theme, light and dark, measured against the floor (design.md): text
   4.5:1 on the page and on a card, a line you need to see 3:1.
+- The type scale is four sizes in `index.css`'s `@theme`, and Tailwind's
+  others are taken out, so `@shadcn/lint` refuses `text-lg` as a class
+  Tailwind doesn't know (plan 11). They keep Tailwind's names: `text-xs`
+  12/16, `text-sm` 14/20 and the body's, `text-base` 16/24 for a heading,
+  `text-xl` 22/28 for a page's title. A new name such as `text-title`
+  would be taken by `cn` for a colour, and drop the colour beside it.
+  Weights are `font-normal`, `font-medium` and `font-semibold`.
+- Code is `font-mono text-xs` wherever it sits, `leading-normal` too where
+  it runs to several lines. A field of code is `md:text-xs`, keeping the
+  input's 16 on a phone, which zooms in on a field with less.
 - The page's CSP refuses inline styles and eval. Base UI's own `<style>`
   elements are off (`CSPProvider disableStyleElements` in `main.tsx`), so a
   rule one of its parts needs goes in `index.css`; zod runs `jitless`.

@@ -132,8 +132,17 @@ from config, so each can be tried on the real app:
       spacing, focus. Fonts are bundled, since the CSP only allows fonts
       from our own origin (`font-src 'self'`).
       So far (2026-12-22): colours, fonts, radius and the focus ring, as a
-      theme file each (Picked, above). Still to do: a type scale and
-      spacing.
+      theme file each (Picked, above). The type scale, 2026-12-23: the
+      tile's, four sizes with a job each, in `index.css`, and Tailwind's
+      others taken out, so lint refuses a size off it. 12/16 for what's
+      secondary and for code, 14/20 the body, 16/24 a heading and what's
+      typed on a phone, 22/28 a page's title; 400, 500 and 600. Code is
+      12 wherever it sits: DM Mono is as tall as Hanken Grotesk but wider
+      ("Find the customer" is 143 px in it at 14, 114 in Hanken), so 12 of
+      it sits level with 14 of the text. Measured through nginx, every
+      text on the lists, the editor, the upstream page, a dialog and
+      sign-in is on the scale; before, there were 12.8, 18 and 20 px, code
+      at 14, and a wordmark at the browser's 16. Still to do: spacing.
 - [ ] The canvas: steps, edges, handles of at least 24 px, selection,
       problems, run status.
       So far (2026-12-22): a mark of its kind on each step (a call, a
@@ -147,9 +156,13 @@ from config, so each can be tried on the real app:
       which `font-src 'self'` refuses, so `vite.config.ts` keeps fonts as
       files, and the browser test serving the page under a policy now
       holds `font-src 'self'` too. Step names, first on the card, added
-      2026-12-23 (What follows, above). Still to do: the sizes, with the
-      type scale; and a connection's spoken name, which says its steps by
-      id (`canvas.tsx`).
+      2026-12-23 (What follows, above). The sizes, 2026-12-23: a card is
+      272 px wide, from 240, which fits a name of about 20 characters
+      beside a call's responses and of 13 beside a transform's cases,
+      where "Pick the tier" was cut to "Pick the…"; Fit View stops at
+      100%, so a small workflow's text stays at the scale's sizes. Still
+      to do: a connection's spoken name, which says its steps by id
+      (`canvas.tsx`).
 - [ ] The detail panel, the workflow list, sign-in, errors and empty
       states.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
@@ -160,6 +173,10 @@ from config, so each can be tried on the real app:
 ## Open questions
 
 1. **Where do the cute touches go?** Decided from the style tiles.
+2. **Body at 14 or 13?** Built at 14, the tile's specimen (14/20). The
+   tile's frames were drawn at 13, for density; tried on the app, 13
+   tightens buttons, labels and the toolbar a little and leaves the
+   canvas and code as they are. It's one value in `index.css`.
 
 ## Sources
 

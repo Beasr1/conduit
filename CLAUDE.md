@@ -268,7 +268,9 @@ CI (`.github/workflows/ci.yml`) runs `just setup` and `just check`, and
   cobalt, each a file in `web/src/themes/` setting the same roles (plan
   11). Tailwind 4 has no `tailwind.config.js`; its config is that CSS. A
   new colour role goes in all three, light and dark, measured against the
-  floor.
+  floor. The type scale is four sizes in `index.css`'s `@theme`, with
+  Tailwind's others taken out, so `text-lg` or `font-bold` is a class lint
+  refuses; code is `font-mono text-xs` (web.md).
 - style-mod, CodeMirror's style sheets, is patched (`web/patches/`) to
   give its `<style>` the page's nonce through `.nonce`, so the nonce never
   shows in the markup (plan 10). A CodeMirror update that brings another
