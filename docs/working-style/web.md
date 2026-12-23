@@ -213,6 +213,9 @@ the API is `/api` on the page's own origin.
 - Code is `font-mono text-xs` wherever it sits, `leading-normal` too where
   it runs to several lines. A field of code is `md:text-xs`, keeping the
   input's 16 on a phone, which zooms in on a field with less.
+- In the detail panel, a one-line field is a `BesideField`, its label in
+  the column beside it; an editor that runs to several lines, an
+  expression, JSON or a tree, keeps its label above (plan 11).
 - A padding, margin or gap is one of five steps, `1`, `2`, `3`, `4` or `6`,
   each with its job in `index.css` (plan 11), and lint refuses the rest
   outside `components/ui`: Tailwind makes every multiple of its 4 px, so

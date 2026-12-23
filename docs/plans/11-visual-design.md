@@ -173,6 +173,25 @@ from config, so each can be tried on the real app:
       (`canvas.tsx`).
 - [ ] The detail panel, the workflow list, sign-in, errors and empty
       states.
+      Decided 2026-12-23: in the panel, a one-line field (a name, an id,
+      what a step uses, a parameter) has its label beside it, in a column,
+      as the tile has it, and an editor (an expression, JSON, a tree)
+      keeps its label above, at its full width. Labels above are measured
+      fastest to fill in; beside, the panel is a third shorter and scans
+      as an inspector does, which the brief's compact panel asks for. The
+      panel and the lists sit on the card's paper, as Sage's data does.
+      So far (2026-12-23): the panel on paper, a step's kind marked by its
+      title as on its card; Name, Id, what a step uses, and a parameter's
+      or an input field's value beside their labels (`BesideField`), the
+      value a one-line editor that grows as it's typed. The lists on
+      paper, their rows to its edges. The empty workflow list has its
+      drawing. A workflow, an upstream or an address that isn't there
+      says so under the header, with the way back, where it said
+      "Couldn't load it." or, for an address, showed no header; one that
+      couldn't load says why, with Try again. Sign-in sits under the
+      wordmark. Still to do: the Runs and Tests panels, a wall of text
+      each, where the brief asks a run's status to be a mark and a word;
+      the dialogs; and the toast that repeats a missing page's words.
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
       `just check` green.
 - [ ] design.md gains the rules this pass settles: the tokens, the type
@@ -180,7 +199,10 @@ from config, so each can be tried on the real app:
 
 ## Open questions
 
-1. **Where do the cute touches go?** Decided from the style tiles.
+1. **Where do the cute touches go?** Decided 2026-12-23: one, on the
+   empty workflow list, a small drawing of steps joined up, made of the
+   canvas's own cards and lines. Seen once per person, so it never grates.
+   The first run that succeeds stays plain.
 2. **Body at 14 or 13?** Built at 14, the tile's specimen (14/20). The
    tile's frames were drawn at 13, for density; tried on the app, 13
    tightens buttons, labels and the toolbar a little and leaves the
