@@ -226,11 +226,11 @@ export function HttpStepForm({ index }: { index: number }) {
           complete={fields}
         />
       </TabsContent>
-      <TabsContent value="body" keepMounted className="flex flex-col gap-5">
+      <TabsContent value="body" keepMounted className="flex flex-col gap-4">
         <StepBody index={index} />
       </TabsContent>
       <TabsContent value="retry" keepMounted>
-        <FieldGroup className="gap-5">
+        <FieldGroup>
           <div className="grid grid-cols-2 gap-3">
             <Field data-invalid={said.timeout.length > 0}>
               <div className="flex items-center gap-1">

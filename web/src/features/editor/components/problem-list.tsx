@@ -167,13 +167,11 @@ function Entry({ found: { place, code, message } }: { found: Found }) {
   );
 
   if (place.on === "workflow")
-    return (
-      <div className="flex flex-col gap-0.5 px-2 py-1.5 text-sm">{text}</div>
-    );
+    return <div className="flex flex-col gap-1 px-2 py-2 text-sm">{text}</div>;
   if (place.on === "connection" && !drawn(draft, place.index))
     return (
-      <div className="flex items-start justify-between gap-2 px-2 py-1.5">
-        <div className="flex flex-col gap-0.5 text-sm">{text}</div>
+      <div className="flex items-start justify-between gap-2 px-2 py-2">
+        <div className="flex flex-col gap-1 text-sm">{text}</div>
         {!readOnly && (
           <Button
             variant="outline"
@@ -212,7 +210,7 @@ function Entry({ found: { place, code, message } }: { found: Found }) {
   return (
     <Button
       variant="ghost"
-      className="h-auto w-full flex-col items-start gap-0.5 py-1.5 text-left font-normal whitespace-normal"
+      className="h-auto w-full flex-col items-start gap-1 py-2 text-left font-normal whitespace-normal"
       onClick={open}
     >
       {text}

@@ -217,7 +217,7 @@ export function StepInput({ index }: { index: number }) {
       ? (sample as Record<string, unknown>)
       : {};
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {fields.length === 0 && (
         <p className="text-sm text-muted-foreground">
           The workflow takes no input.
@@ -326,7 +326,7 @@ export function StepParameters({ index }: { index: number }) {
   const names = (pinned?.parameters ?? []).map((p) => p.name);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {names.length === 0 && (
         <p className="text-sm text-muted-foreground">
           The upstream takes no parameters.

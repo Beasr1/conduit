@@ -105,7 +105,7 @@ export function MappingField({
         <FieldError errors={asErrors(problems)} />
       </Field>
       {preview.data !== undefined && (
-        <section className="flex flex-col gap-1.5 text-sm">
+        <section className="flex flex-col gap-2 text-sm">
           {result(preview.data.preview, preview.data.of)}
         </section>
       )}
@@ -191,13 +191,13 @@ export function Reads({
   );
   if (folded)
     return (
-      <details className="flex flex-col gap-1.5 text-sm">
+      <details className="flex flex-col gap-2 text-sm">
         <summary className="cursor-pointer font-medium">{title}</summary>
-        <div className="mt-1.5 flex flex-col gap-1.5">{body}</div>
+        <div className="mt-2 flex flex-col gap-2">{body}</div>
       </details>
     );
   return (
-    <section className="flex flex-col gap-1.5 text-sm">
+    <section className="flex flex-col gap-2 text-sm">
       <div className="flex items-center gap-1">
         <h3 className="font-medium">{title}</h3>
         <Hint about={title}>

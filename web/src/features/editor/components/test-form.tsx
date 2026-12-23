@@ -481,16 +481,16 @@ function TestOutcome({
             const check = result.test.checks[k];
             return (
               check && (
-                <li key={k} className="flex items-start gap-1.5">
+                <li key={k} className="flex items-start gap-2">
                   {c.passed ? (
                     <CheckIcon
                       aria-label="Passed"
-                      className="mt-0.5 size-4 shrink-0"
+                      className="h-5 w-4 shrink-0"
                     />
                   ) : (
                     <XIcon
                       aria-label="Failed"
-                      className="mt-0.5 size-4 shrink-0 text-destructive"
+                      className="h-5 w-4 shrink-0 text-destructive"
                     />
                   )}
                   <span className="min-w-0 font-mono text-xs wrap-anywhere">
@@ -505,7 +505,7 @@ function TestOutcome({
       {(result.schema ?? []).length > 0 && (
         <div className="flex flex-col gap-1 text-sm">
           <p>The body doesn&apos;t match the answer&apos;s schema:</p>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc pl-4">
             {(result.schema ?? []).map((p) => (
               <li key={`${p.pointer}${p.detail}`}>
                 <span className="font-mono text-xs">{p.pointer || "body"}</span>

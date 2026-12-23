@@ -267,7 +267,7 @@ function CaseTab({
     },
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Reads
         into="the field the cursor was last in"
         preview={preview}
@@ -361,7 +361,7 @@ function Holds({
   const k = statuses.findIndex((status) => status === gives?.status);
   const none = p.problems.some((pr) => pr.pointer === `/nodes/${index}/switch`);
   return (
-    <section className="flex flex-col gap-1.5 text-sm">
+    <section className="flex flex-col gap-2 text-sm">
       {p.skipped ? (
         <Skipped />
       ) : gives === undefined ? (

@@ -185,7 +185,7 @@ function UsedBy({ name }: { name: string }) {
   if (workflows.length + upstreams.length === 0)
     return <span className="text-muted-foreground">Nothing</span>;
   return (
-    <ul className="flex flex-col gap-0.5">
+    <ul className="flex flex-col gap-1">
       {workflows.map((w) => (
         <li key={`${w.workflow_id}@${w.revision}`}>
           <Link

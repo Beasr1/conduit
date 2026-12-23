@@ -18,7 +18,7 @@ export function sendsTheRun(text: string | undefined): boolean {
 export function WholeRunNote({ text }: { text: string | undefined }) {
   if (!sendsTheRun(text)) return null;
   return (
-    <p className="flex gap-1.5 text-sm text-muted-foreground [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+    <p className="flex gap-2 text-sm text-muted-foreground [&_svg]:h-5 [&_svg]:w-3.5 [&_svg]:shrink-0">
       <TriangleAlertIcon aria-hidden />
       This sends callers what the run read, upstream headers and all, which can
       carry secrets. Send the fields they need.

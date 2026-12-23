@@ -64,10 +64,10 @@ function Frame({
   return (
     <div
       data-part={part}
-      className="relative flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3"
+      className="relative flex min-w-0 flex-1 flex-col justify-center gap-1 px-3"
     >
       <Handle type="target" position={Position.Left} id="in" />
-      <span className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+      <span className="flex items-center gap-2 [&_svg]:size-3.5 [&_svg]:shrink-0">
         <Kind icon={kind} />
         {name ? (
           <span className="truncate text-sm font-medium" title={name}>
@@ -247,7 +247,7 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
             key={o}
             data-part={o}
             data-taken={o === got || undefined}
-            className={`relative flex flex-1 items-center gap-1 border-b px-2.5 first:rounded-tr-md [&_svg]:size-3 ${TAKEN}`}
+            className={`relative flex flex-1 items-center gap-1 border-b px-2 first:rounded-tr-md [&_svg]:size-3 ${TAKEN}`}
           >
             {o}
             {o === got && (
@@ -267,7 +267,7 @@ const HttpNode = memo(function HttpNode({ id, data }: NodeProps<FlowNode>) {
         {!node.uses && (
           <div
             data-part="add"
-            className="flex flex-1 items-center px-2.5 text-muted-foreground"
+            className="flex flex-1 items-center px-2 text-muted-foreground"
           >
             + Add
           </div>
@@ -330,7 +330,7 @@ const TransformNode = memo(function TransformNode({
               key={exit.part}
               data-part={exit.part}
               data-taken={exit.status === took || undefined}
-              className={`relative flex min-w-0 flex-1 items-center gap-1 border-b px-2.5 first:rounded-tr-md [&_svg]:size-3 [&_svg]:shrink-0 ${TAKEN}`}
+              className={`relative flex min-w-0 flex-1 items-center gap-1 border-b px-2 first:rounded-tr-md [&_svg]:size-3 [&_svg]:shrink-0 ${TAKEN}`}
             >
               <span className="min-w-0 truncate">{exit.label}</span>{" "}
               <span className="shrink-0">· {exit.status}</span>
@@ -350,7 +350,7 @@ const TransformNode = memo(function TransformNode({
           ))}
           <div
             data-part="add"
-            className="flex flex-1 items-center px-2.5 text-muted-foreground"
+            className="flex flex-1 items-center px-2 text-muted-foreground"
           >
             + Case
           </div>
@@ -437,7 +437,7 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
               data-part={String(status)}
               data-unjoined={froms[k] === "" || undefined}
               data-taken={status === answered || undefined}
-              className={`relative flex flex-1 items-center gap-1 border-b px-2.5 first:rounded-tl-md data-unjoined:text-muted-foreground [&_svg]:size-3 ${TAKEN}`}
+              className={`relative flex flex-1 items-center gap-1 border-b px-2 first:rounded-tl-md data-unjoined:text-muted-foreground [&_svg]:size-3 ${TAKEN}`}
             >
               <Handle
                 type="target"
@@ -458,13 +458,13 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
           ))}
           <div
             data-part="add"
-            className="flex flex-1 items-center px-2.5 text-muted-foreground"
+            className="flex flex-1 items-center px-2 text-muted-foreground"
           >
             + Add
           </div>
         </div>
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3">
-          <span className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0">
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3">
+          <span className="flex items-center gap-2 [&_svg]:size-3.5 [&_svg]:shrink-0">
             <Kind icon={CornerDownLeftIcon} />
             <span className="truncate text-sm font-medium">Response</span>
             {problems > 0 && <ProblemMark count={problems} />}

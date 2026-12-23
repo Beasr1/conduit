@@ -61,7 +61,7 @@ function useRecorded(step: string) {
 // InRun frames what a part of a step's panel says about the run shown.
 function InRun({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-5 flex flex-col gap-1.5 rounded-md border p-3 text-sm">
+    <section className="mb-4 flex flex-col gap-2 rounded-md border p-3 text-sm">
       <h3 className="font-medium">{title}</h3>
       {children}
     </section>
@@ -72,7 +72,7 @@ function InRun({ title, children }: { title: string; children: ReactNode }) {
 function Headers({ headers }: { headers: Record<string, string> }) {
   if (Object.keys(headers).length === 0) return null;
   return (
-    <dl className="flex flex-col gap-0.5">
+    <dl className="flex flex-col gap-1">
       {Object.entries(headers).map(([name, value]) => (
         <div key={name} className="font-mono text-xs break-all">
           <dt className="inline">{name}: </dt>

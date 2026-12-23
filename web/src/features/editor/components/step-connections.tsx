@@ -91,7 +91,7 @@ export function StepConnections({ index, on }: { index: number; on?: number }) {
 
   return (
     <section className="flex flex-col gap-3 text-sm">
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <h3 className="font-medium">Then</h3>
         {leaving.length === 0 && gives.length === 0 ? (
           <p className="text-muted-foreground">None yet.</p>
@@ -165,7 +165,7 @@ function AnswerRow({ status }: { status: number | undefined }) {
     <li>
       <Button
         variant="ghost"
-        className="h-auto w-full justify-start gap-2 py-1.5 text-left font-normal [&_svg]:size-3.5"
+        className="h-auto w-full justify-start gap-2 py-2 text-left font-normal [&_svg]:size-3.5"
         onClick={() => show("nodes", RESPONSE)}
       >
         <span>Response {status}:</span>{" "}
@@ -202,7 +202,7 @@ function Row({ index }: { index: number }) {
     <li>
       <Button
         variant="ghost"
-        className="h-auto w-full justify-start gap-2 py-1.5 text-left font-normal [&_svg]:size-3.5"
+        className="h-auto w-full justify-start gap-2 py-2 text-left font-normal [&_svg]:size-3.5"
         onClick={open}
       >
         {/* The spaces are text of their own: a name drops one at the end

@@ -61,7 +61,7 @@ export function StepUnhandled({ index }: { index: number }) {
       section.current?.scrollIntoView?.({ block: "nearest" });
   }, [part, http]);
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <RunCaught index={index} />
       <section
         ref={section}

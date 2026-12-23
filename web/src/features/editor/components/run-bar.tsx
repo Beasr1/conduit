@@ -19,7 +19,7 @@ export function RunBar({ moved }: { moved: (revision: number) => boolean }) {
   // nokey: Delete or Backspace on its buttons would otherwise delete what's
   // selected on the canvas.
   return (
-    <div className="nokey flex basis-full flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-sm">
+    <div className="nokey flex basis-full flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
       {/* A status, so a screen reader hears the run end. */}
       <p role="status">
         {run.data

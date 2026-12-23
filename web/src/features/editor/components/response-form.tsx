@@ -61,7 +61,7 @@ function Answers() {
   const seen = new Map<number, number>();
   return (
     <section className="flex flex-col gap-3 text-sm">
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center gap-1">
           <h3 className="font-medium">Answers</h3>
           <Hint about="Answers">
@@ -228,7 +228,7 @@ function AnswerLine({
       <Button
         id={`response-answer-${answer}-line-${line}`}
         variant="ghost"
-        className="h-auto min-w-0 flex-1 justify-start gap-2 py-1.5 text-left font-normal [&_svg]:size-3.5"
+        className="h-auto min-w-0 flex-1 justify-start gap-2 py-2 text-left font-normal [&_svg]:size-3.5"
         onClick={open}
       >
         {/* The spaces are text of their own: a name drops one at the end of
@@ -338,7 +338,7 @@ function ErrorBody() {
   const preview = usePreview();
   if (body === undefined)
     return (
-      <section className="flex flex-col gap-1.5 text-sm">
+      <section className="flex flex-col gap-2 text-sm">
         <div className="flex items-center gap-1">
           <h3 className="font-medium">Error body</h3>
           <Hint about="the error body">
@@ -359,7 +359,7 @@ function ErrorBody() {
       </section>
     );
   return (
-    <section className="flex flex-col gap-1.5 text-sm">
+    <section className="flex flex-col gap-2 text-sm">
       <MappingField
         id="response-errors"
         label="Error body"

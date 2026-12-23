@@ -22,7 +22,22 @@
    - base, 16/24: a panel's, a dialog's or a card's heading; and what's
      typed into a field on a phone, which zooms in on anything smaller.
    - xl, 22/28: a page's one title.
-   400 to read, 500 for a label or a name, 600 for a title or a heading. */
+   400 to read, 500 for a label or a name, 600 for a title or a heading.
+
+   The spacing scale (plan 11): Tailwind's 4 px steps, five of them, each
+   with one job. Every multiple exists in Tailwind, so lint refuses a
+   padding, margin or gap off these (eslint.config.js); a part under
+   components/ui keeps its own geometry.
+   - 1, 4 px: inside one thing: the lines of one item (a step's name and
+     the line under it), a word and the mark beside it.
+   - 2, 8 px: between the parts of a group: an icon and its words, a label
+     and its field, a heading and what it heads, buttons side by side, a
+     list's items, the inside of a list's row.
+   - 3, 12 px: inside a small surface: a step's card, a bar, a code block.
+   - 4, 16 px: between a panel's or a form's groups, and inside a panel or
+     a dialog. The detail panel is compact, so its fields are 16 apart.
+   - 6, 24 px: a page's gutter, and between its sections.
+   Lines of code sit 18 apart (leading-normal), with no gap between them. */
 @theme {
   --text-*: initial;
   --text-xs: 0.75rem;

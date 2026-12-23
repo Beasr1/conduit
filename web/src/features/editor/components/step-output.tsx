@@ -38,7 +38,7 @@ export function StepOutput({
 }) {
   const [kept, setKept] = useState(0);
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <RunGot
         index={index}
         status={status}

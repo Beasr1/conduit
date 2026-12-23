@@ -91,7 +91,7 @@ export function TestsPanel({ workflow }: { workflow: string }) {
         <li key={t.id}>
           <Button
             variant="ghost"
-            className="h-auto w-full flex-col items-start gap-0.5 py-1.5 text-left font-normal whitespace-normal"
+            className="h-auto w-full flex-col items-start gap-1 py-2 text-left font-normal whitespace-normal"
             onClick={() => setOpen(t.id)}
           >
             <span className="font-medium wrap-break-word">{t.name}</span>

@@ -29,7 +29,7 @@ export function RunList({ workflow }: { workflow: string }) {
           <Button
             variant="ghost"
             aria-current={r.id === shown || undefined}
-            className="h-auto w-full flex-col items-start gap-0.5 py-1.5 text-left font-normal whitespace-normal aria-current:bg-muted"
+            className="h-auto w-full flex-col items-start gap-1 py-2 text-left font-normal whitespace-normal aria-current:bg-muted"
             onClick={() => showRun(r.id)}
           >
             <span className="font-medium">

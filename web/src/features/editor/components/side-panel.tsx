@@ -131,7 +131,7 @@ export function SidePanel({ workflow }: { workflow: string }) {
   return (
     <aside
       aria-labelledby="panel-title"
-      className="nokey flex w-96 shrink-0 flex-col gap-5 overflow-y-auto rounded-lg border p-4"
+      className="nokey flex w-96 shrink-0 flex-col gap-4 overflow-y-auto rounded-lg border p-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="panel-title" className="font-heading text-base font-semibold">

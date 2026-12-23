@@ -24,7 +24,7 @@ export function DataTree({
   tags?: ReadonlyMap<string, string>;
 }) {
   return (
-    <ul className="flex flex-col gap-0.5 font-mono text-xs">
+    <ul className="flex flex-col font-mono text-xs leading-normal">
       <Children
         value={value}
         path=""
@@ -129,7 +129,7 @@ function Entry({
         <button
           type="button"
           aria-label={`Insert ${path}`}
-          className="rounded-sm px-0.5 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="rounded-sm px-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           onClick={() => onPick(path)}
         >
           {name}
@@ -151,7 +151,7 @@ function Entry({
         )}
       </div>
       {holds && open && (
-        <ul className="ml-4 flex flex-col gap-0.5">
+        <ul className="ml-4 flex flex-col">
           <Children
             value={value}
             path={path}

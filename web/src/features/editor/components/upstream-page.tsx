@@ -295,7 +295,7 @@ function UsedBy({ id }: { id: string }) {
           {archived ? "No workflow uses it." : "No workflow uses it yet."}
         </p>
       ) : (
-        <ul className="flex flex-col gap-0.5">
+        <ul className="flex flex-col gap-1">
           {workflows.map((w) => (
             <li key={`${w.workflow_id}@${w.revision}`}>
               <Link
