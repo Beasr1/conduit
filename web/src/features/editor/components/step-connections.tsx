@@ -137,7 +137,7 @@ export function StepConnections({ index, on }: { index: number; on?: number }) {
           </SelectTrigger>
           <SelectContent>
             {reachable.map((id) => (
-              <SelectItem key={id} value={id} className="font-mono">
+              <SelectItem key={id} value={id} className="font-mono text-xs">
                 {id}
               </SelectItem>
             ))}
@@ -208,11 +208,11 @@ function Row({ index }: { index: number }) {
         {/* The spaces are text of their own: a name drops one at the end
             of an element's text, and a flex row doesn't draw them. */}
         <span className="sr-only">Connection to</span>{" "}
-        <span className="font-mono">{to}</span>{" "}
+        <span className="font-mono text-xs">{to}</span>{" "}
         <span className="min-w-0 flex-1 truncate text-muted-foreground">
           {when ? (
             <>
-              if <span className="font-mono">{when}</span>
+              if <span className="font-mono text-xs">{when}</span>
             </>
           ) : (
             "always"

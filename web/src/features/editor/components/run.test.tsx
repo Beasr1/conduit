@@ -170,10 +170,14 @@ async function run() {
 }
 
 // line is a step's second line on the canvas: what it calls, or, while a
-// run is shown, how it went.
+// run is shown, how it went. It's the card's small quiet line; the id in
+// place of a name is small too, as code.
 function line(step: string) {
   return within(screen.getByTestId(`rf__node-${step}`)).getAllByText(
-    (_text, el) => el?.tagName === "SPAN" && el.className.includes("text-xs"),
+    (_text, el) =>
+      el?.tagName === "SPAN" &&
+      el.className.includes("text-xs") &&
+      el.className.includes("text-muted-foreground"),
   )[0]?.textContent;
 }
 

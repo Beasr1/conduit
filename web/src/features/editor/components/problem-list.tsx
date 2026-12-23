@@ -301,7 +301,7 @@ export function Where({ place, draft }: { place: Place; draft: Definition }) {
                     : `Query parameter “${place.name}”`;
       return (
         <>
-          <span className="font-mono">{id}</span>
+          <span className="font-mono text-xs">{id}</span>
           {part && ` · ${part}`}
         </>
       );
@@ -310,14 +310,14 @@ export function Where({ place, draft }: { place: Place; draft: Definition }) {
       const e = draft.edges?.[place.index];
       return (
         <>
-          Connection <span className="font-mono">{e?.from}</span>
+          Connection <span className="font-mono text-xs">{e?.from}</span>
           {e?.on !== undefined && (
             <>
               {" "}
-              (<span className="font-mono">{e.on}</span>)
+              (<span className="font-mono text-xs">{e.on}</span>)
             </>
           )}{" "}
-          → <span className="font-mono">{e?.to}</span>
+          → <span className="font-mono text-xs">{e?.to}</span>
           {place.field === "when" && " · Condition"}
           {place.field === "required" && " · Required"}
         </>

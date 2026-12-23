@@ -266,7 +266,7 @@ function InputField({
       hint={
         <>
           JSONata over the input. The workflow reads it as{" "}
-          <span className="font-mono">input.{name}</span>.{" "}
+          <span className="font-mono text-xs">input.{name}</span>.{" "}
           {required ? "Required: Publish asks for it. " : ""}
           {sample === undefined
             ? "Left empty, previews give it nothing."
@@ -308,7 +308,7 @@ function Calls({ preview: p }: { preview: Preview }) {
         </p>
       ) : (
         <>
-          <p className="font-mono">{gets.status}</p>
+          <p className="font-mono text-xs">{gets.status}</p>
           <JsonBlock value={gets.body ?? null} />
         </>
       )}
@@ -359,7 +359,7 @@ function ParameterField({ index, name }: { index: number; name: string }) {
       hint={
         <>
           JSONata over the input. The upstream&apos;s request reads it as{" "}
-          <span className="font-mono">{`{{ ${name} }}`}</span>.
+          <span className="font-mono text-xs">{`{{ ${name} }}`}</span>.
         </>
       }
       placeholder="input.user_id"

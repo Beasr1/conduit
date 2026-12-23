@@ -75,7 +75,7 @@ function ShownOnce({
               id="key-value"
               readOnly
               value={value}
-              className="font-mono"
+              className="font-mono md:text-xs"
               onFocus={(e) => e.currentTarget.select()}
             />
             <Button variant="outline" onClick={() => void copy()}>
@@ -243,7 +243,8 @@ export function RotateKeyDialog({
           <DialogTitle>Rotate {k.name}</DialogTitle>
           <DialogDescription>
             Its caller gets a new key, and the old one,{" "}
-            <span className="font-mono">{k.prefix}…</span>, stops when you pick.
+            <span className="font-mono text-xs">{k.prefix}…</span>, stops when
+            you pick.
           </DialogDescription>
         </DialogHeader>
         {made ? (
@@ -324,8 +325,8 @@ export function RevokeKeyDialog({
         <DialogHeader>
           <DialogTitle>Revoke {k.name}?</DialogTitle>
           <DialogDescription>
-            Its key <span className="font-mono">{k.prefix}…</span> stops working
-            at once, for good. It stays listed.
+            Its key <span className="font-mono text-xs">{k.prefix}…</span> stops
+            working at once, for good. It stays listed.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

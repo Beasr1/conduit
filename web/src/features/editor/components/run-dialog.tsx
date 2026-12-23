@@ -101,7 +101,7 @@ export function RunButton({
           <FieldLabel htmlFor="run-input">Input</FieldLabel>
           <Textarea
             id="run-input"
-            className="min-h-32 font-mono"
+            className="min-h-32 font-mono leading-normal md:text-xs"
             spellCheck={false}
             aria-invalid={said.length > 0}
             value={text}

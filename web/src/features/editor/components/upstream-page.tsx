@@ -346,7 +346,7 @@ function Parameters() {
       {parameters.length === 0 && (
         <p className="text-muted-foreground">
           None yet. Its request reads a parameter by name, as{" "}
-          <span className="font-mono">{"{{ user_id }}"}</span>.
+          <span className="font-mono text-xs">{"{{ user_id }}"}</span>.
         </p>
       )}
       {parameters.length > 0 && (
@@ -388,7 +388,7 @@ function Parameters() {
       >
         <Input
           aria-label="Add a parameter"
-          className="font-mono"
+          className="font-mono md:text-xs"
           placeholder="user_id"
           value={added}
           onChange={(e) => setAdded(e.target.value.trim())}
@@ -437,7 +437,7 @@ function ParameterRow({
       <div className="flex flex-wrap items-center gap-2">
         <Input
           aria-label={`Name of parameter ${parameter.name}`}
-          className="w-full font-mono @md:w-auto @md:flex-1"
+          className="w-full font-mono md:text-xs @md:w-auto @md:flex-1"
           value={parameter.name}
           onChange={(e) => onChange({ ...parameter, name: e.target.value })}
         />
@@ -496,7 +496,7 @@ function Masked() {
       {masked.length === 0 && (
         <p className="text-muted-foreground">
           None. Add a field as an expression reads it, as{" "}
-          <span className="font-mono">customer.emirates_id</span>.
+          <span className="font-mono text-xs">customer.emirates_id</span>.
         </p>
       )}
       <MaskedFields

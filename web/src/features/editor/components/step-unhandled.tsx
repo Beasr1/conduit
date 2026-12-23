@@ -77,7 +77,7 @@ export function StepUnhandled({ index }: { index: number }) {
               ? "A status with no response, the connection or a timeout after its retries, a body over the cap or a 2xx body that isn't JSON, an address it may not call, or its JSONata failing."
               : "Its JSONata failing: its expression, or a case's."}{" "}
             The steps after read it as{" "}
-            <span className="font-mono">{`nodes.${id}.error`}</span>.
+            <span className="font-mono text-xs">{`nodes.${id}.error`}</span>.
           </Hint>
         </div>
         <FieldError errors={asErrors(deciding)} />
@@ -159,8 +159,8 @@ function UnhandledBody({ index, id }: { index: number; id: string }) {
           <>
             JSONata over what the step reads, its failure among it. The steps
             after read its value as{" "}
-            <span className="font-mono">{`nodes.${id}.body`}</span>, and an
-            answer joined to Unhandled answers with it.
+            <span className="font-mono text-xs">{`nodes.${id}.body`}</span>, and
+            an answer joined to Unhandled answers with it.
           </>
         }
         initial={editor.getState().draft.nodes[index]?.unhandled?.body ?? ""}

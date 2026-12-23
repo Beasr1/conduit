@@ -107,7 +107,7 @@ export function MaskedFields({
           <div className="flex flex-wrap items-center gap-2">
             <Input
               aria-label={`Masked field ${f.field}`}
-              className="w-full font-mono @md:w-auto @md:flex-1"
+              className="w-full font-mono md:text-xs @md:w-auto @md:flex-1"
               autoComplete="off"
               spellCheck={false}
               value={f.field}
@@ -148,7 +148,7 @@ export function MaskedFields({
         <Input
           id={id}
           aria-label="Add a masked field"
-          className="font-mono"
+          className="font-mono md:text-xs"
           autoComplete="off"
           spellCheck={false}
           placeholder="customer.emirates_id"

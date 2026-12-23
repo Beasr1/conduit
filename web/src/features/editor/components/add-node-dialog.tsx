@@ -134,8 +134,8 @@ export function AddNodeDialog({
           <DialogTitle>Add {label}</DialogTitle>
           <DialogDescription>
             In expressions, a step is{" "}
-            <span className="font-mono">nodes.&lt;id&gt;</span>, so give it an
-            id that says what it does.
+            <span className="font-mono text-xs">nodes.&lt;id&gt;</span>, so give
+            it an id that says what it does.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -144,7 +144,7 @@ export function AddNodeDialog({
               <FieldLabel htmlFor={`new-${kind}-id`}>Id</FieldLabel>
               <Input
                 id={`new-${kind}-id`}
-                className="font-mono"
+                className="font-mono md:text-xs"
                 placeholder="fetch_user"
                 aria-invalid={!!errors.id}
                 {...form.register("id")}

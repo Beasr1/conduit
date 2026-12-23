@@ -143,7 +143,7 @@ function SampleInputField({
       </div>
       <Textarea
         id={`${id}-sample-input`}
-        className="min-h-16 font-mono"
+        className="min-h-16 font-mono leading-normal md:text-xs"
         spellCheck={false}
         placeholder={`{ ${(parameters.length > 0 ? parameters : ["user_id"]).map((p) => `"${p}": …`).join(", ")} }`}
         aria-invalid={said.length > 0}
@@ -249,7 +249,7 @@ export function UpstreamSamples({
               <div className="flex items-start gap-2">
                 <Input
                   aria-label={`Response ${k + 1} status`}
-                  className="w-20 font-mono"
+                  className="w-20 font-mono md:text-xs"
                   inputMode="numeric"
                   aria-invalid={mine.status !== undefined}
                   value={r.status}
@@ -257,7 +257,7 @@ export function UpstreamSamples({
                 />
                 <Textarea
                   aria-label={`Response ${k + 1} body`}
-                  className="min-h-16 flex-1 font-mono"
+                  className="min-h-16 flex-1 font-mono leading-normal md:text-xs"
                   spellCheck={false}
                   placeholder={
                     k === 0 ? '{ "id": "7" }' : '{ "error": "not found" }'

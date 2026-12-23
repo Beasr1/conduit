@@ -119,7 +119,7 @@ function ExpressionForm({ index }: { index: number }) {
         hint={
           <>
             JSONata over the input. The steps after read its value as{" "}
-            <span className="font-mono">{`nodes.${id}.body`}</span>.
+            <span className="font-mono text-xs">{`nodes.${id}.body`}</span>.
           </>
         }
         initial={editor.getState().draft.nodes[index]?.expr ?? ""}
@@ -558,7 +558,7 @@ function AddCase({ index, relaid }: { index: number; relaid: Relaid }) {
         <Input
           id="step-new-case-status"
           inputMode="numeric"
-          className="w-28 font-mono"
+          className="w-28 font-mono md:text-xs"
           aria-invalid={said.length > 0}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -728,7 +728,7 @@ function StatusField({
       <Input
         id={id}
         inputMode="numeric"
-        className="w-28 font-mono"
+        className="w-28 font-mono md:text-xs"
         aria-invalid={said.length > 0}
         value={text}
         onChange={(e) => {

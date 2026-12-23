@@ -168,13 +168,17 @@ export function HttpStepForm({ index }: { index: number }) {
                     id="step-method"
                     aria-label="Method"
                     aria-invalid={found.method.length > 0}
-                    className="font-mono"
+                    className="font-mono text-xs"
                   >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {METHODS.map((m) => (
-                      <SelectItem key={m} value={m} className="font-mono">
+                      <SelectItem
+                        key={m}
+                        value={m}
+                        className="font-mono text-xs"
+                      >
                         {m}
                       </SelectItem>
                     ))}
@@ -344,7 +348,7 @@ function Rows({
                 id={`step-${name}-${i}-name`}
                 aria-label={`${noun} ${i + 1} name`}
                 placeholder="Name"
-                className="font-mono"
+                className="font-mono md:text-xs"
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={badName}

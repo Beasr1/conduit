@@ -12,6 +12,34 @@
 /* Dark mode follows the system, as Tailwind 4's own dark: variant does, so
    shadcn's class-based override (.dark on an ancestor) is left out. */
 
+/* The type scale (plan 11): four sizes, each with one job, and three
+   weights. Tailwind's other sizes and weights are taken out, so a class off
+   the scale is one Tailwind doesn't know, which lint refuses.
+   - xs, 12/16: what's secondary, a hint, what a step calls, a count; and
+     code, wherever it is, 18 between its lines where it runs to several.
+     The code face is wider, so 12 of it sits level with 14 of the text.
+   - sm, 14/20: what's read and acted on, the body of every screen.
+   - base, 16/24: a panel's, a dialog's or a card's heading; and what's
+     typed into a field on a phone, which zooms in on anything smaller.
+   - xl, 22/28: a page's one title.
+   400 to read, 500 for a label or a name, 600 for a title or a heading. */
+@theme {
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-xl--letter-spacing: -0.015em;
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+}
+
 @theme inline {
   --font-sans: var(--font-ui);
   --font-heading: var(--font-display);
@@ -162,8 +190,9 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Text without a size of its own is the body's, not the browser's 16. */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-sm text-foreground;
   }
   html {
     @apply font-sans;

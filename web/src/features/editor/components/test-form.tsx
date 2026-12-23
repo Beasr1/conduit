@@ -241,7 +241,7 @@ export function TestForm({
             </div>
             <Textarea
               id="test-input"
-              className="min-h-24 font-mono"
+              className="min-h-24 font-mono leading-normal md:text-xs"
               spellCheck={false}
               aria-invalid={read.error !== undefined}
               value={input}
@@ -325,7 +325,7 @@ export function TestForm({
                     <div className="flex gap-2">
                       <Input
                         aria-label={`Check ${k + 1} path`}
-                        className="font-mono"
+                        className="font-mono md:text-xs"
                         placeholder="status"
                         spellCheck={false}
                         value={r.path}
@@ -336,7 +336,7 @@ export function TestForm({
                       {r.is !== "exists" && (
                         <Input
                           aria-label={`Check ${k + 1} value`}
-                          className="font-mono"
+                          className="font-mono md:text-xs"
                           placeholder="200"
                           spellCheck={false}
                           value={r.value}
@@ -508,8 +508,8 @@ function TestOutcome({
           <ul className="list-disc pl-5">
             {(result.schema ?? []).map((p) => (
               <li key={`${p.pointer}${p.detail}`}>
-                <span className="font-mono">{p.pointer || "body"}</span>:{" "}
-                {p.detail}
+                <span className="font-mono text-xs">{p.pointer || "body"}</span>
+                : {p.detail}
               </li>
             ))}
           </ul>
@@ -518,7 +518,7 @@ function TestOutcome({
       {result.answer && (
         <details className="text-sm">
           <summary className="cursor-pointer">Answer</summary>
-          <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs">
+          <pre className="mt-1 overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs leading-normal">
             {showJSON(result.answer.body) || "No body"}
           </pre>
         </details>

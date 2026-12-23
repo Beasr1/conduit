@@ -79,7 +79,8 @@ function KeyList({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            <span className="font-mono">{k.prefix}…</span> · {stateOf(k)}
+            <span className="font-mono text-xs">{k.prefix}…</span> ·{" "}
+            {stateOf(k)}
           </p>
         </li>
       ))}
@@ -103,7 +104,7 @@ export function KeysPanel({ workflow }: { workflow: string }) {
     <>
       <p className="text-sm text-muted-foreground">
         A caller sends its key as{" "}
-        <span className="font-mono break-all">
+        <span className="font-mono text-xs break-all">
           Authorization: Bearer &lt;key&gt;
         </span>
         .

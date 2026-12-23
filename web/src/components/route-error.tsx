@@ -11,7 +11,7 @@ export function RouteError({ home }: { home: string }) {
   if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <div className="flex flex-col items-start gap-3 p-6">
-        <h1 className="font-heading text-lg font-semibold">
+        <h1 className="font-heading text-xl font-semibold">
           There's no page here
         </h1>
         <Link to={home} className={buttonVariants({ variant: "outline" })}>
@@ -22,7 +22,7 @@ export function RouteError({ home }: { home: string }) {
   }
   return (
     <div className="flex flex-col items-start gap-3 p-6">
-      <h1 className="font-heading text-lg font-semibold">
+      <h1 className="font-heading text-xl font-semibold">
         Something went wrong
       </h1>
       <p className="text-sm text-muted-foreground">

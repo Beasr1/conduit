@@ -69,7 +69,7 @@ export function JsonText<T>({
       </div>
       <Textarea
         id={id}
-        className="min-h-32 font-mono"
+        className="min-h-32 font-mono leading-normal md:text-xs"
         spellCheck={false}
         aria-invalid={said.length > 0}
         value={text}

@@ -46,9 +46,9 @@ export function ConstantList({ archived = false }: { archived?: boolean }) {
     return (
       <p className="text-sm text-muted-foreground">
         No constants yet. A constant is a value every workflow reads by its
-        name, as <span className="font-mono">$const.crm_token</span>, changed
-        here for every run at once: make one for an API key, an account number
-        or a person&apos;s details.
+        name, as <span className="font-mono text-xs">$const.crm_token</span>,
+        changed here for every run at once: make one for an API key, an account
+        number or a person&apos;s details.
       </p>
     );
 
@@ -98,7 +98,7 @@ export function ConstantList({ archived = false }: { archived?: boolean }) {
 // Value is a plain constant's value, or that it's secret.
 function Value({ constant: c }: { constant: Constant }) {
   return (
-    <TableCell className="max-w-64 font-mono break-all whitespace-normal">
+    <TableCell className="max-w-64 font-mono text-xs break-all whitespace-normal">
       {c.secret ? (
         <Badge variant="secondary" className="font-sans">
           Secret
@@ -115,7 +115,7 @@ function ConstantRow({ constant: c }: { constant: Constant }) {
   const archive = useArchiveConstant(c.name);
   return (
     <TableRow>
-      <TableCell className="font-mono">{c.name}</TableCell>
+      <TableCell className="font-mono text-xs">{c.name}</TableCell>
       <Value constant={c} />
       <TableCell className="whitespace-normal">
         <UsedBy name={c.name} />
@@ -151,7 +151,7 @@ function ArchivedRow({ constant: c }: { constant: Constant }) {
   const restore = useRestoreConstant(c.name);
   return (
     <TableRow>
-      <TableCell className="font-mono">{c.name}</TableCell>
+      <TableCell className="font-mono text-xs">{c.name}</TableCell>
       <Value constant={c} />
       <TableCell>
         {set.format(new Date(c.archived_at ?? c.updated_at))}

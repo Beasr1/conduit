@@ -158,7 +158,7 @@ export function StepSample({
         <Textarea
           id={`${at}-body`}
           aria-label={`${title} body`}
-          className="min-h-32 font-mono"
+          className="min-h-32 font-mono leading-normal md:text-xs"
           spellCheck={false}
           placeholder={
             status === undefined
@@ -191,7 +191,7 @@ export function StepSample({
         <Textarea
           id={`${at}-headers`}
           aria-label={`${title} headers`}
-          className="min-h-16 font-mono"
+          className="min-h-16 font-mono leading-normal md:text-xs"
           spellCheck={false}
           placeholder='{ "content-type": "application/json" }'
           aria-invalid={said.headers.length > 0}
@@ -244,7 +244,7 @@ export function UpstreamSample({
           {sample.status !== undefined && (
             <div className="flex flex-col gap-1">
               <dt className="font-medium">Status</dt>
-              <dd className="font-mono">{sample.status}</dd>
+              <dd className="font-mono text-xs">{sample.status}</dd>
             </div>
           )}
           {sample.headers !== undefined && (

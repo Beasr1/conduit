@@ -124,7 +124,7 @@ export function CreateWorkflowDialog() {
               <FieldLabel htmlFor="workflow-slug">Slug</FieldLabel>
               <Input
                 id="workflow-slug"
-                className="font-mono"
+                className="font-mono md:text-xs"
                 aria-invalid={!!errors.slug}
                 {...form.register("slug")}
               />

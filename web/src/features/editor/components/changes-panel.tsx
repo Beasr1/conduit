@@ -114,7 +114,7 @@ function Line({ workflow, change: c }: { workflow: string; change: Change }) {
   }
   const said = (
     <span className="wrap-break-word">
-      {words.code && <span className="font-mono">{words.code}</span>}
+      {words.code && <span className="font-mono text-xs">{words.code}</span>}
       {words.code && " "}
       {words.text}
     </span>

@@ -78,13 +78,13 @@ export function Sends({ preview: p }: { preview: Preview }) {
         </p>
       ) : (
         <>
-          <p className="font-mono break-all">
+          <p className="font-mono text-xs break-all">
             {p.sends.method} {p.sends.url ?? "(the URL doesn't render)"}
           </p>
           {Object.keys(p.sends.headers).length > 0 && (
             <dl className="flex flex-col gap-0.5">
               {Object.entries(p.sends.headers).map(([name, value]) => (
-                <div key={name} className="font-mono break-all">
+                <div key={name} className="font-mono text-xs break-all">
                   <dt className="inline">{name}: </dt>
                   <dd className="inline">{value}</dd>
                 </div>

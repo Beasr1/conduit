@@ -80,15 +80,15 @@ export function StepIdField({ index }: { index: number }) {
         <FieldLabel htmlFor="step-id">Id</FieldLabel>
         <Hint about="Id">
           Expressions read this step as{" "}
-          <span className="font-mono">{`nodes.${id}`}</span>: its{" "}
-          <span className="font-mono">status</span>,{" "}
-          <span className="font-mono">headers</span>, with names in lower case,
-          and <span className="font-mono">body</span>.
+          <span className="font-mono text-xs">{`nodes.${id}`}</span>: its{" "}
+          <span className="font-mono text-xs">status</span>,{" "}
+          <span className="font-mono text-xs">headers</span>, with names in
+          lower case, and <span className="font-mono text-xs">body</span>.
         </Hint>
       </div>
       <Input
         id="step-id"
-        className="font-mono"
+        className="font-mono md:text-xs"
         autoComplete="off"
         spellCheck={false}
         aria-invalid={said.length > 0}
@@ -99,12 +99,12 @@ export function StepIdField({ index }: { index: number }) {
         }}
       />
       <FieldError errors={said} />
-      <FieldDescription className="font-mono">{`nodes.${id}`}</FieldDescription>
+      <FieldDescription className="font-mono text-xs">{`nodes.${id}`}</FieldDescription>
       {stale.map(({ old, places }) => (
         <p key={old} role="status" className="text-sm">
-          Still reading <span className="font-mono">nodes.{old}</span>:{" "}
+          Still reading <span className="font-mono text-xs">nodes.{old}</span>:{" "}
           {places.join(", ")}. Change them to{" "}
-          <span className="font-mono">nodes.{id}</span>.
+          <span className="font-mono text-xs">nodes.{id}</span>.
         </p>
       ))}
     </Field>

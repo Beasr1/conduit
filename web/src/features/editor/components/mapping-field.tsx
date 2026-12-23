@@ -206,8 +206,8 @@ export function Reads({
               The run&apos;s input, and what the steps before got back. Pick a
               field to put its path in {into}. A step tagged conditional may not
               be there, so check it with{" "}
-              <span className="font-mono">$exists</span>; one tagged with its
-              responses may have answered any of them.
+              <span className="font-mono text-xs">$exists</span>; one tagged
+              with its responses may have answered any of them.
             </>
           )}
         </Hint>
@@ -260,7 +260,7 @@ function tagsOf(
 // JsonBlock shows a JSON value as indented text, scrolling when it's long.
 export function JsonBlock({ value }: { value: unknown }) {
   return (
-    <pre className="max-h-64 overflow-auto rounded-md bg-muted p-2 font-mono text-xs">
+    <pre className="max-h-64 overflow-auto rounded-md bg-muted p-2 font-mono text-xs leading-normal">
       {JSON.stringify(value, null, 2)}
     </pre>
   );

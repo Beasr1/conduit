@@ -74,7 +74,7 @@ function Frame({
             {name}
           </span>
         ) : (
-          <span className="truncate font-mono text-sm font-medium">
+          <span className="truncate font-mono text-xs font-medium">
             {id || "(no id)"}
           </span>
         )}
@@ -158,7 +158,7 @@ function UnhandledStrip({ step }: { step: string }) {
       data-failed={took || undefined}
       className="relative flex h-6 shrink-0 items-center gap-1 rounded-b-md border-t px-3 text-xs data-failed:bg-destructive/10 data-failed:font-medium data-failed:text-destructive data-unjoined:text-muted-foreground [&_svg]:size-3"
     >
-      <span className="font-mono">Unhandled</span>
+      <span className="font-mono text-xs">Unhandled</span>
       {answers !== "" && (
         <>
           {" "}
@@ -485,7 +485,7 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
         data-failed={caught || undefined}
         className="flex h-6 shrink-0 items-center gap-1 rounded-b-md border-t border-dashed px-3 text-xs data-failed:bg-destructive/10 data-failed:font-medium data-failed:text-destructive [&_svg]:size-3"
       >
-        <span className="font-mono">Unhandled</span>{" "}
+        <span className="font-mono text-xs">Unhandled</span>{" "}
         <span className="truncate text-muted-foreground">
           · {errors ? "your error body" : "problem details"}
         </span>
@@ -514,7 +514,7 @@ const ResponseNode = memo(function ResponseNode({ id }: NodeProps<FlowNode>) {
 // answer to join yet, or the line was let go off an answer's point.
 function Refusal({ refused: { step } }: { refused: Refused }) {
   const answers = useEditor(useShallow((s) => s.draft.response?.answers ?? []));
-  const name = (id: string) => <span className="font-mono">{id}</span>;
+  const name = (id: string) => <span className="font-mono text-xs">{id}</span>;
   if (answers.length === 0)
     return <>Add an answer with + Add, then join {name(step)} to it.</>;
   return (

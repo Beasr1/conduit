@@ -104,7 +104,7 @@ export function ChangeConstantDialog({ constant: c }: { constant: Constant }) {
               </FieldLabel>
               <Textarea
                 id="constant-new-value"
-                className="min-h-20 font-mono"
+                className="min-h-20 font-mono leading-normal md:text-xs"
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={!!errors.value}

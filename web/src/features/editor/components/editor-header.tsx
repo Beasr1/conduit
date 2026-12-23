@@ -191,7 +191,7 @@ export function EditorHeader({
             : workflow.published_revision === undefined
               ? "Not published. Publishing serves it at "
               : `Revision ${workflow.published_revision} is served at `}
-          <span className="font-mono break-all">{served}</span>
+          <span className="font-mono text-xs break-all">{served}</span>
         </p>
       </div>
       {/* nokey: Delete or Backspace on these buttons would otherwise delete

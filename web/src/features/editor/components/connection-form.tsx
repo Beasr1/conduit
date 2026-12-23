@@ -69,7 +69,7 @@ export function ConnectionForm({ index }: { index: number }) {
 
   return (
     <>
-      <p className="font-mono text-sm">
+      <p className="font-mono text-xs">
         {edge.from}
         {http && ` ${edge.unhandled ? "Unhandled" : (edge.on ?? "2xx")}`} →{" "}
         {edge.to}

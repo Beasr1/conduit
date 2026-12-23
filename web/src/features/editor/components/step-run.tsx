@@ -74,7 +74,7 @@ function Headers({ headers }: { headers: Record<string, string> }) {
   return (
     <dl className="flex flex-col gap-0.5">
       {Object.entries(headers).map(([name, value]) => (
-        <div key={name} className="font-mono break-all">
+        <div key={name} className="font-mono text-xs break-all">
           <dt className="inline">{name}: </dt>
           <dd className="inline">{value}</dd>
         </div>
@@ -101,7 +101,7 @@ export function RunSent({ index }: { index: number }) {
       {sent && (
         <>
           <p>It sent</p>
-          <p className="font-mono break-all">
+          <p className="font-mono text-xs break-all">
             {sent.method} {sent.url}
           </p>
           <Headers headers={sent.headers} />
@@ -205,7 +205,7 @@ export function RunGave({ index }: { index: number }) {
       {run.error && <p className="text-destructive">{run.error.detail}</p>}
       {came && (
         <p>
-          It came by <span className="font-mono">{came}</span>.
+          It came by <span className="font-mono text-xs">{came}</span>.
         </p>
       )}
       {gave && run.state === "succeeded" && (

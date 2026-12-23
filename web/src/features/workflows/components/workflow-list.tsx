@@ -68,7 +68,7 @@ export function WorkflowList({ archived = false }: { archived?: boolean }) {
                   {w.name}
                 </Link>
               </TableCell>
-              <TableCell className="font-mono">{w.slug}</TableCell>
+              <TableCell className="font-mono text-xs">{w.slug}</TableCell>
               <TableCell>{w.latest_revision}</TableCell>
               <TableCell>{w.published_revision ?? "—"}</TableCell>
               {!archived && (

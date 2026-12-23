@@ -120,7 +120,7 @@ function Answer({
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-medium">
           <span className="text-muted-foreground">{index + 1}.</span>{" "}
-          <span className="font-mono">{status}</span>
+          <span className="font-mono text-xs">{status}</span>
         </h4>
         <div className="flex shrink-0 gap-1">
           <Button
@@ -234,7 +234,7 @@ function AnswerLine({
         {/* The spaces are text of their own: a name drops one at the end of
             an element's text, and a flex row doesn't draw them. */}
         <span className="sr-only">Given by</span>{" "}
-        <span className="truncate font-mono">{l.from}</span>
+        <span className="truncate font-mono text-xs">{l.from}</span>
         {block !== undefined && (
           <>
             {" "}
@@ -367,11 +367,14 @@ function ErrorBody() {
           <>
             One body for every error the workflow answers without one of its
             own. JSONata over the run as it stood, and{" "}
-            <span className="font-mono">error</span>:{" "}
-            <span className="font-mono">{"{ code, detail, node }"}</span>, with
-            the upstream&apos;s <span className="font-mono">status</span>,{" "}
-            <span className="font-mono">headers</span> and{" "}
-            <span className="font-mono">body</span> when it answered.
+            <span className="font-mono text-xs">error</span>:{" "}
+            <span className="font-mono text-xs">
+              {"{ code, detail, node }"}
+            </span>
+            , with the upstream&apos;s{" "}
+            <span className="font-mono text-xs">status</span>,{" "}
+            <span className="font-mono text-xs">headers</span> and{" "}
+            <span className="font-mono text-xs">body</span> when it answered.
           </>
         }
         initial={editor.getState().draft.response?.errors?.body ?? ""}
@@ -426,7 +429,7 @@ function ConduitAnswers() {
     <section className="flex items-center gap-1 text-sm">
       <p>
         <span className="font-medium">Conduit&apos;s own</span>{" "}
-        <span className="font-mono text-muted-foreground">
+        <span className="font-mono text-xs text-muted-foreground">
           {conduitAnswers.map(([status]) => status).join(" ")}
         </span>
       </p>
@@ -434,7 +437,7 @@ function ConduitAnswers() {
         <span className="flex flex-col gap-1">
           {conduitAnswers.map(([status, when]) => (
             <span key={status}>
-              <span className="font-mono">{status}</span> {when}.
+              <span className="font-mono text-xs">{status}</span> {when}.
             </span>
           ))}
           <span>Each is problem details, as application/problem+json.</span>

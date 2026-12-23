@@ -155,7 +155,8 @@ export function CreateUpstreamDialog() {
           <DialogTitle>New upstream</DialogTitle>
           <DialogDescription>
             An API steps call, saved once with its samples. Each name its URL
-            reads, as <span className="font-mono">{"{{ user_id }}"}</span>, is a
+            reads, as{" "}
+            <span className="font-mono text-xs">{"{{ user_id }}"}</span>, is a
             parameter a step gives it.
           </DialogDescription>
         </DialogHeader>
@@ -182,12 +183,19 @@ export function CreateUpstreamDialog() {
                       value={field.value}
                       onValueChange={(m) => m && field.onChange(m)}
                     >
-                      <SelectTrigger aria-label="Method" className="font-mono">
+                      <SelectTrigger
+                        aria-label="Method"
+                        className="font-mono text-xs"
+                      >
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {METHODS.map((m) => (
-                          <SelectItem key={m} value={m} className="font-mono">
+                          <SelectItem
+                            key={m}
+                            value={m}
+                            className="font-mono text-xs"
+                          >
                             {m}
                           </SelectItem>
                         ))}

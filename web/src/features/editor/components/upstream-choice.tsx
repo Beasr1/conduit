@@ -173,8 +173,11 @@ export function UpstreamChoice({
               <FieldLabel id="new-http-upstream-url-label">URL</FieldLabel>
               <Hint about="URL">
                 Absolute, http or https. {"{{ }}"} holds JSONata over the run,
-                as <span className="font-mono">{"{{ input.user_id }}"}</span>:
-                each becomes a parameter of the upstream, which the step gives
+                as{" "}
+                <span className="font-mono text-xs">
+                  {"{{ input.user_id }}"}
+                </span>
+                : each becomes a parameter of the upstream, which the step gives
                 what it read.
               </Hint>
             </div>
@@ -185,12 +188,15 @@ export function UpstreamChoice({
                   method && onChange({ ...choice, method })
                 }
               >
-                <SelectTrigger aria-label="Method" className="font-mono">
+                <SelectTrigger
+                  aria-label="Method"
+                  className="font-mono text-xs"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {METHODS.map((m) => (
-                    <SelectItem key={m} value={m} className="font-mono">
+                    <SelectItem key={m} value={m} className="font-mono text-xs">
                       {m}
                     </SelectItem>
                   ))}

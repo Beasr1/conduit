@@ -14,7 +14,10 @@ export function Component() {
       {/* One row; on a narrow screen the lists take a second, under the
           name and the session, so the header never runs wider than it. */}
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b px-6 py-3">
-        <Link to={routes.workflows()} className="font-heading font-semibold">
+        <Link
+          to={routes.workflows()}
+          className="font-heading text-base font-semibold"
+        >
           Conduit
         </Link>
         {/* The lists: what's built, the APIs it calls (plan 07), and the

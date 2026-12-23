@@ -107,8 +107,8 @@ export function CreateConstantDialog() {
           <DialogTitle>New constant</DialogTitle>
           <DialogDescription>
             A value every workflow reads by its name, as{" "}
-            <span className="font-mono">$const.crm_token</span>, changed here
-            for every run at once.
+            <span className="font-mono text-xs">$const.crm_token</span>, changed
+            here for every run at once.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -117,7 +117,7 @@ export function CreateConstantDialog() {
               <FieldLabel htmlFor="constant-name">Name</FieldLabel>
               <Input
                 id="constant-name"
-                className="font-mono"
+                className="font-mono md:text-xs"
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="crm_token"
@@ -130,7 +130,7 @@ export function CreateConstantDialog() {
               <FieldLabel htmlFor="constant-value">Value</FieldLabel>
               <Textarea
                 id="constant-value"
-                className="min-h-20 font-mono"
+                className="min-h-20 font-mono leading-normal md:text-xs"
                 autoComplete="off"
                 spellCheck={false}
                 aria-invalid={!!errors.value}
