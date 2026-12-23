@@ -14,7 +14,8 @@ export function Component() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6">
+      <p className="font-heading text-base font-semibold">Conduit</p>
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Sign in to Conduit</CardTitle>

@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 
+import { NotFound, Notice } from "@/components/not-found";
+import { Button } from "@/components/ui/button";
 import { Editor } from "@/features/editor/components/editor";
 import { fill } from "@/features/editor/upstreams";
 import { useVersionsOf } from "@/features/editor/hooks/use-upstreams";
+import { ApiError } from "@/lib/api";
 import { useWorkflow } from "@/lib/workflows";
+import { routes } from "@/router";
 
 // The workflow's page: its editor, opened on the latest revision.
 export function Component() {
   const { id = "" } = useParams();
-  const { data, isPending, refetch } = useWorkflow(id);
+  const { data, isPending, error, refetch } = useWorkflow(id);
   // The versions of upstreams and the revisions of workflows its steps
   // use, which draw those steps (plan 07).
   const used = useVersionsOf(data?.revision.definition);
@@ -21,7 +25,15 @@ export function Component() {
     return <p className="text-sm text-muted-foreground">Loading…</p>;
   // A refetch that fails keeps the workflow on screen, and the draft with it.
   if (!data)
-    return <p className="text-sm text-destructive">Couldn&apos;t load it.</p>;
+    return error instanceof ApiError && error.status === 404 ? (
+      <NotFound what="workflow" to={routes.workflows()} list="workflows" />
+    ) : (
+      <Notice title="Couldn't load the workflow" says={error?.message}>
+        <Button variant="outline" onClick={() => void refetch()}>
+          Try again
+        </Button>
+      </Notice>
+    );
 
   return (
     <div className="flex h-full flex-col gap-4">

@@ -72,13 +72,15 @@ test("/ goes to the workflow list", async () => {
   );
 });
 
-test("an address with no page says so, with the way back", async () => {
+test("an address with no page says so under the header, with the way back", async () => {
+  serverUp();
   renderRoutes(appRoutes, "/no-such-page");
   expect(
     await screen.findByRole("heading", { name: "There's no page here" }),
   ).toBeTruthy();
   const back = screen.getByRole("link", { name: "Go to workflows" });
   expect(back.getAttribute("href")).toBe(routes.workflows());
+  expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
 });
 
 test("a page that can't load says so under the header", async () => {

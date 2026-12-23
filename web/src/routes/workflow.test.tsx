@@ -120,6 +120,33 @@ function open(routes: string[] = []) {
   });
 }
 
+// A workflow that isn't there says so, and the way to those that are,
+// rather than that it couldn't load.
+test("a workflow that isn't there says so, with the way back", async () => {
+  server.use(
+    http.get("/api/v1/workflows/wf-1", () =>
+      HttpResponse.json<Problem>(
+        {
+          status: 404,
+          code: "not_found",
+          detail: "There's no such workflow, revision or run.",
+        },
+        {
+          status: 404,
+          headers: { "Content-Type": "application/problem+json" },
+        },
+      ),
+    ),
+  );
+  open(["/workflows"]);
+  expect(
+    await screen.findByRole("heading", { name: "There's no workflow here" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "Go to workflows" }).getAttribute("href"),
+  ).toBe("/workflows");
+});
+
 async function pick(id: string) {
   fireEvent.click(await screen.findByText(id));
 }

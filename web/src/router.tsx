@@ -6,6 +6,7 @@ import {
   type RouteObject,
 } from "react-router";
 
+import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
 
 // Paths are built here, never written out in components.
@@ -96,6 +97,17 @@ export const appRoutes: RouteObject[] = [
                 lazy: () => import("@/routes/upstream"),
               },
               { path: "constants", lazy: () => import("@/routes/constants") },
+              // Any other address, under the header, with the way back.
+              {
+                path: "*",
+                Component: () => (
+                  <NotFound
+                    what="page"
+                    to={routes.workflows()}
+                    list="workflows"
+                  />
+                ),
+              },
             ],
           },
         ],
