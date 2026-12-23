@@ -232,6 +232,11 @@ test("the panel lists the suite, each test with its last result on the revision,
   await waitFor(() =>
     expect(row("known customer").textContent).toContain("Failed 1 of 2 checks"),
   );
+  // Each says how it stands in words beside a mark (plan 11), a failure in
+  // the failure colour, and one that hasn't run, or changed since, quietly.
+  expect(
+    within(row("known customer")).getByText("Failed 1 of 2 checks").className,
+  ).toContain("text-destructive");
   // unknown changed after the suite ran it, so Publish wouldn't count it.
   expect(row("unknown customer").textContent).toContain(
     "Changed since it last ran",
@@ -239,10 +244,17 @@ test("the panel lists the suite, each test with its last result on the revision,
   expect(row("missing user_id").textContent).toContain(
     "Not run on this revision",
   );
+  expect(
+    within(row("missing user_id")).getByText("Not run on this revision")
+      .className,
+  ).toContain("text-muted-foreground");
   const runs = within(panel).getByRole("region", {
     name: "Suite runs on revision 1",
   });
-  expect(runs.textContent).toContain("failed, 1 of 2");
+  expect(runs.textContent).toContain("Failed, 1 of 2");
+  expect(within(runs).getByText("Failed, 1 of 2").className).toContain(
+    "text-destructive",
+  );
 });
 
 test("Add test starts from the sample input, types each value as JSON or text, and saves with no revision", async () => {

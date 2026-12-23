@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 
 import { Hint } from "@/components/hint";
 import { Fields, ReadOnly, useReadOnly } from "@/components/read-only";
+import { When } from "@/components/when";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ import {
   useSetTestArchived,
   useStartSuiteRun,
 } from "@/features/editor/hooks/use-tests";
+import { toneOf, type Went, WentMark } from "@/features/editor/components/went";
 import { useEditor } from "@/features/editor/store";
 import type { components } from "@/gen/schema";
 import { ApiError } from "@/lib/api";
@@ -77,8 +79,6 @@ function checkOf(r: Row): Check {
     ...(value === undefined ? {} : { value }),
   };
 }
-
-export const when = (t: string) => new Date(t).toLocaleString();
 
 // Where the server found something wrong with a test, by field.
 function refusedAt(error: unknown) {
@@ -208,8 +208,8 @@ export function TestForm({
       </Button>
       {archived && (
         <p className="text-sm text-muted-foreground">
-          Archived {when(test.archived_at ?? "")}. It doesn&apos;t run with the
-          suite.
+          Archived <When at={test.archived_at ?? ""} />. It doesn&apos;t run
+          with the suite.
         </p>
       )}
       <ReadOnly value={readOnly}>
@@ -448,7 +448,12 @@ export function TestForm({
   );
 }
 
-const said = { passed: "Passed", failed: "Failed", not_run: "Didn't run" };
+// How a test went, as its mark shows it (plan 11), and in a word.
+const said: Record<TestResult["status"], { went: Went; said: string }> = {
+  passed: { went: "passed", said: "Passed" },
+  failed: { went: "failed", said: "Failed" },
+  not_run: { went: "none", said: "Didn't run" },
+};
 
 // TestOutcome is how a test last went on the revision: each check, passed
 // or failed with what it found, the body against the answer's schema, and
@@ -463,11 +468,17 @@ function TestOutcome({
   const showRun = useEditor((s) => s.showRun);
   return (
     <section aria-labelledby="test-result" className="flex flex-col gap-2">
-      <h3 id="test-result" className="text-sm font-medium">
-        {said[result.status]} on revision {run.revision}
-      </h3>
+      <div className="flex items-start gap-2">
+        <WentMark went={said[result.status].went} />
+        <h3
+          id="test-result"
+          className={`text-sm font-medium ${toneOf(said[result.status].went)}`}
+        >
+          {said[result.status].said} on revision {run.revision}
+        </h3>
+      </div>
       <p className="text-xs text-muted-foreground">
-        {when(run.started_at)}
+        <When at={run.started_at} />
         {result.ms !== undefined && ` · took ${result.ms} ms`}
         {result.answer && ` · answered ${result.answer.status}`}
       </p>
@@ -485,7 +496,7 @@ function TestOutcome({
                   {c.passed ? (
                     <CheckIcon
                       aria-label="Passed"
-                      className="h-5 w-4 shrink-0"
+                      className="h-5 w-4 shrink-0 text-path"
                     />
                   ) : (
                     <XIcon

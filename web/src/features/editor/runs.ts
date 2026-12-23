@@ -1,3 +1,4 @@
+import type { Went } from "@/features/editor/components/went";
 import { outputOf, UNHANDLED } from "@/features/editor/flow";
 import type { components } from "@/gen/schema";
 
@@ -159,6 +160,44 @@ export function calledBy(run: RunSummary): string {
         ? `called by ${run.key.name} (${run.key.prefix}…)`
         : "called at its URL";
   }
+}
+
+const words: Record<RunStatus, string> = {
+  running: "Running",
+  succeeded: "Succeeded",
+  failed: "Failed",
+  cancelled: "Cancelled",
+};
+
+const wents: Record<RunStatus, Went> = {
+  running: "running",
+  succeeded: "passed",
+  failed: "failed",
+  cancelled: "none",
+};
+
+// runWent is how a run went, as its mark shows it.
+export function runWent(status: RunStatus): Went {
+  return wents[status];
+}
+
+// runHeadline is what a list of runs and the run bar lead with: the word
+// beside the run's mark, "Succeeded", apart so it can take the mark's
+// colour, and the rest, " in 1.2 s, answered 404". Why it failed is said
+// apart, as it can be long.
+export function runHeadline(run: RunSummary): { word: string; rest: string } {
+  const ms =
+    run.ended_at === undefined
+      ? undefined
+      : Date.parse(run.ended_at) - Date.parse(run.started_at);
+  const answered =
+    run.answered === undefined
+      ? ""
+      : `, ${run.status === "failed" ? "Unhandled answered" : "answered"} ${run.answered}`;
+  return {
+    word: words[run.status],
+    rest: `${ms === undefined ? "" : ` in ${took(ms)}`}${answered}`,
+  };
 }
 
 // runSaid is how a run went, in a few words: "running", "succeeded in

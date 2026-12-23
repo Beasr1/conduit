@@ -119,12 +119,12 @@ test("the library: make an upstream, use it from a step, run and serve it, chang
       new RegExp(`^${got}, \\d+ ms$`),
     );
     await expect(
-      page.getByText(
-        new RegExp(
-          `^Run of revision 2, started .*: succeeded in .*, answered ${got}$`,
-        ),
+      page.getByRole("region", { name: "Run shown" }).getByRole("status"),
+    ).toHaveText(
+      new RegExp(
+        `^Succeeded in .*, answered ${got} · revision 2 · started [^·]*$`,
       ),
-    ).toBeVisible();
+    );
   }
 
   // Published, it's served through the version it pins.
@@ -362,12 +362,12 @@ test("a workflow as a step: pick a published one, give its input, run and serve 
       new RegExp(`^${got}, \\d+ ms$`),
     );
     await expect(
-      page.getByText(
-        new RegExp(
-          `^Run of revision 2, started .*: succeeded in .*, answered ${got}$`,
-        ),
+      page.getByRole("region", { name: "Run shown" }).getByRole("status"),
+    ).toHaveText(
+      new RegExp(
+        `^Succeeded in .*, answered ${got} · revision 2 · started [^·]*$`,
       ),
-    ).toBeVisible();
+    );
   }
 
   // Published, it's served, the workflow it uses run inside the server.

@@ -107,7 +107,7 @@ test("tests: written, failing on a revision, passing on the next, and gating Pub
   ).toContainText("Passed");
   await expect(
     panel.getByRole("region", { name: "Suite runs on revision 2" }),
-  ).toContainText("passed, 1 of 1");
+  ).toContainText("Passed, 1 of 1");
 
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("button", { name: "Published" })).toBeVisible();

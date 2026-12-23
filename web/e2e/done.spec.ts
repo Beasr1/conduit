@@ -173,10 +173,8 @@ test("the Done flow: build the spec example, save it, run it, see what crm did, 
   await expect(said(page, "prefs")).toHaveText(/^200, \d+ ms$/);
   await expect(said(page, "crm")).toHaveText(/^201, \d+ ms$/);
   await expect(
-    page.getByText(
-      /^Run of revision 3, started .*: succeeded in .*, answered 200$/,
-    ),
-  ).toBeVisible();
+    page.getByRole("region", { name: "Run shown" }).getByRole("status"),
+  ).toHaveText(/^Succeeded in .*, answered 200 · revision 3 · started [^·]*$/);
 
   // What crm sent, and what it got back.
   panel = await open(page, "crm");

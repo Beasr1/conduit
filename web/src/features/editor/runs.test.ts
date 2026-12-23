@@ -3,7 +3,9 @@ import { expect, test } from "vitest";
 import { UNHANDLED } from "@/features/editor/flow";
 import {
   calledBy,
+  runHeadline,
   runSaid,
+  runWent,
   said,
   type StepRun,
   stepRunOf,
@@ -262,4 +264,61 @@ test("a step whose Unhandled took its failure answered through it", () => {
   ).toBeUndefined();
   expect(wayOf({ state: "succeeded", status: 404 })).toBe(404);
   expect(wayOf({ state: "succeeded" })).toBe(0);
+});
+
+// A list of runs and the run bar lead with how a run went: a mark and a
+// word (plan 11), the word apart so it takes the mark's colour, and why it
+// failed said apart too, as it can be long.
+test("a run leads with a word and how it ended", () => {
+  const run = {
+    id: "r-1",
+    workflow_id: "wf-1",
+    revision: 3,
+    trigger: "editor",
+    started_at: "2026-10-30T20:00:00.000Z",
+  } as const;
+  const ended = "2026-10-30T20:00:00.500Z";
+  const error = {
+    code: "upstream_failed",
+    detail: "user answered 503",
+  } as const;
+  expect(runHeadline({ ...run, status: "running" })).toEqual({
+    word: "Running",
+    rest: "",
+  });
+  expect(
+    runHeadline({
+      ...run,
+      status: "succeeded",
+      ended_at: "2026-10-30T20:00:01.234Z",
+    }),
+  ).toEqual({ word: "Succeeded", rest: " in 1.2 s" });
+  expect(
+    runHeadline({
+      ...run,
+      status: "succeeded",
+      answered: 404,
+      ended_at: ended,
+    }),
+  ).toEqual({ word: "Succeeded", rest: " in 500 ms, answered 404" });
+  expect(
+    runHeadline({ ...run, status: "failed", ended_at: ended, error }),
+  ).toEqual({ word: "Failed", rest: " in 500 ms" });
+  expect(
+    runHeadline({
+      ...run,
+      status: "failed",
+      answered: 502,
+      ended_at: ended,
+      error,
+    }),
+  ).toEqual({ word: "Failed", rest: " in 500 ms, Unhandled answered 502" });
+  expect(runHeadline({ ...run, status: "cancelled", ended_at: ended })).toEqual(
+    { word: "Cancelled", rest: " in 500 ms" },
+  );
+
+  expect(runWent("running")).toBe("running");
+  expect(runWent("succeeded")).toBe("passed");
+  expect(runWent("failed")).toBe("failed");
+  expect(runWent("cancelled")).toBe("none");
 });

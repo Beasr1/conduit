@@ -172,6 +172,16 @@ async function run() {
 // line is a step's second line on the canvas: what it calls, or, while a
 // run is shown, how it went. It's the card's small quiet line; the id in
 // place of a name is small too, as code.
+// shown waits for the run bar to say how the run the canvas shows went:
+// its status, the words beside its mark, then why it failed.
+async function shown(said: RegExp) {
+  const bar = await screen.findByRole("region", { name: "Run shown" });
+  await waitFor(() =>
+    expect(within(bar).getByRole("status").textContent).toMatch(said),
+  );
+  return bar;
+}
+
 function line(step: string) {
   return within(screen.getByTestId(`rf__node-${step}`)).getAllByText(
     (_text, el) =>
@@ -195,11 +205,7 @@ test("Run starts the run with its input, and the canvas follows it to its end", 
   );
   fireEvent.click(within(dialog).getByRole("button", { name: "Run" }));
 
-  expect(
-    await screen.findByText(
-      /^Run of revision 1, started .*: succeeded in 300 ms$/,
-    ),
-  ).toBeTruthy();
+  await shown(/^Succeeded in 300 ms · revision 1 · started [^·]+$/);
   expect(asked).toEqual([{ revision: 1, input: { user_id: "7" } }]);
   await waitFor(() => expect(line("user")).toBe("404, 82 ms"));
   expect(line("orders")).toBe("skipped");
@@ -235,11 +241,9 @@ test("Run starts the run with its input, and the canvas follows it to its end", 
   fireEvent.change(await screen.findByLabelText("Sample input"), {
     target: { value: '{"user_id": "8"}' },
   });
-  expect(
-    await screen.findByText(
-      /: succeeded in 300 ms\. The draft has changed since\.$/,
-    ),
-  ).toBeTruthy();
+  await shown(
+    /^Succeeded in 300 ms · revision 1 · started .* · the draft has changed since$/,
+  );
 });
 
 test("the response card marks the answer the run gave, and its panel shows it", async () => {
@@ -249,11 +253,7 @@ test("the response card marks the answer the run gave, and its panel shows it", 
   });
   serveRun({ ...ended, answered: 201, output: { id: "10" } });
   await run();
-  expect(
-    await screen.findByText(
-      /^Run of revision 1, started .*: succeeded in 300 ms, answered 201$/,
-    ),
-  ).toBeTruthy();
+  await shown(/^Succeeded in 300 ms, answered 201 · revision 1 · started /);
   const card = screen.getByTestId("rf__node-#response");
   await waitFor(() =>
     expect(
@@ -285,11 +285,9 @@ test("a line into the response that a run didn't reach is dashed", async () => {
     error: { code: "workflow_error", detail: "no answer: orders was skipped" },
   });
   await run();
-  expect(
-    await screen.findByText(
-      /^Run of revision 1, started .*: failed in 300 ms: no answer: orders was skipped$/,
-    ),
-  ).toBeTruthy();
+  await shown(
+    /^Failed in 300 ms · revision 1 · started .*no answer: orders was skipped$/,
+  );
   await waitFor(() =>
     expect(
       screen.getByTestId("rf__edge-orders->#response:0").getAttribute("class"),
@@ -309,11 +307,7 @@ test("of two answers a step gives, the line into the one the run didn't give is 
   });
   serveRun({ ...ended, answered: 201, output: { id: "10" } });
   await run();
-  expect(
-    await screen.findByText(
-      /^Run of revision 1, started .*: succeeded in 300 ms, answered 201$/,
-    ),
-  ).toBeTruthy();
+  await shown(/^Succeeded in 300 ms, answered 201 · revision 1 · started /);
   const line = (k: number) =>
     screen
       .getByTestId(`rf__edge-create_user->#response:${k}`)
@@ -437,6 +431,7 @@ test("Runs lists the workflow's runs, picking one shows it, and Close run goes b
   const served: Run = {
     ...started,
     id: "r-2",
+    trace_id: "4bf92f3577b34da6a3ce929d0e0e4736",
     trigger: "served",
     key: { id: "k-1", name: "CRM sync", prefix: "cnd_7f3a" },
     status: "failed",
@@ -503,25 +498,38 @@ test("Runs lists the workflow's runs, picking one shows it, and Close run goes b
   );
   fireEvent.click(await screen.findByRole("button", { name: "Runs" }));
   const panel = await screen.findByRole("complementary", { name: "Runs" });
-  // Its trace, which runs calling each other share (plan 06); a run from
-  // before traces were kept has none.
-  expect(
-    await within(panel).findByText("trace 4bf92f3577b34da6a3ce929d0e0e4736"),
-  ).toBeTruthy();
-  expect(within(panel).getAllByText(/^trace/)).toHaveLength(1);
+  // Each leads with how it went, a mark and a word (plan 11): a failure in
+  // the failure colour, and one that succeeded quietly, its word in the
+  // text's colour and its mark in the run path's; then when it started, on
+  // which revision and where from; then why it failed.
+  const failed = await within(panel).findByRole("button", {
+    name: /^Failed in 40 ms/,
+  });
+  expect(within(failed).getByText("Failed").className).toContain(
+    "text-destructive",
+  );
+  expect(failed.querySelector("svg")?.getAttribute("class")).toContain(
+    "text-destructive",
+  );
+  expect(failed.textContent).toMatch(
+    / · revision 1 · called by CRM sync \(cnd_7f3a…\)user answered 503$/,
+  );
+  const ok = within(panel).getByRole("button", { name: /run here/ });
+  expect(within(ok).getByText("Succeeded").className).not.toMatch(/text-/);
+  expect(ok.querySelector("svg")?.getAttribute("class")).toContain("text-path");
   expect(
     within(panel).getByRole("button", { name: /called at its URL/ }),
   ).toBeTruthy();
   expect(within(panel).getByRole("button", { name: /run here/ })).toBeTruthy();
-  fireEvent.click(
-    within(panel).getByRole("button", {
-      name: /called by CRM sync \(cnd_7f3a…\)/,
-    }),
+  // Its trace, which runs calling each other share (plan 06), is the run
+  // bar's, once it's shown.
+  expect(within(panel).queryByText(/^trace/)).toBeNull();
+  fireEvent.click(failed);
+  const bar = await shown(
+    /^Failed in 40 ms · revision 1 · called by CRM sync \(cnd_7f3a…\) · started .*user answered 503$/,
   );
   expect(
-    await screen.findByText(
-      /^Run of revision 1, called by CRM sync \(cnd_7f3a…\), started .*: failed in 40 ms: user answered 503$/,
-    ),
+    within(bar).getByText("trace 4bf92f3577b34da6a3ce929d0e0e4736"),
   ).toBeTruthy();
   await waitFor(() => expect(line("user")).toBe("failed: 503"));
 
@@ -531,7 +539,7 @@ test("Runs lists the workflow's runs, picking one shows it, and Close run goes b
       "GET https://users.example.com/v1/users/{{ input.user_id }}",
     ),
   );
-  expect(screen.queryByText(/^Run of revision/)).toBeNull();
+  expect(screen.queryByRole("region", { name: "Run shown" })).toBeNull();
 });
 
 test("an input that doesn't match the input schema says why, under the input", async () => {
@@ -554,7 +562,7 @@ test("an input that doesn't match the input schema says why, under the input", a
   expect(
     await within(dialog).findByText("/user_id: expected string"),
   ).toBeTruthy();
-  expect(screen.queryByText(/^Run of revision/)).toBeNull();
+  expect(screen.queryByRole("region", { name: "Run shown" })).toBeNull();
 });
 
 test("Run saves unsaved changes first, and runs the revision saved", async () => {
@@ -721,11 +729,9 @@ test("a run that failed, answered by the response's Unhandled, marks that and no
     error: { code: "upstream_failed", detail: "status 500", node: "user" },
   });
   await run();
-  expect(
-    await screen.findByText(
-      /^Run of revision 1, started .*: failed in 300 ms: status 500; Unhandled answered 502$/,
-    ),
-  ).toBeTruthy();
+  await shown(
+    /^Failed in 300 ms, Unhandled answered 502 · revision 1 · started .*status 500$/,
+  );
   const card = screen.getByTestId("rf__node-#response");
   // Its strip, not the 502 answer the run didn't give.
   await waitFor(() =>
