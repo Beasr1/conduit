@@ -37,6 +37,26 @@ test("picking a connection opens its condition, and a condition labels it", asyn
   await waitFor(() => expect(screen.queryByText("if")).toBeNull());
 });
 
+test("a connection is said as one, by its steps' names, and so is what to press", async () => {
+  renderEditor({
+    ...specExample,
+    nodes: specExample.nodes.map((n) =>
+      n.id === "user" ? { ...n, name: "Find the customer" } : n,
+    ),
+  });
+  const line = await screen.findByTestId("rf__edge-user->orders");
+  expect(line.getAttribute("aria-label")).toBe(
+    "From Find the customer, its 2xx, to orders",
+  );
+  expect(line.getAttribute("aria-roledescription")).toBe("connection");
+  const told = document.getElementById(
+    line.getAttribute("aria-describedby") ?? "",
+  );
+  expect(told?.textContent).toBe(
+    "Press Enter or Space to select a connection. You can then press Delete to remove it, or Escape to cancel.",
+  );
+});
+
 test("a connection says which response it leaves from, and whether it's taken", async () => {
   // user answers 2xx or 404, and crm follows its 404 too.
   renderEditor({

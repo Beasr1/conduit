@@ -151,6 +151,12 @@ test("a connection with a problem says so, and its condition says what", async (
     ],
   );
   expect(await screen.findByText("if · problem")).toBeTruthy();
+  // What's drawn on it is said too, as its name stands in for what's in it.
+  expect(
+    screen.getByTestId("rf__edge-user->orders").getAttribute("aria-label"),
+  ).toBe(
+    "From user, its 2xx, to orders, when its condition holds, with a problem",
+  );
   fireEvent.click(screen.getByTestId("rf__edge-user->orders"));
   const panel = await screen.findByRole("complementary", {
     name: "Connection",

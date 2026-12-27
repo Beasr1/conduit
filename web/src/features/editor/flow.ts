@@ -156,6 +156,31 @@ export function wayLabel(
   return name === undefined ? from : `${from} · ${name}`;
 }
 
+// connectionName is a connection as a screen reader says it, in the
+// canvas's words, not the code's: the step it leaves, by its name or its id
+// while it has none, the response, case or Unhandled it leaves, and where
+// it goes, a step or an answer. "From Find the customer, its 404, to the
+// 404 answer"; a transform's one value needs no name. Its name stands in
+// for what's drawn on it, so a condition is said too.
+function connectionName(
+  definition: Definition,
+  line: { from: string; on: number | undefined; when?: string },
+  to: { step: string } | { answer: number },
+): string {
+  const called = (id: string) =>
+    definition.nodes.find((n) => n.id === id)?.name || id;
+  const output = outputName(
+    definition.nodes.find((n) => n.id === line.from),
+    line.on,
+  );
+  const from = `From ${called(line.from)}${output === undefined ? "" : `, its ${output},`}`;
+  const into = "step" in to ? called(to.step) : `the ${to.answer} answer`;
+  return `${from} to ${into}${line.when ? ", when its condition holds" : ""}`;
+}
+
+// A connection is said as one, not as React Flow's "edge".
+const SAID = { "aria-roledescription": "connection" };
+
 // outputName is a step's output as the screen names it: an HTTP step's
 // response by its status, "2xx" for none or 0, a case by its name,
 // Unhandled; undefined for a transform's one value.
@@ -271,6 +296,12 @@ export function toFlow(definition: Definition): Flow {
       targetHandle: "in",
       // A condition shows as a small label; what it says is in the panel.
       ...(e.when ? { label: "if" } : {}),
+      ariaLabel: connectionName(
+        definition,
+        { from: e.from, on: outputOf(e), when: e.when },
+        { step: e.to },
+      ),
+      domAttributes: SAID,
       data: { index: i, ...(way ? { way } : {}) },
     });
   }
@@ -316,6 +347,12 @@ export function toFlow(definition: Definition): Flow {
         target: RESPONSE,
         sourceHandle: handle,
         targetHandle: String(k),
+        ariaLabel: connectionName(
+          definition,
+          { from: l.from, on: outputOf(l) },
+          { answer: a.status },
+        ),
+        domAttributes: SAID,
         data: { index: -1, answer: k, line: j },
       });
     }

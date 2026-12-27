@@ -85,6 +85,8 @@ test("each node and edge is drawn, joined at named handles", () => {
     target: "orders",
     sourceHandle: "2xx",
     targetHandle: "in",
+    ariaLabel: "From user, its 2xx, to orders",
+    domAttributes: { "aria-roledescription": "connection" },
     data: { index: 0 },
   });
   expect(flow.undrawn).toEqual([]);
@@ -151,6 +153,44 @@ test("a connection with a condition is labelled", () => {
   expect(toFlow(spec).edges[0]).not.toHaveProperty("label");
 });
 
+test("a connection is said in the canvas's words: its steps by name, or by id while they have none, and what it leaves on", () => {
+  const flow = toFlow({
+    nodes: [
+      {
+        id: "user",
+        name: "Find the customer",
+        kind: "http",
+        request: { method: "GET", url: "https://users.example.com/v1" },
+        outputs: [{ status: 404 }],
+      },
+      {
+        id: "check",
+        kind: "transform",
+        switch: { cases: [{ name: "found", when: "true", status: 200 }] },
+      },
+      { id: "count", name: "Count them", kind: "transform", expr: "1" },
+    ],
+    edges: [
+      { from: "user", to: "check" },
+      { from: "user", to: "count", on: 404, when: "true" },
+      { from: "check", to: "count", on: 200 },
+      { from: "user", to: "count", unhandled: true },
+    ],
+    response: { answers: [{ status: 200, lines: [{ from: "count" }] }] },
+  });
+  expect(flow.edges.map((e) => e.ariaLabel)).toEqual([
+    "From Find the customer, its 2xx, to check",
+    "From Find the customer, its 404, to Count them, when its condition holds",
+    "From check, its found, to Count them",
+    "From Find the customer, its Unhandled, to Count them",
+    "From Count them to the 200 answer",
+  ]);
+  // A connection, as the screen calls it, not React Flow's "edge".
+  expect(
+    flow.edges.map((e) => e.domAttributes?.["aria-roledescription"]),
+  ).toEqual(Array(5).fill("connection"));
+});
+
 test("the response card goes after the rightmost step, level with the middle", () => {
   const { nodes } = toFlow({
     ...spec,
@@ -214,12 +254,19 @@ test("each answer's line leaves from its step, on its output, into the answer's 
       n.id === "user" ? { ...n, outputs: [{ status: 404 }] } : n,
     ),
   };
-  const line = (k: number, source: string, sourceHandle: string) => ({
+  const line = (
+    k: number,
+    source: string,
+    sourceHandle: string,
+    said: string,
+  ) => ({
     id: `${source}->#response:${k}`,
     source,
     target: "#response",
     sourceHandle,
     targetHandle: String(k),
+    ariaLabel: said,
+    domAttributes: { "aria-roledescription": "connection" },
     data: { index: -1, answer: k, line: 0 },
   });
   const flow = toFlow({
@@ -233,8 +280,8 @@ test("each answer's line leaves from its step, on its output, into the answer's 
     },
   });
   expect(flow.edges.slice(-2)).toEqual([
-    line(0, "crm", "2xx"),
-    line(1, "user", "404"),
+    line(0, "crm", "2xx", "From crm, its 2xx, to the 200 answer"),
+    line(1, "user", "404", "From user, its 404, to the 404 answer"),
   ]);
   expect(flow.undrawn).toEqual([]);
   // A transform's leaves from its one point.
@@ -243,7 +290,7 @@ test("each answer's line leaves from its step, on its output, into the answer's 
       nodes: [{ id: "a", kind: "transform", expr: "1" }],
       response: { answers: [{ status: 200, lines: [{ from: "a" }] }] },
     }).edges,
-  ).toEqual([line(0, "a", "out")]);
+  ).toEqual([line(0, "a", "out", "From a to the 200 answer")]);
   // They don't move a step, and none is drawn from a step that isn't there,
   // or on a response its step doesn't have.
   const answers = (from: string, on?: number) => ({

@@ -52,6 +52,13 @@ const MARGIN = 24;
 // keeps its text at the type scale's sizes rather than doubling them.
 const FIT = { maxZoom: 1 };
 
+// What a screen reader is told it can do with a connection, in the
+// screen's word for one, where React Flow says "edge".
+const SAID = {
+  "edge.a11yDescription.default":
+    "Press Enter or Space to select a connection. You can then press Delete to remove it, or Escape to cancel.",
+};
+
 // Canvas draws the draft of workflow and turns what's done on it into edits
 // of the draft: a drag, a new edge, a deletion. React Flow keeps nothing of
 // its own. Read-only, nothing on it moves, and what's picked opens to read.
@@ -86,17 +93,17 @@ export function Canvas({ workflow }: { workflow: string }) {
     return [...steps, on ? { ...card, selected: true } : card];
   }, [flow, moving, selected.nodes, answers]);
   // A connection with problems is drawn in the problem colour, and its label
-  // says so in words too. While a run is shown, one the run didn't take is
-  // dashed, and its name says whether the run took it. A line into an
-  // answer is taken once the run answered with it: gave is that status, or
-  // -1 while the run goes on. A run that failed took none, even one the
-  // response's Unhandled answered. A line into a step is taken when the step
-  // it leaves says its answer took it. Until a run says, a way into a
-  // transform with several is dashed too, as it may not be taken; so is one
-  // the run is still to decide. A line from a step's Unhandled into an answer
-  // is a link, as every step's failures may join one answer: drawn, dashed,
-  // only while it, its step or the response is picked, or the run shown took
-  // it, and the step's Unhandled names the answer.
+  // and its name say so in words too. While a run is shown, one the run
+  // didn't take is dashed, and its name says whether the run took it. A
+  // line into an answer is taken once the run answered with it: gave is
+  // that status, or -1 while the run goes on. A run that failed took none,
+  // even one the response's Unhandled answered. A line into a step is taken
+  // when the step it leaves says its answer took it. Until a run says, a way
+  // into a transform with several is dashed too, as it may not be taken; so
+  // is one the run is still to decide. A line from a step's Unhandled into
+  // an answer is a link, as every step's failures may join one answer:
+  // drawn, dashed, only while it, its step or the response is picked, or the
+  // run shown took it, and the step's Unhandled names the answer.
   const troubled = useProblems((p) => p.on === "connection");
   const steps = useRunSteps();
   const gave = useRun(
@@ -124,11 +131,7 @@ export function Canvas({ workflow }: { workflow: string }) {
         answer === undefined && e.data !== undefined && wrong.has(e.data.index);
       const edge = e.data && draft.edges?.[e.data.index];
       const line = answer
-        ? into && {
-            from: into.from,
-            on: outputOf(into),
-            to: `the ${answer.status} answer`,
-          }
+        ? into && { from: into.from, on: outputOf(into), to: RESPONSE }
         : edge && { from: edge.from, on: outputOf(edge), to: edge.to };
       const answered: StepRun = {
         state:
@@ -178,15 +181,16 @@ export function Canvas({ workflow }: { workflow: string }) {
         ...(bad
           ? { label: e.label ? `${String(e.label)} · problem` : "problem" }
           : {}),
-        ...(line && taken !== undefined
-          ? {
-              ariaLabel: `Connection from ${line.from} to ${line.to}, ${taken ? "taken" : "not taken"} in this run`,
-            }
-          : line && may
-            ? {
-                ariaLabel: `Connection from ${line.from} to ${line.to}, one of its ways`,
-              }
-            : {}),
+        // toFlow names it; this says what's drawn on it here as well.
+        ariaLabel: [
+          e.ariaLabel,
+          bad && "with a problem",
+          taken === undefined
+            ? may && "one of its ways in"
+            : `${taken ? "taken" : "not taken"} in this run`,
+        ]
+          .filter(Boolean)
+          .join(", "),
       };
     });
   }, [flow, selected, troubled, steps, draft, gave]);
@@ -298,6 +302,7 @@ export function Canvas({ workflow }: { workflow: string }) {
       colorMode="system"
       fitView
       fitViewOptions={FIT}
+      ariaLabelConfig={SAID}
     >
       <Background />
       <Controls showInteractive={false} fitViewOptions={FIT} />

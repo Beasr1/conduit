@@ -392,11 +392,11 @@ test("a run marks the case that held, and takes the lines leaving its exit", asy
       screen
         .getByTestId("rf__edge-respond->#response:0")
         .getAttribute("aria-label"),
-    ).toBe("Connection from respond to the 200 answer, taken in this run"),
+    ).toBe("From respond, its found, to the 200 answer, taken in this run"),
   );
   expect(
     screen.getByTestId("rf__edge-respond->fallback").getAttribute("aria-label"),
-  ).toBe("Connection from respond to fallback, not taken in this run");
+  ).toBe("From respond, its missing, to fallback, not taken in this run");
   const panel = await open();
   expect(await within(panel).findByText("It gave 200")).toBeTruthy();
 });

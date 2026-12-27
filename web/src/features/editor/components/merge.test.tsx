@@ -69,7 +69,7 @@ test("lines into a transform with several are dashed, as each may not come; a lo
   const way = await screen.findByTestId("rf__edge-prefs->prefs_ok");
   expect(way.classList.contains("way")).toBe(true);
   expect(way.getAttribute("aria-label")).toBe(
-    "Connection from prefs to prefs_ok, one of its ways",
+    "From prefs, its 2xx, to prefs_ok, one of its ways in",
   );
   expect(
     screen.getByTestId("rf__edge-fallback->prefs_ok").classList.contains("way"),
@@ -516,7 +516,7 @@ test("a run draws the lines a transform came by solid, the others dashed, and it
   const came = await screen.findByTestId("rf__edge-fallback->prefs_ok");
   await waitFor(() =>
     expect(came.getAttribute("aria-label")).toBe(
-      "Connection from fallback to prefs_ok, taken in this run",
+      "From fallback, its 2xx, to prefs_ok, taken in this run",
     ),
   );
   expect(
@@ -524,7 +524,7 @@ test("a run draws the lines a transform came by solid, the others dashed, and it
   ).toEqual([]);
   const other = screen.getByTestId("rf__edge-prefs->prefs_ok");
   expect(other.getAttribute("aria-label")).toBe(
-    "Connection from prefs to prefs_ok, not taken in this run",
+    "From prefs, its 2xx, to prefs_ok, not taken in this run",
   );
   expect(other.classList.contains("untaken")).toBe(true);
 
@@ -579,12 +579,12 @@ test("a run tells apart two ways from one step", async () => {
   const caught = await screen.findByTestId("rf__edge-count->counted#1");
   await waitFor(() =>
     expect(caught.getAttribute("aria-label")).toBe(
-      "Connection from count to counted, taken in this run",
+      "From count, its Unhandled, to counted, taken in this run",
     ),
   );
   expect(
     screen.getByTestId("rf__edge-count->counted").getAttribute("aria-label"),
-  ).toBe("Connection from count to counted, not taken in this run");
+  ).toBe("From count to counted, not taken in this run");
 });
 
 // With fallback's line required, a run in which prefs answered 2xx skips
@@ -619,14 +619,14 @@ test("a line into a step the run skipped is taken when its step took it", async 
   const taken = await screen.findByTestId("rf__edge-prefs->prefs_ok");
   await waitFor(() =>
     expect(taken.getAttribute("aria-label")).toBe(
-      "Connection from prefs to prefs_ok, taken in this run",
+      "From prefs, its 2xx, to prefs_ok, taken in this run",
     ),
   );
   expect(
     screen
       .getByTestId("rf__edge-fallback->prefs_ok")
       .getAttribute("aria-label"),
-  ).toBe("Connection from fallback to prefs_ok, not taken in this run");
+  ).toBe("From fallback, its 2xx, to prefs_ok, not taken in this run");
 });
 
 test("its Input tags a step a run may come without, and one that may answer either way, and says what to check", async () => {
