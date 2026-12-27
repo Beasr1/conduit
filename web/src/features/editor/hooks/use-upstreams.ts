@@ -20,17 +20,30 @@ type Uses = components["schemas"]["Uses"];
 // A version as an entity tag, the way the API sends them: "3".
 const etag = (version: number) => `"${version}"`;
 
-// useUpstream is an upstream at its latest version.
-export function useUpstream(id: string) {
-  return useQuery({
+// upstreamQuery is an upstream at its latest version: its page opens it,
+// and a step that uses it reads its name and whether it has a newer one.
+function upstreamQuery(id: string) {
+  return {
     queryKey: upstreamKeys.detail(id),
-    queryFn: ({ signal }) =>
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
       call(
         (signal) =>
           api.GET("/v1/upstreams/{id}", { params: { path: { id } }, signal }),
         signal,
       ),
-  });
+  };
+}
+
+// useUpstream is an upstream at its latest version, for its page, which
+// says why it couldn't load until it has.
+export function useUpstream(id: string) {
+  return useQuery({ ...upstreamQuery(id), meta: { quiet: "until loaded" } });
+}
+
+// useUsedUpstream is an upstream a step uses, as it is now. The step shows
+// its id where it can't show its name, so a failure is a toast.
+export function useUsedUpstream(id: string) {
+  return useQuery(upstreamQuery(id));
 }
 
 function versionQuery(uses: Uses) {

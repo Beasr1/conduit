@@ -145,6 +145,35 @@ test("a workflow that isn't there says so, with the way back", async () => {
   expect(
     screen.getByRole("link", { name: "Go to workflows" }).getAttribute("href"),
   ).toBe("/workflows");
+  // The page says it, so a toast would only say it again.
+  expect(screen.queryByText("Request failed")).toBe(null);
+});
+
+test("a workflow that can't load says why once, with Try again", async () => {
+  server.use(
+    http.get("/api/v1/workflows/wf-1", () =>
+      HttpResponse.json<Problem>(
+        {
+          status: 500,
+          code: "internal_error",
+          detail: "Something went wrong on our side.",
+        },
+        {
+          status: 500,
+          headers: { "Content-Type": "application/problem+json" },
+        },
+      ),
+    ),
+  );
+  open();
+  expect(
+    await screen.findByRole("heading", { name: "Couldn't load the workflow" }),
+  ).toBeTruthy();
+  expect(screen.getAllByText("Something went wrong on our side.")).toHaveLength(
+    1,
+  );
+  expect(screen.queryByText("Request failed")).toBe(null);
+  expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });
 
 async function pick(id: string) {

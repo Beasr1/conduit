@@ -6,8 +6,11 @@ import { ApiError } from "@/lib/api";
 declare module "@tanstack/react-query" {
   interface Register {
     // quiet: the caller shows this error itself, such as a form putting a
-    // problem on its fields, so there's no toast as well.
-    queryMeta: { quiet?: boolean };
+    // problem on its fields, so there's no toast as well. "until loaded" is
+    // a page that shows why it couldn't load in its own place, while it has
+    // nothing else to show; once it has, a refresh that fails is a toast,
+    // as the page keeps what it has.
+    queryMeta: { quiet?: boolean | "until loaded" };
     mutationMeta: { quiet?: boolean };
   }
 }
@@ -33,7 +36,13 @@ export function createQueryClient(onUnauthorized: () => void): QueryClient {
   };
   return new QueryClient({
     queryCache: new QueryCache({
-      onError: (err, query) => failed(err, query.meta?.quiet),
+      onError: (err, query) =>
+        failed(
+          err,
+          query.meta?.quiet === "until loaded"
+            ? query.state.data === undefined
+            : query.meta?.quiet,
+        ),
     }),
     mutationCache: new MutationCache({
       onError: (err, _vars, _context, mutation) =>

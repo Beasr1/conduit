@@ -26,7 +26,7 @@ import {
 import {
   fetchCalled,
   fetchVersion,
-  useUpstream,
+  useUsedUpstream,
   useUsedWorkflow,
 } from "@/features/editor/hooks/use-upstreams";
 import type { components } from "@/gen/schema";
@@ -53,7 +53,7 @@ export function UpstreamLine({ index }: { index: number }) {
   const addVersion = useEditor((s) => s.addVersion);
   const edit = useEditor((s) => s.edit);
   const client = useQueryClient();
-  const library = useUpstream(upstream);
+  const library = useUsedUpstream(upstream);
   const problems = useProblems(onLine(index));
   const [failed, setFailed] = useState<string[]>([]);
   if (!uses) return null;

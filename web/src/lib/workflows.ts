@@ -48,7 +48,8 @@ export function workflowQuery(id: string) {
   };
 }
 
-// useWorkflow is one workflow with its latest revision.
+// useWorkflow is one workflow with its latest revision, for its page, which
+// says why it couldn't load until it has.
 export function useWorkflow(id: string) {
-  return useQuery(workflowQuery(id));
+  return useQuery({ ...workflowQuery(id), meta: { quiet: "until loaded" } });
 }

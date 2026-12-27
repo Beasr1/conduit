@@ -494,3 +494,33 @@ test("an archived upstream nothing uses says so plainly", async () => {
   );
   expect(await screen.findByText("No workflow uses it.")).toBeTruthy();
 });
+
+test("an upstream that isn't there says so once, with the way back", async () => {
+  server.use(
+    http.get("/api/v1/upstreams/u-9", () =>
+      HttpResponse.json(
+        {
+          status: 404,
+          code: "not_found",
+          detail: "There's no such upstream or version.",
+        },
+        {
+          status: 404,
+          headers: { "Content-Type": "application/problem+json" },
+        },
+      ),
+    ),
+  );
+  renderRoutes(
+    [{ path: "/upstreams/:id", element: <Page /> }],
+    "/upstreams/u-9",
+  );
+  expect(
+    await screen.findByRole("heading", { name: "There's no upstream here" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "Go to upstreams" }).getAttribute("href"),
+  ).toBe("/upstreams");
+  // The page says it, so a toast would only say it again.
+  expect(screen.queryByText("Request failed")).toBe(null);
+});
