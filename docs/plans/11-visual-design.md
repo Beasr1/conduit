@@ -151,7 +151,7 @@ from config, so each can be tried on the real app:
       set none. A panel's and a form's groups are 16 apart, from 20, for
       the compact panel the brief asks for; an icon sits in its line's
       middle, as tall as the line, rather than nudged 2 px.
-- [ ] The canvas: steps, edges, handles of at least 24 px, selection,
+- [x] The canvas: steps, edges, handles of at least 24 px, selection,
       problems, run status.
       So far (2026-12-22): a mark of its kind on each step (a call, a
       workflow it uses, a transform, the response); while a run is shown,
@@ -168,9 +168,17 @@ from config, so each can be tried on the real app:
       272 px wide, from 240, which fits a name of about 20 characters
       beside a call's responses and of 13 beside a transform's cases,
       where "Pick the tier" was cut to "Pick the…"; Fit View stops at
-      100%, so a small workflow's text stays at the scale's sizes. Still
-      to do: a connection's spoken name, which says its steps by id
-      (`canvas.tsx`).
+      100%, so a small workflow's text stays at the scale's sizes. A
+      connection's spoken name, 2026-12-27: React Flow's was "Edge from
+      user to orders", by ids, "to #response" for a line into an answer,
+      said as an "edge"; the drawn "if" and "problem" went unheard, as a
+      name stands in for what's inside it, and two ways from one step,
+      its 2xx and its Unhandled, had the same name. Now `toFlow` names
+      each in the canvas's words, its steps by name, or by id while they
+      have none, and what it leaves on: "From Find the customer, its 404,
+      to Pick the tier, when its condition holds", and the canvas adds
+      "with a problem" and what the run shown did with it. It's said as a
+      connection, and so is what to press to select one.
 - [x] The detail panel, the workflow list, sign-in, errors and empty
       states.
       Decided 2026-12-23: in the panel, a one-line field (a name, an id,
