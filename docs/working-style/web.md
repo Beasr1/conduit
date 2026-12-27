@@ -116,6 +116,10 @@ the API is `/api` on the page's own origin.
 - Error toasts come from the global `QueryCache` / `MutationCache`
   `onError`. A component handles an error only when it can do something
   about it, and then marks its query or mutation `meta: { quiet: true }`.
+  A page that says why it couldn't load in place of what it shows, as a
+  workflow's or an upstream's does, marks its query
+  `meta: { quiet: "until loaded" }`: once it has something on screen, a
+  refresh that fails is a toast, as the page keeps what it has.
 - A `401` anywhere sends the app to sign-in, carrying where you were
   (`sendToSignIn`), and says on the way that the session ended
   (`sessionEnded`). The editor's leave dialog, which stops that while

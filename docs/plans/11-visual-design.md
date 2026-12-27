@@ -171,7 +171,7 @@ from config, so each can be tried on the real app:
       100%, so a small workflow's text stays at the scale's sizes. Still
       to do: a connection's spoken name, which says its steps by id
       (`canvas.tsx`).
-- [ ] The detail panel, the workflow list, sign-in, errors and empty
+- [x] The detail panel, the workflow list, sign-in, errors and empty
       states.
       Decided 2026-12-23: in the panel, a one-line field (a name, an id,
       what a step uses, a parameter) has its label beside it, in a column,
@@ -224,7 +224,13 @@ from config, so each can be tried on the real app:
       characters, and a path about twelve, which scrolls past that as an
       input does. An exists check leaves the value's place empty, and a
       JSONata one takes the path's and the value's, wrapping as it grows.
-      Still to do: the toast that repeats a missing page's words.
+      The toast, 2026-12-24: a workflow or an upstream that isn't there,
+      or couldn't load, says so on its page, and no toast says it again,
+      where "Request failed" with the server's words came up beside it.
+      Its query is quiet until it has loaded; after that, a refresh that
+      fails is still a toast, as the page keeps what it showed. A list or
+      a panel that couldn't load keeps its toast, which says why beside
+      its "Couldn't load them."
 - [ ] Screenshots of every screen, light and dark, desktop and phone;
       `just check` green.
 - [ ] design.md gains the rules this pass settles: the tokens, the type
