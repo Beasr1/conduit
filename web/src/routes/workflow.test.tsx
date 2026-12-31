@@ -589,6 +589,18 @@ test("Archive leaves it open, read-only, until Restore", async () => {
   expect(screen.queryByRole("button", { name: /^Archive/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Tour" })).toBeNull();
 
+  // What to press on a step or a connection says nothing of moving or
+  // removing it, which it can't be.
+  const told = (el: Element) =>
+    document.getElementById(el.getAttribute("aria-describedby") ?? "")
+      ?.textContent;
+  expect(told(screen.getByTestId("rf__node-crm"))).toBe(
+    "Press Enter or Space to select a step, or Escape to cancel.",
+  );
+  expect(told(screen.getByTestId("rf__edge-user->orders"))).toBe(
+    "Press Enter or Space to select a connection, or Escape to cancel.",
+  );
+
   await pick("crm");
   const panel = await screen.findByRole("complementary", { name: "HTTP step" });
   const url = await within(panel).findByRole("textbox", { name: "URL" });

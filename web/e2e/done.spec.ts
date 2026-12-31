@@ -249,3 +249,78 @@ test("a definition made through the API, with no layout, opens laid out", async 
   expect(Math.abs(orders!.y - prefs!.y)).toBeGreaterThanOrEqual(orders!.height);
   expect(prefs!.x).toBeLessThan(crm!.x);
 });
+
+test("a step is said by its name, moves by a drag or the arrow keys, and opens where it was put", async ({
+  page,
+}) => {
+  const slug = `moved-${Date.now().toString(36)}`;
+  const made = await page.request.post("/api/v1/workflows", {
+    headers: { Authorization: `Bearer ${stack.token}` },
+    data: {
+      slug,
+      name: slug,
+      definition: {
+        nodes: [
+          {
+            id: "user",
+            name: "Find the customer",
+            kind: "http",
+            request: { method: "GET", url: `${stack.upstream}/users/7` },
+          },
+          {
+            id: "orders",
+            kind: "http",
+            request: { method: "GET", url: `${stack.upstream}/orders` },
+          },
+        ],
+        edges: [{ from: "user", to: "orders" }],
+      },
+    },
+  });
+  expect(made.status()).toBe(201);
+  const { workflow } = (await made.json()) as { workflow: { id: string } };
+
+  await signIn(page);
+  await page.goto(`/workflows/${workflow.id}`);
+  // Its name says its problems too: a request of its own isn't published.
+  const card = page.getByRole("group", { name: /^Find the customer \(/ });
+  await expect(card).toHaveAttribute("aria-roledescription", "HTTP step");
+  await expect(
+    page.getByRole("group", {
+      name: "From Find the customer, its 2xx, to orders",
+      exact: true,
+    }),
+  ).toHaveAttribute("aria-roledescription", "connection");
+
+  const placed = () => card.evaluate((e) => e.style.transform);
+  const x = async () =>
+    Number(/translate\(([-\d.]+)px/.exec(await placed())?.[1]);
+  const from = await x();
+  const box = await card.boundingBox();
+  await page.mouse.move(box!.x + 40, box!.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 160, box!.y + 120, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByText("Unsaved changes")).toBeVisible();
+  const dragged = await x();
+  expect(dragged).toBeGreaterThan(from);
+
+  // Picked, the arrow keys move it, 5 px a press, and say which way.
+  await card.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("complementary", { name: "HTTP step" }),
+  ).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(x).toBeCloseTo(dragged + 5);
+  await expect(page.locator("[aria-live='assertive']")).toHaveText(
+    "Moved right.",
+  );
+
+  const put = await placed();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(/^Revision \d/)).toHaveText(/^Revision 2\b/);
+  await page.reload();
+  await expect(card).toBeVisible();
+  expect(await placed()).toBe(put);
+});

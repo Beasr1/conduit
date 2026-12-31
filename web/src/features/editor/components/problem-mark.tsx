@@ -12,11 +12,14 @@ export function ProblemMark({ count }: { count: number }) {
     <>
       {" "}
       <CircleAlertIcon aria-hidden className="text-destructive" />
-      <span className="sr-only">
-        {count === 1 ? "(1 problem)" : `(${count} problems)`}
-      </span>
+      <span className="sr-only">{problemsSaid(count)}</span>
     </>
   );
+}
+
+// problemsSaid is a count of problems as a mark says it: "(1 problem)".
+export function problemsSaid(count: number): string {
+  return count === 1 ? "(1 problem)" : `(${count} problems)`;
 }
 
 // Marked marks a tab whose part of the step has problems.

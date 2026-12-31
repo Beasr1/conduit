@@ -210,6 +210,13 @@ test("Run starts the run with its input, and the canvas follows it to its end", 
   await waitFor(() => expect(line("user")).toBe("404, 82 ms"));
   expect(line("orders")).toBe("skipped");
   expect(line("create_user")).toBe("201, 140 ms");
+  // Each card's name says how it went too, for a screen reader moving
+  // from one to the next.
+  const name = (id: string) =>
+    screen.getByTestId(`rf__node-${id}`).getAttribute("aria-label");
+  expect(name("user")).toBe("user, in this run: 404, 82 ms");
+  expect(name("orders")).toBe("orders, in this run: skipped");
+  expect(name("#response")).toBe("Response, in this run: succeeded in 300 ms");
   // The response user got is marked, and the line it didn't take dashed.
   expect(
     within(screen.getByTestId("rf__node-user")).getByText(

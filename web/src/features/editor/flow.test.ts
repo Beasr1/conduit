@@ -153,6 +153,35 @@ test("a connection with a condition is labelled", () => {
   expect(toFlow(spec).edges[0]).not.toHaveProperty("label");
 });
 
+test("a step is said by its name, or by its id while it has none, as the kind of step it is, and the response as a card", () => {
+  const flow = toFlow({
+    nodes: [
+      {
+        id: "user",
+        name: "Find the customer",
+        kind: "http",
+        request: { method: "GET", url: "https://users.example.com/v1" },
+      },
+      { id: "check", kind: "transform", expr: "1" },
+      { id: "", kind: "transform", expr: "2" },
+      { id: "odd", kind: "queue" as NodeKind },
+    ],
+  });
+  const said = (n: { ariaLabel?: string; domAttributes?: object }) => [
+    n.ariaLabel,
+    (n.domAttributes as Record<string, string> | undefined)?.[
+      "aria-roledescription"
+    ],
+  ];
+  expect(flow.nodes.map(said)).toEqual([
+    ["Find the customer", "HTTP step"],
+    ["check", "transform step"],
+    ["(no id)", "transform step"],
+    ["odd", "step"],
+  ]);
+  expect(said(responseCard(flow.nodes, 0))).toEqual(["Response", "card"]);
+});
+
 test("a connection is said in the canvas's words: its steps by name, or by id while they have none, and what it leaves on", () => {
   const flow = toFlow({
     nodes: [

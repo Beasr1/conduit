@@ -6,6 +6,7 @@ import {
   ReactFlow,
   useReactFlow,
   useStore,
+  type XYPosition,
 } from "@xyflow/react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -14,7 +15,10 @@ import { Button } from "@/components/ui/button";
 import { AddNodeDialog } from "@/features/editor/components/add-node-dialog";
 import { ChangesButton } from "@/features/editor/components/changes-panel";
 import { nodeTypes } from "@/features/editor/components/nodes";
-import { ProblemMark } from "@/features/editor/components/problem-mark";
+import {
+  ProblemMark,
+  problemsSaid,
+} from "@/features/editor/components/problem-mark";
 import { Tour } from "@/features/editor/components/tour";
 import {
   canConnect,
@@ -42,7 +46,13 @@ import {
   useProblems,
 } from "@/features/editor/hooks/use-problems";
 import { useRun, useRunSteps } from "@/features/editor/hooks/use-runs";
-import { type StepRun, takenOf, tookLine } from "@/features/editor/runs";
+import {
+  runSaid,
+  said,
+  type StepRun,
+  takenOf,
+  tookLine,
+} from "@/features/editor/runs";
 import { type Refused, useEditor } from "@/features/editor/store";
 
 // The room kept between a picked step and the canvas's edge.
@@ -52,16 +62,45 @@ const MARGIN = 24;
 // keeps its text at the type scale's sizes rather than doubling them.
 const FIT = { maxZoom: 1 };
 
-// What a screen reader is told it can do with a connection, in the
-// screen's word for one, where React Flow says "edge".
-const SAID = {
+// What a screen reader is told it can do with a step or a connection, in
+// the screen's words, where React Flow says "node" and "edge". React Flow
+// tells a step its "keyboardDisabled" text while the keyboard works on the
+// canvas, as it does here. A picked step moves 5 px a press of an arrow
+// key, 20 with Shift, and what's announced says which way, where React
+// Flow gave the place it moved from as the new one.
+const TOLD = {
+  "node.a11yDescription.keyboardDisabled":
+    "Press Enter or Space to select a step. You can then move it with the arrow keys, further with Shift, press Delete to remove it, or Escape to cancel.",
+  "node.a11yDescription.ariaLiveMessage": ({
+    direction,
+  }: {
+    direction: string;
+  }) => `Moved ${direction}.`,
   "edge.a11yDescription.default":
     "Press Enter or Space to select a connection. You can then press Delete to remove it, or Escape to cancel.",
 };
+// Read-only, nothing can be moved or removed.
+const TOLD_READ_ONLY = {
+  ...TOLD,
+  "node.a11yDescription.keyboardDisabled":
+    "Press Enter or Space to select a step, or Escape to cancel.",
+  "edge.a11yDescription.default":
+    "Press Enter or Space to select a connection, or Escape to cancel.",
+};
+// The response is never moved or removed: what's told on it is its own.
+const RESPONSE_TOLD = "canvas-response-told";
+
+// named is a card's name with what's marked on it: its problems, and how it
+// went in the run shown, as the card says it.
+function named(name: string, problems: number, run: string | undefined) {
+  const marked = problems > 0 ? `${name} ${problemsSaid(problems)}` : name;
+  return run === undefined ? marked : `${marked}, in this run: ${run}`;
+}
 
 // Canvas draws the draft of workflow and turns what's done on it into edits
-// of the draft: a drag, a new edge, a deletion. React Flow keeps nothing of
-// its own. Read-only, nothing on it moves, and what's picked opens to read.
+// of the draft: a drag or an arrow key's move, a new edge, a deletion.
+// React Flow keeps nothing of its own. Read-only, nothing on it moves, and
+// what's picked opens to read.
 export function Canvas({ workflow }: { workflow: string }) {
   const readOnly = useReadOnly();
   const draft = useEditor((s) => s.draft);
@@ -79,19 +118,58 @@ export function Canvas({ workflow }: { workflow: string }) {
   const [touring, setTouring] = useState(false);
 
   const flow = useMemo(() => toFlow(draft), [draft]);
-  // Only a node that's moving or selected gets a new object, so the rest
-  // aren't redrawn. The response card comes last, after the steps.
+  // A step's name says what its card marks too, its problems and how it
+  // went in the run shown, and so does the response's. Only a node that's
+  // moving or selected, or whose name says more, gets a new object, so the
+  // rest aren't redrawn. The response card comes last, after the steps.
   const answers = draft.response?.answers?.length ?? 0;
+  const flagged = useProblems((p) => p.on === "step");
+  const cardProblems = useProblemCount((p) => p.on === "response");
+  const steps = useRunSteps();
+  const shown = useEditor((s) => s.run);
+  const ran = useRun(shown, (r) => runSaid(r)).data;
   const nodes = useMemo(() => {
-    const steps = flow.nodes.map((n): FlowNode => {
+    const problems = new Map<number, number>();
+    for (const f of flagged)
+      if (f.place.on === "step")
+        problems.set(f.place.index, (problems.get(f.place.index) ?? 0) + 1);
+    const placed = flow.nodes.map((n): FlowNode => {
       const at = moving[n.id];
       const on = selected.nodes.includes(n.id);
-      return at || on ? { ...n, position: at ?? n.position, selected: on } : n;
+      const run = steps?.(draft.nodes[n.data.index]?.id ?? "");
+      const name = named(
+        n.ariaLabel ?? "",
+        problems.get(n.data.index) ?? 0,
+        run && said(run),
+      );
+      return at || on || name !== n.ariaLabel
+        ? { ...n, position: at ?? n.position, selected: on, ariaLabel: name }
+        : n;
     });
     const card = responseCard(flow.nodes, answers);
-    const on = selected.nodes.includes(RESPONSE);
-    return [...steps, on ? { ...card, selected: true } : card];
-  }, [flow, moving, selected.nodes, answers]);
+    return [
+      ...placed,
+      {
+        ...card,
+        selected: selected.nodes.includes(RESPONSE),
+        ariaLabel: named(card.ariaLabel ?? "", cardProblems, ran),
+        domAttributes: {
+          ...card.domAttributes,
+          "aria-describedby": RESPONSE_TOLD,
+        },
+      },
+    ];
+  }, [
+    flow,
+    moving,
+    selected.nodes,
+    answers,
+    flagged,
+    steps,
+    draft.nodes,
+    cardProblems,
+    ran,
+  ]);
   // A connection with problems is drawn in the problem colour, and its label
   // and its name say so in words too. While a run is shown, one the run
   // didn't take is dashed, and its name says whether the run took it. A
@@ -105,15 +183,12 @@ export function Canvas({ workflow }: { workflow: string }) {
   // drawn, dashed, only while it, its step or the response is picked, or the
   // run shown took it, and the step's Unhandled names the answer.
   const troubled = useProblems((p) => p.on === "connection");
-  const steps = useRunSteps();
-  const gave = useRun(
-    useEditor((s) => s.run),
-    (r) =>
-      r.status === "running"
-        ? -1
-        : r.status === "succeeded"
-          ? (r.answered ?? 0)
-          : 0,
+  const gave = useRun(shown, (r) =>
+    r.status === "running"
+      ? -1
+      : r.status === "succeeded"
+        ? (r.answered ?? 0)
+        : 0,
   ).data;
   const edges = useMemo(() => {
     const wrong = new Set(
@@ -201,13 +276,20 @@ export function Canvas({ workflow }: { workflow: string }) {
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
+      // A step is put down where a drag ends, or where the arrow keys move
+      // it once it's picked: React Flow says each with a position that
+      // isn't dragging. A click that moves nothing says none.
       onNodesChange={(changes) => {
         const picks = [];
+        const put: Record<string, XYPosition> = {};
         for (const c of changes) {
-          if (c.type === "position" && c.dragging && c.position)
-            drag(c.id, c.position);
+          if (c.type === "position" && c.position) {
+            if (c.dragging) drag(c.id, c.position);
+            else put[c.id] = c.position;
+          }
           if (c.type === "select") picks.push(c);
         }
+        if (Object.keys(put).length > 0) drop(put);
         if (picks.length > 0) pick("nodes", picks);
       }}
       // A step's blocks each say which part of it they are, so a click on
@@ -221,9 +303,6 @@ export function Canvas({ workflow }: { workflow: string }) {
         const part = block?.getAttribute("data-part");
         if (part) setPart(part);
       }}
-      onNodeDragStop={(_event, _node, dragged) =>
-        drop(Object.fromEntries(dragged.map((n) => [n.id, n.position])))
-      }
       onEdgesChange={(changes) => {
         const picks = changes.filter((c) => c.type === "select");
         if (picks.length > 0) pick("edges", picks);
@@ -302,10 +381,13 @@ export function Canvas({ workflow }: { workflow: string }) {
       colorMode="system"
       fitView
       fitViewOptions={FIT}
-      ariaLabelConfig={SAID}
+      ariaLabelConfig={readOnly ? TOLD_READ_ONLY : TOLD}
     >
       <Background />
       <Controls showInteractive={false} fitViewOptions={FIT} />
+      <p id={RESPONSE_TOLD} hidden>
+        Press Enter or Space to select it, or Escape to cancel.
+      </p>
       {/* nokey: Delete or Backspace on these buttons would otherwise delete
           what's selected on the canvas. */}
       <Panel position="top-left" className="nokey flex flex-wrap gap-2">

@@ -181,6 +181,14 @@ function connectionName(
 // A connection is said as one, not as React Flow's "edge".
 const SAID = { "aria-roledescription": "connection" };
 
+// A step is said by its name, or its id while it has none, as its card
+// shows it, and as the kind of step it is, as its panel is titled, not as
+// React Flow's "node".
+const KINDS: Record<string, string> = {
+  http: "HTTP step",
+  transform: "transform step",
+};
+
 // outputName is a step's output as the screen names it: an HTTP step's
 // response by its status, "2xx" for none or 0, a case by its name,
 // Unhandled; undefined for a transform's one value.
@@ -327,6 +335,8 @@ export function toFlow(definition: Definition): Flow {
       // until React Flow measured them again: every key typed in a step's
       // settings.
       measured: { width: NODE_WIDTH, height },
+      ariaLabel: n.name || n.id || "(no id)",
+      domAttributes: { "aria-roledescription": KINDS[kind] ?? "step" },
       data: { index: i },
     };
   });
@@ -381,6 +391,7 @@ export function freeSpot(at: XYPosition, placed: XYPosition[]): XYPosition {
 // with its Unhandled strip along its bottom.
 // It can be picked, and a line drawn into it, but it can't be dragged or
 // deleted. The canvas adds it, since it isn't a node of the definition.
+// It's said by its title, as the card it is, as it isn't a step.
 export function responseCard(nodes: FlowNode[], answers: number): FlowNode {
   const xs = nodes.map((n) => n.position.x);
   const ys = nodes.map((n) => n.position.y);
@@ -401,6 +412,8 @@ export function responseCard(nodes: FlowNode[], answers: number): FlowNode {
     measured: { width: NODE_WIDTH, height },
     draggable: false,
     deletable: false,
+    ariaLabel: "Response",
+    domAttributes: { "aria-roledescription": "card" },
     data: { index: -1 },
   };
 }
