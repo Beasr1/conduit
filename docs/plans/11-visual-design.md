@@ -178,7 +178,20 @@ from config, so each can be tried on the real app:
       have none, and what it leaves on: "From Find the customer, its 404,
       to Pick the tier, when its condition holds", and the canvas adds
       "with a problem" and what the run shown did with it. It's said as a
-      connection, and so is what to press to select one.
+      connection, and so is what to press to select one. A step's spoken
+      name, 2026-12-28: React Flow said each step, and the response card,
+      as a "node" with no name, so going from one to the next said "node"
+      each time; its hint offered arrow keys that moved nothing, and
+      announced "Moved selected node up. New position, x: 10, y: 20"
+      all the same. Now a step is named as its card shows it, by its name
+      or its id, with its problems and how it went in the run shown,
+      "Find the customer (2 problems)", said as the kind of step it is,
+      "HTTP step" or "transform step"; the response is "Response", said
+      as a card. Decided 2026-12-28: the arrow keys move a picked step,
+      5 px a press and 20 with Shift, saved as a drag is, and what's
+      announced says which way. A drag's end and a key's move come
+      through one path. Read-only, the hints offer neither moving nor
+      removing, and the response's offers neither anywhere.
 - [x] The detail panel, the workflow list, sign-in, errors and empty
       states.
       Decided 2026-12-23: in the panel, a one-line field (a name, an id,
